@@ -1,0 +1,1132 @@
+{
+  "simulated": true,
+  "complete": false,
+  "runs": [
+    {
+      "name": "chromium",
+      "rows": [
+        {
+          "index": 0,
+          "readyMs": null,
+          "title": "01 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-01-canvas-2d/997d4e32921d3d7e2ed8495195a69c1f08023b37c69a7974cd9bd2ff1ca4c221/",
+          "active": 1,
+          "disposed": 0,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 1,
+          "readyMs": 155,
+          "title": "02 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-02-webgl/63aaa8c890ee34ee7a74edcdce30ea5bd95e438b337b85c70ca3dc89733c3e4e/",
+          "active": 1,
+          "disposed": 1,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 2,
+          "readyMs": 51,
+          "title": "03 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-03-rhythm/a14f5262824e3f9ccd46ebe5c2c0ff9d53e0e4aa223f9c06d7072ca851e0ffc6/",
+          "active": 1,
+          "disposed": 2,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 3,
+          "readyMs": 50,
+          "title": "04 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-04-canvas-2d/c63d8eb5f8ba0c87e1f6c3ca95b448c385d8d8a6f58d16b4074470e4e07baf21/",
+          "active": 1,
+          "disposed": 3,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 4,
+          "readyMs": 88,
+          "title": "05 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-05-webgl/926484eda608cde37b1c133da31a572af29daeb8b16923eb082df19ceca918c9/",
+          "active": 1,
+          "disposed": 4,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 5,
+          "readyMs": 129,
+          "title": "06 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-06-rhythm/19e2aec1171ffda1db9c7d4558268e1af4b0720cc0090034c06f543c07894725/",
+          "active": 1,
+          "disposed": 5,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 6,
+          "readyMs": 41,
+          "title": "07 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-07-canvas-2d/9a0f93c1af2a456c742306c3f09a39689db581610b43475780c8a59e0cafa1c6/",
+          "active": 1,
+          "disposed": 6,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 7,
+          "readyMs": 2130,
+          "title": "08 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-08-pulse/91352a0ffda1d6ef9036787889b64147c1ff8e09788a0dd570923fe29edc6509/",
+          "active": 1,
+          "disposed": 7,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 8,
+          "readyMs": 63,
+          "title": "09 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-09-rhythm/f3b9b8fa713d4a7cf193eec980e62853ca64d7c97a6f4d086255992d1864c4ad/",
+          "active": 1,
+          "disposed": 8,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 9,
+          "readyMs": 45,
+          "title": "10 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-10-canvas-2d/d3f7884f091c20e481d14f93be9abe197b366fbb09a5cca45105024fcb3c252b/",
+          "active": 1,
+          "disposed": 9,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 10,
+          "readyMs": 132,
+          "title": "11 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-11-webgl/d5e342ed811ab523ca14829ed40c4898a183c40fbefc3442127f4a7883be9296/",
+          "active": 1,
+          "disposed": 10,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 11,
+          "readyMs": 75,
+          "title": "12 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-12-rhythm/271982f4bd4ca8b7ce94feca8cc91436a072b60df6d01615d3469c5e9308c128/",
+          "active": 1,
+          "disposed": 11,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 12,
+          "readyMs": 50,
+          "title": "13 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-13-canvas-2d/f84daac89d7457774127a7993263bb1e219b70293d99093235c05e182ab49b81/",
+          "active": 1,
+          "disposed": 12,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 13,
+          "readyMs": 186,
+          "title": "14 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-14-webgl/cd7c444ed6272de2419edee16929b11c8342d32ec053f8eb6d3eab9c0ac2d8b8/",
+          "active": 1,
+          "disposed": 13,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 14,
+          "readyMs": 156,
+          "title": "15 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-15-rhythm/bf06bdc6ced9633131aba92a21dfcac16a28273a04c4f2cce7f638181e9284a2/",
+          "active": 1,
+          "disposed": 14,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 15,
+          "readyMs": 1022,
+          "title": "16 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-16-moonhop/7094f33c8691750087159c4bd0bc1278b1e34226b5b11d8cf6e03c4444c6d6ca/",
+          "active": 1,
+          "disposed": 15,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 16,
+          "readyMs": 259,
+          "title": "17 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-17-webgl/99beea955be5f7ca105cce876334d258e1110f02d332e42de8359d76cb92f0eb/",
+          "active": 1,
+          "disposed": 17,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 17,
+          "readyMs": 107,
+          "title": "18 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-18-rhythm/3379fa5876f8f39b57391fc7607e4cbb133185b1f8d2bf5b77ae1bcbbcfcb358/",
+          "active": 1,
+          "disposed": 18,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 18,
+          "readyMs": 76,
+          "title": "19 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-19-canvas-2d/5ed6938eb55e6fb7ea36609360a4f2946d9e89fa0f452cd5808e880407f4f130/",
+          "active": 1,
+          "disposed": 19,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 19,
+          "readyMs": 183,
+          "title": "20 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-20-webgl/35ff76d6f5b826f2a36246ca0e8980df9ceca5db58c4e7c0a8d789e39c7a96b4/",
+          "active": 1,
+          "disposed": 20,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 20,
+          "readyMs": 82,
+          "title": "21 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-21-rhythm/fe42fedcd978f044fa2cd58b1175241e7f91cc3d2568eeaacd098fc11c3dc3de/",
+          "active": 1,
+          "disposed": 21,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 21,
+          "readyMs": 78,
+          "title": "22 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-22-canvas-2d/f82f92f6f9d7cdd99dd9bc2b43a9032bb6d97c12c237824599e231ed91a460c7/",
+          "active": 1,
+          "disposed": 22,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 22,
+          "readyMs": 131,
+          "title": "23 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-23-webgl/898158e7da5173fe78b9267404ee44dc7b66ac8619e80282fb4bc33e87863195/",
+          "active": 1,
+          "disposed": 23,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 23,
+          "readyMs": 2155,
+          "title": "24 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-24-pulse/668461ac3e7709d45c6022b20b3edfca3e71365b911662ec08b58f77ff83ab0b/",
+          "active": 1,
+          "disposed": 24,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 24,
+          "readyMs": 92,
+          "title": "25 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-25-canvas-2d/8da23e518bb00773f80df0ee76648015426676fb7f2a64bfd82a9aa4156008be/",
+          "active": 1,
+          "disposed": 25,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 25,
+          "readyMs": 219,
+          "title": "26 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-26-webgl/4883e800affd24f608bb13ebbe67e82234edb1aa4d11537c932d14318898c308/",
+          "active": 1,
+          "disposed": 26,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 26,
+          "readyMs": 71,
+          "title": "27 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-27-rhythm/a6a646d2e06c5e2ee8f535dce65c7c3c5fecd55945ba2453966452825ec525dc/",
+          "active": 1,
+          "disposed": 27,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 27,
+          "readyMs": 72,
+          "title": "28 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-28-canvas-2d/a0f954675c771c609fb8129a15610762046e2778bad509435ea1e3fae812292d/",
+          "active": 1,
+          "disposed": 28,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 28,
+          "readyMs": 166,
+          "title": "29 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-29-webgl/65586d523217e89bd5336a102c6172eb9cc571429384312ebdd29739210a7533/",
+          "active": 1,
+          "disposed": 29,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 29,
+          "readyMs": 62,
+          "title": "30 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-30-rhythm/88096d96b84008dbfee3437e23b8bddf9c1cdf15f45f2c847758d077c45d472c/",
+          "active": 1,
+          "disposed": 30,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 30,
+          "readyMs": 65,
+          "title": "31 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-31-canvas-2d/9a6a089184240cf365169f766426be52409360861038c5943c63ac226bdbc1f2/",
+          "active": 1,
+          "disposed": 31,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 31,
+          "readyMs": 812,
+          "title": "32 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-32-moonhop/00db8f97129bfc95029ca34dccec36ee126e28a45cee7f58c8e63002949c4802/",
+          "active": 1,
+          "disposed": 32,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 32,
+          "readyMs": 83,
+          "title": "33 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-33-rhythm/a991859aecf273db90d373c781314f807ce747c3a9ff2688be98575f487fa148/",
+          "active": 1,
+          "disposed": 33,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 33,
+          "readyMs": 68,
+          "title": "34 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-34-canvas-2d/a5c22b322fc69a0777f233dbd427bc5a83e87563ad5600a20e92f6d3845e9c99/",
+          "active": 1,
+          "disposed": 34,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 34,
+          "readyMs": 136,
+          "title": "35 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-35-webgl/c3bd51c2af4bf0e51bb22770882703c35cfd620e19005a825788c261db7b2383/",
+          "active": 1,
+          "disposed": 35,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 35,
+          "readyMs": 259,
+          "title": "36 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-36-rhythm/62da6a69628c66003683356012cf614096496f32485ab6d6ee581070a78e63bd/",
+          "active": 1,
+          "disposed": 36,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 36,
+          "readyMs": 63,
+          "title": "37 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-37-canvas-2d/b2d42e02a05daf906b424b88e4e090a9e03a3026d397e1c938e2d7837218b20c/",
+          "active": 1,
+          "disposed": 37,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 37,
+          "readyMs": 130,
+          "title": "38 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-38-webgl/06092767b598c3e18940e29651a2cf2ce9e01794069cbfd0de1996a50a6e1f32/",
+          "active": 1,
+          "disposed": 38,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 38,
+          "readyMs": 61,
+          "title": "39 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-39-rhythm/6876bebd8f30fd81ebb1514ee64994a5f8eff7484f4d4f4fbe733ec1d47640fc/",
+          "active": 1,
+          "disposed": 39,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 39,
+          "readyMs": 2126,
+          "title": "40 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-40-pulse/75e181ac1f32dc264b4edd5016a89e04e993321d7815661a35044af18afaafe8/",
+          "active": 1,
+          "disposed": 40,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 40,
+          "readyMs": 174,
+          "title": "41 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-41-webgl/0826fdfd0ff119df0deb049de3e0851489319b7a4c5eeb7b8e0b82b6adbecd16/",
+          "active": 1,
+          "disposed": 41,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 41,
+          "readyMs": 88,
+          "title": "42 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-42-rhythm/1aae698621f3be2aeaa0bd4a5260b789adb984fdedd22dc5a321f63100c9542f/",
+          "active": 1,
+          "disposed": 42,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 42,
+          "readyMs": 59,
+          "title": "43 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-43-canvas-2d/0d2d798870299dba64fe456c20336ad7de30ea6eab9fdaa7cc5bdb98e490cd29/",
+          "active": 1,
+          "disposed": 43,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 43,
+          "readyMs": 121,
+          "title": "44 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-44-webgl/abb0856359aaac0f2279f76c7806185111dbd964cacb12b0ca762bd62b334b18/",
+          "active": 1,
+          "disposed": 44,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 44,
+          "readyMs": 72,
+          "title": "45 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-45-rhythm/efd7e5da0de7c4f05390f01efb2ab864bfd30fa62f8edc0c117509f5f0609af4/",
+          "active": 1,
+          "disposed": 45,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 45,
+          "readyMs": 146,
+          "title": "46 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-46-canvas-2d/e6ac217b76e8ffc6d527ca24af446108014e575b8a2ad2d991f6cf1fe6c4b607/",
+          "active": 1,
+          "disposed": 46,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 46,
+          "readyMs": 125,
+          "title": "47 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-47-webgl/eb872eb6ba3280c463a923db068276b590ed48da11c6b6ef93f3c9ca4987149b/",
+          "active": 1,
+          "disposed": 47,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 47,
+          "readyMs": 854,
+          "title": "48 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-48-moonhop/7557eb03b4fed970a3c6e9c8f2dcf96ba099291d5cd7a55bef4fc32b950ac16e/",
+          "active": 1,
+          "disposed": 48,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 48,
+          "readyMs": 122,
+          "title": "49 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-49-canvas-2d/f77e2549f960f111ec88f47b5adb0178189eb360aa7f3ddcb16f5628317fe2cd/",
+          "active": 1,
+          "disposed": 49,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 49,
+          "readyMs": 139,
+          "title": "50 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-50-webgl/5518ee9b5c0b299f2a89f4ce2eef72e01fb310908921a15e54f34df389523c99/",
+          "active": 1,
+          "disposed": 50,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 50,
+          "readyMs": 58,
+          "title": "51 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-51-rhythm/44bccd7370da1163f36c33fca97aaf15ebfa5cc988146fb4a5b9503c70a7c9b6/",
+          "active": 1,
+          "disposed": 51,
+          "load": "cold",
+          "heavy": false
+        }
+      ],
+      "errors": [],
+      "heaps": [
+        {
+          "index": 0,
+          "MiB": 4.65
+        },
+        {
+          "index": 10,
+          "MiB": 19.18
+        },
+        {
+          "index": 20,
+          "MiB": 5.68
+        },
+        {
+          "index": 30,
+          "MiB": 13.49
+        },
+        {
+          "index": 40,
+          "MiB": 19.69
+        },
+        {
+          "index": 50,
+          "MiB": 5.41
+        }
+      ],
+      "returnToCard": true,
+      "hostFrameIntervals": {
+        "count": 2439,
+        "msP50": 16.7,
+        "msP95": 16.8,
+        "msP99": 33.4,
+        "over50": 22
+      },
+      "gameFrameIntervals": {
+        "count": 676,
+        "msP50": 16.7,
+        "msP95": 16.8,
+        "msP99": 33.4,
+        "over50": 0
+      },
+      "switchTimes": {
+        "count": 50,
+        "msP50": 107,
+        "msP95": 2126,
+        "msP99": 2155,
+        "over50": 46
+      },
+      "data": {
+        "closed": 51,
+        "voices": 0,
+        "tones": 4,
+        "down": 28,
+        "up": 28,
+        "closedWithSound": 0,
+        "peak": 1,
+        "maxFrames": 2
+      },
+      "reload": true,
+      "burst": true
+    },
+    {
+      "name": "webkit",
+      "rows": [
+        {
+          "index": 0,
+          "readyMs": null,
+          "title": "01 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-01-canvas-2d/997d4e32921d3d7e2ed8495195a69c1f08023b37c69a7974cd9bd2ff1ca4c221/",
+          "active": 1,
+          "disposed": 0,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 1,
+          "readyMs": 114,
+          "title": "06 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-06-rhythm/19e2aec1171ffda1db9c7d4558268e1af4b0720cc0090034c06f543c07894725/",
+          "active": 1,
+          "disposed": 1,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 2,
+          "readyMs": 2196,
+          "title": "08 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-08-pulse/91352a0ffda1d6ef9036787889b64147c1ff8e09788a0dd570923fe29edc6509/",
+          "active": 1,
+          "disposed": 2,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 3,
+          "readyMs": 217,
+          "title": "11 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-11-webgl/d5e342ed811ab523ca14829ed40c4898a183c40fbefc3442127f4a7883be9296/",
+          "active": 1,
+          "disposed": 3,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 4,
+          "readyMs": 893,
+          "title": "16 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-16-moonhop/7094f33c8691750087159c4bd0bc1278b1e34226b5b11d8cf6e03c4444c6d6ca/",
+          "active": 1,
+          "disposed": 4,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 5,
+          "readyMs": 197,
+          "title": "21 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-21-rhythm/fe42fedcd978f044fa2cd58b1175241e7f91cc3d2568eeaacd098fc11c3dc3de/",
+          "active": 1,
+          "disposed": 5,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 6,
+          "readyMs": 2262,
+          "title": "24 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-24-pulse/668461ac3e7709d45c6022b20b3edfca3e71365b911662ec08b58f77ff83ab0b/",
+          "active": 1,
+          "disposed": 6,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 7,
+          "readyMs": 290,
+          "title": "26 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-26-webgl/4883e800affd24f608bb13ebbe67e82234edb1aa4d11537c932d14318898c308/",
+          "active": 1,
+          "disposed": 7,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 8,
+          "readyMs": 113,
+          "title": "31 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-31-canvas-2d/9a6a089184240cf365169f766426be52409360861038c5943c63ac226bdbc1f2/",
+          "active": 1,
+          "disposed": 8,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 9,
+          "readyMs": 1676,
+          "title": "32 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-32-moonhop/00db8f97129bfc95029ca34dccec36ee126e28a45cee7f58c8e63002949c4802/",
+          "active": 1,
+          "disposed": 9,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 10,
+          "readyMs": 132,
+          "title": "36 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-36-rhythm/62da6a69628c66003683356012cf614096496f32485ab6d6ee581070a78e63bd/",
+          "active": 1,
+          "disposed": 10,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 11,
+          "readyMs": 2203,
+          "title": "40 共振环",
+          "src": "http://127.0.0.1:6552/games/switch-40-pulse/75e181ac1f32dc264b4edd5016a89e04e993321d7815661a35044af18afaafe8/",
+          "active": 1,
+          "disposed": 11,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 12,
+          "readyMs": 114,
+          "title": "41 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-41-webgl/0826fdfd0ff119df0deb049de3e0851489319b7a4c5eeb7b8e0b82b6adbecd16/",
+          "active": 1,
+          "disposed": 12,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 13,
+          "readyMs": 164,
+          "title": "46 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-46-canvas-2d/e6ac217b76e8ffc6d527ca24af446108014e575b8a2ad2d991f6cf1fe6c4b607/",
+          "active": 1,
+          "disposed": 13,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 14,
+          "readyMs": 1688,
+          "title": "48 月球接力",
+          "src": "http://127.0.0.1:6552/games/switch-48-moonhop/7557eb03b4fed970a3c6e9c8f2dcf96ba099291d5cd7a55bef4fc32b950ac16e/",
+          "active": 1,
+          "disposed": 14,
+          "load": "cold",
+          "heavy": true
+        },
+        {
+          "index": 15,
+          "readyMs": 171,
+          "title": "51 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-51-rhythm/44bccd7370da1163f36c33fca97aaf15ebfa5cc988146fb4a5b9503c70a7c9b6/",
+          "active": 1,
+          "disposed": 15,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 16,
+          "readyMs": 217,
+          "title": "02 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-02-webgl/63aaa8c890ee34ee7a74edcdce30ea5bd95e438b337b85c70ca3dc89733c3e4e/",
+          "active": 1,
+          "disposed": 16,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 17,
+          "readyMs": 84,
+          "title": "03 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-03-rhythm/a14f5262824e3f9ccd46ebe5c2c0ff9d53e0e4aa223f9c06d7072ca851e0ffc6/",
+          "active": 1,
+          "disposed": 17,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 18,
+          "readyMs": 125,
+          "title": "04 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-04-canvas-2d/c63d8eb5f8ba0c87e1f6c3ca95b448c385d8d8a6f58d16b4074470e4e07baf21/",
+          "active": 1,
+          "disposed": 18,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 19,
+          "readyMs": 194,
+          "title": "05 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-05-webgl/926484eda608cde37b1c133da31a572af29daeb8b16923eb082df19ceca918c9/",
+          "active": 1,
+          "disposed": 19,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 20,
+          "readyMs": 113,
+          "title": "07 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-07-canvas-2d/9a0f93c1af2a456c742306c3f09a39689db581610b43475780c8a59e0cafa1c6/",
+          "active": 1,
+          "disposed": 20,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 21,
+          "readyMs": 114,
+          "title": "09 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-09-rhythm/f3b9b8fa713d4a7cf193eec980e62853ca64d7c97a6f4d086255992d1864c4ad/",
+          "active": 1,
+          "disposed": 21,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 22,
+          "readyMs": 110,
+          "title": "10 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-10-canvas-2d/d3f7884f091c20e481d14f93be9abe197b366fbb09a5cca45105024fcb3c252b/",
+          "active": 1,
+          "disposed": 22,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 23,
+          "readyMs": 111,
+          "title": "12 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-12-rhythm/271982f4bd4ca8b7ce94feca8cc91436a072b60df6d01615d3469c5e9308c128/",
+          "active": 1,
+          "disposed": 23,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 24,
+          "readyMs": 111,
+          "title": "13 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-13-canvas-2d/f84daac89d7457774127a7993263bb1e219b70293d99093235c05e182ab49b81/",
+          "active": 1,
+          "disposed": 24,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 25,
+          "readyMs": 116,
+          "title": "14 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-14-webgl/cd7c444ed6272de2419edee16929b11c8342d32ec053f8eb6d3eab9c0ac2d8b8/",
+          "active": 1,
+          "disposed": 25,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 26,
+          "readyMs": 116,
+          "title": "15 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-15-rhythm/bf06bdc6ced9633131aba92a21dfcac16a28273a04c4f2cce7f638181e9284a2/",
+          "active": 1,
+          "disposed": 26,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 27,
+          "readyMs": 193,
+          "title": "17 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-17-webgl/99beea955be5f7ca105cce876334d258e1110f02d332e42de8359d76cb92f0eb/",
+          "active": 1,
+          "disposed": 27,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 28,
+          "readyMs": 112,
+          "title": "18 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-18-rhythm/3379fa5876f8f39b57391fc7607e4cbb133185b1f8d2bf5b77ae1bcbbcfcb358/",
+          "active": 1,
+          "disposed": 28,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 29,
+          "readyMs": 111,
+          "title": "19 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-19-canvas-2d/5ed6938eb55e6fb7ea36609360a4f2946d9e89fa0f452cd5808e880407f4f130/",
+          "active": 1,
+          "disposed": 29,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 30,
+          "readyMs": 191,
+          "title": "20 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-20-webgl/35ff76d6f5b826f2a36246ca0e8980df9ceca5db58c4e7c0a8d789e39c7a96b4/",
+          "active": 1,
+          "disposed": 30,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 31,
+          "readyMs": 114,
+          "title": "22 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-22-canvas-2d/f82f92f6f9d7cdd99dd9bc2b43a9032bb6d97c12c237824599e231ed91a460c7/",
+          "active": 1,
+          "disposed": 31,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 32,
+          "readyMs": 192,
+          "title": "23 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-23-webgl/898158e7da5173fe78b9267404ee44dc7b66ac8619e80282fb4bc33e87863195/",
+          "active": 1,
+          "disposed": 32,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 33,
+          "readyMs": 98,
+          "title": "25 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-25-canvas-2d/8da23e518bb00773f80df0ee76648015426676fb7f2a64bfd82a9aa4156008be/",
+          "active": 1,
+          "disposed": 33,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 34,
+          "readyMs": 111,
+          "title": "27 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-27-rhythm/a6a646d2e06c5e2ee8f535dce65c7c3c5fecd55945ba2453966452825ec525dc/",
+          "active": 1,
+          "disposed": 34,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 35,
+          "readyMs": 126,
+          "title": "28 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-28-canvas-2d/a0f954675c771c609fb8129a15610762046e2778bad509435ea1e3fae812292d/",
+          "active": 1,
+          "disposed": 35,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 36,
+          "readyMs": 198,
+          "title": "29 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-29-webgl/65586d523217e89bd5336a102c6172eb9cc571429384312ebdd29739210a7533/",
+          "active": 1,
+          "disposed": 36,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 37,
+          "readyMs": 111,
+          "title": "30 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-30-rhythm/88096d96b84008dbfee3437e23b8bddf9c1cdf15f45f2c847758d077c45d472c/",
+          "active": 1,
+          "disposed": 37,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 38,
+          "readyMs": 85,
+          "title": "33 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-33-rhythm/a991859aecf273db90d373c781314f807ce747c3a9ff2688be98575f487fa148/",
+          "active": 1,
+          "disposed": 38,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 39,
+          "readyMs": 97,
+          "title": "34 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-34-canvas-2d/a5c22b322fc69a0777f233dbd427bc5a83e87563ad5600a20e92f6d3845e9c99/",
+          "active": 1,
+          "disposed": 39,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 40,
+          "readyMs": 83,
+          "title": "35 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-35-webgl/c3bd51c2af4bf0e51bb22770882703c35cfd620e19005a825788c261db7b2383/",
+          "active": 1,
+          "disposed": 40,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 41,
+          "readyMs": 75,
+          "title": "37 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-37-canvas-2d/b2d42e02a05daf906b424b88e4e090a9e03a3026d397e1c938e2d7837218b20c/",
+          "active": 1,
+          "disposed": 41,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 42,
+          "readyMs": 84,
+          "title": "38 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-38-webgl/06092767b598c3e18940e29651a2cf2ce9e01794069cbfd0de1996a50a6e1f32/",
+          "active": 1,
+          "disposed": 42,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 43,
+          "readyMs": 95,
+          "title": "39 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-39-rhythm/6876bebd8f30fd81ebb1514ee64994a5f8eff7484f4d4f4fbe733ec1d47640fc/",
+          "active": 1,
+          "disposed": 43,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 44,
+          "readyMs": 97,
+          "title": "42 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-42-rhythm/1aae698621f3be2aeaa0bd4a5260b789adb984fdedd22dc5a321f63100c9542f/",
+          "active": 1,
+          "disposed": 44,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 45,
+          "readyMs": 96,
+          "title": "43 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-43-canvas-2d/0d2d798870299dba64fe456c20336ad7de30ea6eab9fdaa7cc5bdb98e490cd29/",
+          "active": 1,
+          "disposed": 45,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 46,
+          "readyMs": 204,
+          "title": "44 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-44-webgl/abb0856359aaac0f2279f76c7806185111dbd964cacb12b0ca762bd62b334b18/",
+          "active": 1,
+          "disposed": 46,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 47,
+          "readyMs": 96,
+          "title": "45 节拍脉冲",
+          "src": "http://127.0.0.1:6552/games/switch-45-rhythm/efd7e5da0de7c4f05390f01efb2ab864bfd30fa62f8edc0c117509f5f0609af4/",
+          "active": 1,
+          "disposed": 47,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 48,
+          "readyMs": 198,
+          "title": "47 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-47-webgl/eb872eb6ba3280c463a923db068276b590ed48da11c6b6ef93f3c9ca4987149b/",
+          "active": 1,
+          "disposed": 48,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 49,
+          "readyMs": 114,
+          "title": "49 落日飞行",
+          "src": "http://127.0.0.1:6552/games/switch-49-canvas-2d/f77e2549f960f111ec88f47b5adb0178189eb360aa7f3ddcb16f5628317fe2cd/",
+          "active": 1,
+          "disposed": 49,
+          "load": "cold",
+          "heavy": false
+        },
+        {
+          "index": 50,
+          "readyMs": 81,
+          "title": "50 霓虹疾驰",
+          "src": "http://127.0.0.1:6552/games/switch-50-webgl/5518ee9b5c0b299f2a89f4ce2eef72e01fb310908921a15e54f34df389523c99/",
+          "active": 1,
+          "disposed": 50,
+          "load": "cold",
+          "heavy": false
+        }
+      ],
+      "errors": [],
+      "heaps": [],
+      "returnToCard": false,
+      "hostFrameIntervals": {
+        "count": 1961,
+        "msP50": 18,
+        "msP95": 47,
+        "msP99": 122,
+        "over50": 82
+      },
+      "gameFrameIntervals": {
+        "count": 190,
+        "msP50": 32,
+        "msP95": 65,
+        "msP99": 89,
+        "over50": 27
+      },
+      "switchTimes": {
+        "count": 50,
+        "msP50": 114,
+        "msP95": 2196,
+        "msP99": 2262,
+        "over50": 50
+      },
+      "data": {
+        "closed": 50,
+        "voices": 0,
+        "tones": 0,
+        "down": 29,
+        "up": 29,
+        "closedWithSound": 0,
+        "peak": 1,
+        "maxFrames": 1
+      },
+      "error": "AssertionError [ERR_ASSERTION]: false == true"
+    }
+  ]
+}

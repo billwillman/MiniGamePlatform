@@ -1,0 +1,68 @@
+{
+  "buildId": "2ba90f3536ae6ccab4ed33c5ea84d336eeb92f22eec97252d401bdc6f1c74626",
+  "start": "2026-12-22T03:58:04.299Z",
+  "end": "2026-12-22T03:58:11.118Z",
+  "complete": true,
+  "result": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "delayMs": 180,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T03:58:07.065Z",
+        "game": "webgl",
+        "snapshot": "89b81d7d2d4e7a3e6b0468f164712104143005053c7da09648682bb7de12d122",
+        "renderer": "webgl2",
+        "viewport": "780 × 360",
+        "viewports": [
+          "360 × 780",
+          "780 × 360"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 238,
+        "firstDrawMs": 32.2,
+        "frames": 68,
+        "seconds": 1.1,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "delayMs": 180,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T03:58:10.759Z",
+        "game": "webgl",
+        "snapshot": "89b81d7d2d4e7a3e6b0468f164712104143005053c7da09648682bb7de12d122",
+        "renderer": "webgl2",
+        "viewport": "844 × 390",
+        "viewports": [
+          "390 × 844",
+          "844 × 390"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 296,
+        "firstDrawMs": 46,
+        "frames": 37,
+        "seconds": 1.3,
+        "fps": 29.4,
+        "frameP95Ms": 46,
+        "frameP99Ms": 46,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": null,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    }
+  ]
+}

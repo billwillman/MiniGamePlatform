@@ -1,0 +1,262 @@
+{
+  "buildId": "2ba90f3536ae6ccab4ed33c5ea84d336eeb92f22eec97252d401bdc6f1c74626",
+  "start": "2026-12-22T03:55:45.704Z",
+  "end": "2026-12-22T03:56:04.203Z",
+  "complete": true,
+  "result": {
+    "passed": true,
+    "packages": [
+      {
+        "id": "skyline",
+        "snapshot": "fc07e205c302377024eb61ac3f0251711f8628ffa3fa8d38535ba79fff258331",
+        "bytes": 13162,
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 421,
+            "first": true
+          },
+          {
+            "path": "assets/index-CLon66od.css",
+            "bytes": 127,
+            "first": true
+          },
+          {
+            "path": "assets/index-Dt6qPJXe.js",
+            "bytes": 12614,
+            "first": true
+          }
+        ],
+        "device": "Chromium · 触控模拟",
+        "errors": [],
+        "readyMs": 49,
+        "resumed": true,
+        "warning": false,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "interactiveMs": 119
+      },
+      {
+        "id": "moonhop",
+        "snapshot": "f71f20aec64d2c35e02d5545fa7cfd3b0eb3a13cbb12dd8b20332482781ddfa9",
+        "bytes": 9829636,
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 445,
+            "first": true
+          },
+          {
+            "path": "assets/index-BywGb4mL.js",
+            "bytes": 12191,
+            "first": true
+          },
+          {
+            "path": "assets/index-CLon66od.css",
+            "bytes": 127,
+            "first": true
+          },
+          {
+            "path": "moon.js",
+            "bytes": 315759,
+            "first": true
+          },
+          {
+            "path": "moon.pck",
+            "bytes": 4332,
+            "first": true
+          },
+          {
+            "path": "runtime-0.bin",
+            "bytes": 5242880,
+            "first": true
+          },
+          {
+            "path": "runtime-1.bin",
+            "bytes": 4253902,
+            "first": true
+          }
+        ],
+        "device": "Chromium · 触控模拟",
+        "errors": [],
+        "readyMs": 766,
+        "resumed": true,
+        "warning": true,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "interactiveMs": 868
+      },
+      {
+        "id": "pulse",
+        "snapshot": "0494f35fc374d7a48d14cb50ea7363038547545e0d58df4dc67e2d9083757c36",
+        "bytes": 3879361,
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 1979,
+            "first": true
+          },
+          {
+            "path": "style.css",
+            "bytes": 1283,
+            "first": true
+          },
+          {
+            "path": "src/system.bundle.js",
+            "bytes": 12259,
+            "first": true
+          },
+          {
+            "path": "boot.js",
+            "bytes": 11623,
+            "first": true
+          },
+          {
+            "path": "src/import-map.json",
+            "bytes": 40,
+            "first": true
+          },
+          {
+            "path": "index.js",
+            "bytes": 818,
+            "first": true
+          },
+          {
+            "path": "application.js",
+            "bytes": 3302,
+            "first": true
+          },
+          {
+            "path": "cocos-js/cc.js",
+            "bytes": 8948,
+            "first": true
+          },
+          {
+            "path": "cocos-js/_virtual_cc-lH-gENXr.js",
+            "bytes": 2188083,
+            "first": true
+          },
+          {
+            "path": "src/settings.json",
+            "bytes": 2525,
+            "first": true
+          },
+          {
+            "path": "cocos-js/bullet.release.wasm-mT4aJDLq.js",
+            "bytes": 133,
+            "first": true
+          },
+          {
+            "path": "cocos-js/bullet.release.wasm-DzZGG2Tj.js",
+            "bytes": 26589,
+            "first": true
+          },
+          {
+            "path": "cocos-js/assets/bullet.release.wasm-BIzkn7bF.wasm",
+            "bytes": 469455,
+            "first": true
+          },
+          {
+            "path": "src/effect.bin",
+            "bytes": 5755,
+            "first": true
+          },
+          {
+            "path": "src/chunks/bundle.js",
+            "bytes": 2832,
+            "first": true
+          },
+          {
+            "path": "assets/internal/config.json",
+            "bytes": 3300,
+            "first": true
+          },
+          {
+            "path": "assets/internal/index.js",
+            "bytes": 45110,
+            "first": true
+          },
+          {
+            "path": "assets/internal/import/07/07d3aae9f.json",
+            "bytes": 1077339,
+            "first": true
+          },
+          {
+            "path": "assets/main/config.json",
+            "bytes": 583,
+            "first": true
+          },
+          {
+            "path": "assets/main/index.js",
+            "bytes": 2131,
+            "first": true
+          },
+          {
+            "path": "splash.png",
+            "bytes": 14496,
+            "first": true
+          },
+          {
+            "path": "assets/main/import/c4/c46fbc9d-56e0-4f4b-835b-f74ec81f21ca.json",
+            "bytes": 778,
+            "first": true
+          }
+        ],
+        "device": "Chromium · 触控模拟",
+        "errors": [],
+        "readyMs": 2049,
+        "resumed": true,
+        "warning": false,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "interactiveMs": 2147
+      }
+    ],
+    "insights": {
+      "snapshot": "fc07e205c302377024eb61ac3f0251711f8628ffa3fa8d38535ba79fff258331",
+      "starts": 2,
+      "finishes": 0,
+      "community": 0,
+      "levels": [
+        {
+          "level": "dawn",
+          "attempts": 3,
+          "clears": 1,
+          "entries": 1,
+          "completed": 1,
+          "retries": 2,
+          "unresolved": 0
+        }
+      ]
+    },
+    "sdk": {
+      "kind": "progress",
+      "unlocked": [
+        "bright",
+        "again"
+      ],
+      "levels": [
+        {
+          "level": "dawn",
+          "attempts": 3,
+          "clears": 1,
+          "bestMs": 1570,
+          "totalAttempts": 3,
+          "totalClears": 1
+        }
+      ],
+      "concurrent": 12,
+      "instances": [
+        "node-1",
+        "node-2"
+      ],
+      "mutualOnly": true
+    }
+  }
+}

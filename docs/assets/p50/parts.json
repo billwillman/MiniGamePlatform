@@ -1,0 +1,29 @@
+{
+  "complete": true,
+  "roundTrips": [
+    {
+      "mode": "unity",
+      "bytes": 7091369,
+      "parts": 2,
+      "sampleMatches": true,
+      "roundTrip": true,
+      "missingRejected": true,
+      "damagedRejected": true,
+      "wrongRejected": true
+    },
+    {
+      "mode": "godot",
+      "bytes": 9360738,
+      "parts": 2,
+      "sampleMatches": true,
+      "roundTrip": true,
+      "missingRejected": true,
+      "damagedRejected": true,
+      "wrongRejected": true
+    }
+  ],
+  "browsers": [
+    "chromium",
+    "webkit"
+  ]
+}

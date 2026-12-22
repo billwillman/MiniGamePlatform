@@ -1,0 +1,200 @@
+[
+  {
+    "name": "standard",
+    "snapshot": "6a2d244510103baf07bf3888645e4f2ec5187ce71181942a9107b295fe7ef59e",
+    "zip": 3453536,
+    "sha256": "32ccf326934fa4e16e2685715eb846757269bdd7e3ecaabfbfc57db49d9da8af",
+    "bytes": 3638249,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 445,
+        "first": true
+      },
+      {
+        "path": "assets/index-1PQhAIox.js",
+        "bytes": 13506,
+        "first": true
+      },
+      {
+        "path": "moon.js",
+        "bytes": 286141,
+        "first": true
+      },
+      {
+        "path": "assets/index-CLon66od.css",
+        "bytes": 127,
+        "first": true
+      },
+      {
+        "path": "moon.pck",
+        "bytes": 4332,
+        "first": true
+      },
+      {
+        "path": "runtime-0.wasmbr",
+        "bytes": 701967,
+        "first": true
+      },
+      {
+        "path": "runtime-1.wasmbr",
+        "bytes": 610430,
+        "first": true
+      },
+      {
+        "path": "runtime-2.wasmbr",
+        "bytes": 612993,
+        "first": true
+      },
+      {
+        "path": "runtime-3.wasmbr",
+        "bytes": 620709,
+        "first": true
+      },
+      {
+        "path": "runtime-4.wasmbr",
+        "bytes": 787599,
+        "first": true
+      }
+    ],
+    "device": "Chromium · 触控模拟",
+    "errors": [],
+    "quality": "warning",
+    "readyMs": 584,
+    "resumed": true,
+    "warning": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "constrained": {
+      "bytes": 3638249,
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "profile": {
+        "latencyMs": 140,
+        "uploadKbps": 1000,
+        "cpuSlowdown": 4,
+        "downloadKbps": 5000
+      },
+      "readyMs": 7772,
+      "resumed": true,
+      "warning": false,
+      "requests": 10,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 8108
+    },
+    "interactiveMs": 673,
+    "recommended": true
+  },
+  {
+    "name": "compact",
+    "snapshot": "d567db235973465440927df5d74b778469365e4a719ef54483899eb56a37bf88",
+    "zip": 2136087,
+    "sha256": "c4be917fd44de8367ff82b79f414f3be6e2bda650879f79a30c9f2a592353b86",
+    "bytes": 2108139,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 447,
+        "first": true
+      },
+      {
+        "path": "assets/index-CLon66od.css",
+        "bytes": 127,
+        "first": true
+      },
+      {
+        "path": "assets/index-KdTgfEfJ.js",
+        "bytes": 14363,
+        "first": true
+      },
+      {
+        "path": "moon.jsbr",
+        "bytes": 62790,
+        "first": true
+      },
+      {
+        "path": "moon.pck",
+        "bytes": 4780,
+        "first": true
+      },
+      {
+        "path": "runtime-0.wasmbr",
+        "bytes": 999299,
+        "first": true
+      },
+      {
+        "path": "runtime-1.wasmbr",
+        "bytes": 1026333,
+        "first": true
+      }
+    ],
+    "device": "Chromium · 触控模拟",
+    "errors": [],
+    "quality": "ok",
+    "readyMs": 458,
+    "resumed": true,
+    "warning": false,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "constrained": {
+      "bytes": 2108139,
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "profile": {
+        "latencyMs": 140,
+        "uploadKbps": 1000,
+        "cpuSlowdown": 4,
+        "downloadKbps": 5000
+      },
+      "readyMs": 4878,
+      "resumed": true,
+      "warning": false,
+      "requests": 7,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 5161
+    },
+    "interactiveMs": 565,
+    "recommended": true,
+    "wasm": 9360738,
+    "cold": [
+      "read",
+      "read",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit"
+    ],
+    "revalidate": 304,
+    "warm": [
+      "hit",
+      "read",
+      "hit",
+      "shared",
+      "hit",
+      "shared",
+      "hit",
+      "shared",
+      "hit",
+      "shared",
+      "hit",
+      "hit"
+    ],
+    "withdrawn": 404
+  }
+]

@@ -1,0 +1,291 @@
+{
+  "phase": "P28",
+  "buildId": "a3e6a054e94dd807c1a697bea8aef5b9d116ad9d3bad131140ed48bd13a037ec",
+  "reviewed": "2026-12-22T04:30:25.038Z",
+  "local": "PASS",
+  "release": "HOLD",
+  "fails": [],
+  "field": [
+    {
+      "key": "goals",
+      "label": "目标地区、容量与设备预算",
+      "status": "pending"
+    },
+    {
+      "key": "roster",
+      "label": "独立主值、备值与复核人",
+      "status": "pending"
+    },
+    {
+      "key": "android",
+      "label": "Android 真机",
+      "status": "pending"
+    },
+    {
+      "key": "ios",
+      "label": "iOS 真机",
+      "status": "pending"
+    },
+    {
+      "key": "rooms",
+      "label": "跨网络联机与恢复",
+      "status": "pending"
+    },
+    {
+      "key": "capacity",
+      "label": "目标地区混合压力",
+      "status": "pending"
+    },
+    {
+      "key": "cloud",
+      "label": "云端资源、邮件与告警",
+      "status": "pending"
+    },
+    {
+      "key": "restore",
+      "label": "异地恢复与存档对账",
+      "status": "pending"
+    },
+    {
+      "key": "canary",
+      "label": "真实灰度与回滚",
+      "status": "pending"
+    },
+    {
+      "key": "duty",
+      "label": "值班交接与升级演习",
+      "status": "pending"
+    },
+    {
+      "key": "rights",
+      "label": "游戏、媒体及引擎授权",
+      "status": "pending"
+    },
+    {
+      "key": "unity",
+      "label": "Unity WebGL 实包",
+      "status": "pending"
+    }
+  ],
+  "method": "351e1690a926c55a0c6579dcb70180b1b5d8643692291814b7e7af7f40482db2",
+  "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+  "measured": "2026-12-22T04:28:58.089Z",
+  "server": {
+    "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+    "hotspot": {
+      "backlog": 6,
+      "overlapped": 20,
+      "lanes": 24,
+      "committed": 20,
+      "conflicts": 220,
+      "reads": {
+        "requests": 240,
+        "p50": 12,
+        "p95": 19,
+        "p99": 133,
+        "max": 138
+      },
+      "writes": {
+        "requests": 240,
+        "p50": 19,
+        "p95": 26,
+        "p99": 155,
+        "max": 169
+      },
+      "unexpected": 0,
+      "nodes": 2,
+      "queueMs": 5120,
+      "passed": 6
+    },
+    "failover": {
+      "reconnect": {
+        "requests": 24,
+        "p50": 20,
+        "p95": 22,
+        "p99": 22,
+        "max": 22
+      },
+      "cold": {
+        "requests": 24,
+        "p50": 9,
+        "p95": 22,
+        "p99": 22,
+        "max": 22
+      },
+      "survivorMs": 71,
+      "timeline": [
+        {
+          "event": "drain",
+          "ms": 0
+        },
+        {
+          "event": "single-node",
+          "ms": 71
+        },
+        {
+          "event": "restart",
+          "ms": 615
+        },
+        {
+          "event": "settled",
+          "ms": 761
+        }
+      ]
+    },
+    "recovery": {
+      "backupMs": 238,
+      "restoreMs": 1544,
+      "dumpBytes": 281695,
+      "objects": 35,
+      "bytes": 705008,
+      "tables": 9,
+      "retired": {
+        "login_challenges": 1,
+        "player_sessions": 4,
+        "preview_grants": 0
+      },
+      "unchanged": true,
+      "reauthenticated": true,
+      "settlements": 1,
+      "before": 20,
+      "after": 21,
+      "restoredNodes": 2
+    }
+  },
+  "devices": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "pixels": [
+        0.0778,
+        0.1006,
+        0.0553,
+        0.1006,
+        0.0553,
+        0.1006
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        45,
+        40,
+        30
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:28:54.229Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "320 × 568",
+        "viewports": [
+          "320 × 568",
+          "568 × 320"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 349,
+        "firstDrawMs": 32.1,
+        "frames": 3987,
+        "seconds": 66.5,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "pixels": [
+        0.0745,
+        0.1188,
+        0.0684,
+        0.1188,
+        0.0693,
+        0.1188
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        63,
+        111,
+        143
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:28:56.555Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852",
+          "852 × 393"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 363,
+        "firstDrawMs": 94,
+        "frames": 751,
+        "seconds": 67.9,
+        "fps": 11.1,
+        "frameP95Ms": 108,
+        "frameP99Ms": 131,
+        "over50Ms": 747,
+        "hostHeapPeakMiB": null,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    }
+  ],
+  "phases": [
+    {
+      "name": "warm",
+      "parallel": 8,
+      "seconds": 5,
+      "requests": 854,
+      "rps": 169.9,
+      "p95": 8,
+      "p99": 11,
+      "errors": 0
+    },
+    {
+      "name": "steady",
+      "parallel": 24,
+      "seconds": 60,
+      "requests": 30880,
+      "rps": 514.3,
+      "p95": 11,
+      "p99": 14,
+      "errors": 0
+    },
+    {
+      "name": "burst",
+      "parallel": 48,
+      "seconds": 10,
+      "requests": 18135,
+      "rps": 1811.9,
+      "p95": 15,
+      "p99": 17,
+      "errors": 0
+    }
+  ],
+  "writes": 10864,
+  "rooms": {
+    "players": 128,
+    "rooms": 64,
+    "settled": 64
+  },
+  "warnings": [
+    {
+      "game": "moonhop",
+      "firstBytes": 9829636
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "buildId": "18928e40013ca543e49ab512b612c58b94ec9bc0ed5da3e877011e3be1ff04ea",
+  "method": "8c32283a59e678beaccc3f01498ed28818a50d14080e0ed5b92929662b6739a4",
+  "start": "2026-12-22T04:15:49.112Z",
+  "complete": true,
+  "end": "2026-12-22T04:17:23.207Z",
+  "server": {
+    "snapshot": "89b81d7d2d4e7a3e6b0468f164712104143005053c7da09648682bb7de12d122",
+    "hotspot": {
+      "backlog": 6,
+      "overlapped": 20,
+      "lanes": 24,
+      "committed": 20,
+      "conflicts": 220,
+      "reads": {
+        "requests": 240,
+        "p50": 15,
+        "p95": 29,
+        "p99": 499,
+        "max": 499
+      },
+      "writes": {
+        "requests": 240,
+        "p50": 24,
+        "p95": 35,
+        "p99": 503,
+        "max": 503
+      },
+      "unexpected": 0,
+      "nodes": 2,
+      "queueMs": 3979,
+      "passed": 6
+    },
+    "failover": {
+      "reconnect": {
+        "requests": 24,
+        "p50": 14,
+        "p95": 19,
+        "p99": 19,
+        "max": 19
+      },
+      "cold": {
+        "requests": 24,
+        "p50": 8,
+        "p95": 23,
+        "p99": 23,
+        "max": 23
+      },
+      "survivorMs": 73,
+      "timeline": [
+        {
+          "event": "drain",
+          "ms": 0
+        },
+        {
+          "event": "single-node",
+          "ms": 73
+        },
+        {
+          "event": "restart",
+          "ms": 472
+        },
+        {
+          "event": "settled",
+          "ms": 619
+        }
+      ]
+    },
+    "recovery": {
+      "backupMs": 236,
+      "restoreMs": 1529,
+      "dumpBytes": 281864,
+      "objects": 35,
+      "bytes": 704766,
+      "tables": 9,
+      "retired": {
+        "login_challenges": 1,
+        "player_sessions": 4,
+        "preview_grants": 0
+      },
+      "unchanged": true,
+      "reauthenticated": true,
+      "settlements": 1,
+      "before": 20,
+      "after": 21,
+      "restoredNodes": 2
+    }
+  },
+  "devices": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        40,
+        31,
+        54
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:17:19.265Z",
+        "game": "webgl",
+        "snapshot": "89b81d7d2d4e7a3e6b0468f164712104143005053c7da09648682bb7de12d122",
+        "renderer": "webgl2",
+        "viewport": "320 × 568",
+        "viewports": [
+          "320 × 568",
+          "568 × 320"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 309,
+        "firstDrawMs": 35.4,
+        "frames": 3962,
+        "seconds": 66,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 3,
+        "backgrounds": 0
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        22,
+        48,
+        47
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:17:21.176Z",
+        "game": "webgl",
+        "snapshot": "89b81d7d2d4e7a3e6b0468f164712104143005053c7da09648682bb7de12d122",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852",
+          "852 × 393"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 384,
+        "firstDrawMs": 99,
+        "frames": 712,
+        "seconds": 66.5,
+        "fps": 10.7,
+        "frameP95Ms": 112,
+        "frameP99Ms": 176,
+        "over50Ms": 705,
+        "hostHeapPeakMiB": null,
+        "offline": 3,
+        "backgrounds": 0
+      }
+    }
+  ]
+}

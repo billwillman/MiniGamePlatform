@@ -1,0 +1,258 @@
+[
+  {
+    "name": "standard",
+    "snapshot": "f71f20aec64d2c35e02d5545fa7cfd3b0eb3a13cbb12dd8b20332482781ddfa9",
+    "zip": 9603202,
+    "sha256": "560881735359c52c6ab99801a5e28a9b1fb47909af5fc61e264a8edc1f5b2c25",
+    "bytes": 9829636,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 445,
+        "first": true
+      },
+      {
+        "path": "assets/index-BywGb4mL.js",
+        "bytes": 12191,
+        "first": true
+      },
+      {
+        "path": "moon.js",
+        "bytes": 315759,
+        "first": true
+      },
+      {
+        "path": "assets/index-CLon66od.css",
+        "bytes": 127,
+        "first": true
+      },
+      {
+        "path": "moon.pck",
+        "bytes": 4332,
+        "first": true
+      },
+      {
+        "path": "runtime-0.bin",
+        "bytes": 5242880,
+        "first": true
+      },
+      {
+        "path": "runtime-1.bin",
+        "bytes": 4253902,
+        "first": true
+      }
+    ],
+    "device": "Chromium · 触控模拟",
+    "errors": [],
+    "quality": "over",
+    "readyMs": 811,
+    "resumed": true,
+    "warning": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "constrained": {
+      "bytes": 332854,
+      "device": "Chromium · 触控模拟",
+      "errors": [
+        "runtime-1.bin · 请求失败 net::ERR_ABORTED",
+        "runtime-0.bin · 请求失败 net::ERR_ABORTED",
+        "启动超时或 SDK 未就绪",
+        "首屏资源未完整加载"
+      ],
+      "profile": {
+        "latencyMs": 140,
+        "uploadKbps": 1000,
+        "cpuSlowdown": 4,
+        "downloadKbps": 5000
+      },
+      "warning": false,
+      "requests": 5,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "interactiveMs": 915,
+    "recommended": false
+  },
+  {
+    "name": "compact",
+    "snapshot": "6a2d244510103baf07bf3888645e4f2ec5187ce71181942a9107b295fe7ef59e",
+    "zip": 3453536,
+    "sha256": "32ccf326934fa4e16e2685715eb846757269bdd7e3ecaabfbfc57db49d9da8af",
+    "bytes": 3638249,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 445,
+        "first": true
+      },
+      {
+        "path": "assets/index-1PQhAIox.js",
+        "bytes": 13506,
+        "first": true
+      },
+      {
+        "path": "assets/index-CLon66od.css",
+        "bytes": 127,
+        "first": true
+      },
+      {
+        "path": "moon.js",
+        "bytes": 286141,
+        "first": true
+      },
+      {
+        "path": "moon.pck",
+        "bytes": 4332,
+        "first": true
+      },
+      {
+        "path": "runtime-0.wasmbr",
+        "bytes": 701967,
+        "first": true
+      },
+      {
+        "path": "runtime-1.wasmbr",
+        "bytes": 610430,
+        "first": true
+      },
+      {
+        "path": "runtime-2.wasmbr",
+        "bytes": 612993,
+        "first": true
+      },
+      {
+        "path": "runtime-3.wasmbr",
+        "bytes": 620709,
+        "first": true
+      },
+      {
+        "path": "runtime-4.wasmbr",
+        "bytes": 787599,
+        "first": true
+      }
+    ],
+    "device": "Chromium · 触控模拟",
+    "errors": [],
+    "quality": "warning",
+    "readyMs": 498,
+    "resumed": true,
+    "warning": true,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "constrained": {
+      "bytes": 3638249,
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "profile": {
+        "latencyMs": 140,
+        "uploadKbps": 1000,
+        "cpuSlowdown": 4,
+        "downloadKbps": 5000
+      },
+      "readyMs": 7731,
+      "resumed": true,
+      "warning": false,
+      "requests": 10,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 7951
+    },
+    "interactiveMs": 590,
+    "recommended": true,
+    "wasm": 19398318,
+    "cold": [
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "read",
+      "hit",
+      "hit"
+    ],
+    "revalidate": 304,
+    "warm": [
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit",
+      "hit"
+    ],
+    "withdrawn": 404
+  },
+  {
+    "name": "skyline",
+    "snapshot": "bc50ed2618a8de4f0ad4e2a085529e292aa17e925534de7d98b35f841828169e",
+    "zip": 11243,
+    "sha256": "255a7fc8dfe2110aeda3908add9867a375c4f89007995c96e1574858e71c58ef",
+    "bytes": 14000,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 421,
+        "first": true
+      },
+      {
+        "path": "assets/index-CLon66od.css",
+        "bytes": 127,
+        "first": true
+      },
+      {
+        "path": "assets/index-CnUhM9tJ.js",
+        "bytes": 13452,
+        "first": true
+      }
+    ],
+    "device": "Chromium · 触控模拟",
+    "errors": [],
+    "quality": "ok",
+    "readyMs": 35,
+    "resumed": true,
+    "warning": false,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "constrained": {
+      "bytes": 14000,
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "profile": {
+        "latencyMs": 140,
+        "uploadKbps": 1000,
+        "cpuSlowdown": 4,
+        "downloadKbps": 5000
+      },
+      "readyMs": 292,
+      "resumed": true,
+      "warning": false,
+      "requests": 3,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 422
+    },
+    "interactiveMs": 110,
+    "recommended": true
+  }
+]

@@ -1,0 +1,265 @@
+{
+  "complete": true,
+  "duration": 20,
+  "mobileSeconds": 60,
+  "results": [
+    {
+      "phase": "p28",
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "canvases": [
+        {
+          "width": 630,
+          "height": 1269,
+          "renderer": "webgl2"
+        },
+        {
+          "width": 630,
+          "height": 1269
+        }
+      ],
+      "visible": 533,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:01:28.470Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 215,
+        "firstDrawMs": 97,
+        "frames": 269,
+        "seconds": 22.3,
+        "fps": 12.1,
+        "frameP95Ms": 93,
+        "frameP99Ms": 101,
+        "over50Ms": 268,
+        "hostHeapPeakMiB": null,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    },
+    {
+      "phase": "p28",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "canvases": [
+        {
+          "width": 630,
+          "height": 1269,
+          "renderer": "webgl2"
+        },
+        {
+          "width": 630,
+          "height": 1269
+        }
+      ],
+      "visible": 513,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:01:51.475Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 186,
+        "firstDrawMs": 32.9,
+        "frames": 1302,
+        "seconds": 21.7,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    },
+    {
+      "phase": "p39",
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "canvases": [
+        {
+          "width": 534,
+          "height": 1077,
+          "renderer": "webgl2"
+        },
+        {
+          "width": 526,
+          "height": 637,
+          "quality": "0.72"
+        }
+      ],
+      "visible": 541,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:02:22.661Z",
+        "game": "webgl",
+        "snapshot": "28f6e53f00b8b05884f0560af64afc6be160a8be66c90222dfa7e031fa653bd2",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 215,
+        "firstDrawMs": 50,
+        "frames": 585,
+        "seconds": 21.5,
+        "fps": 27.2,
+        "frameP95Ms": 46,
+        "frameP99Ms": 49,
+        "over50Ms": 4,
+        "hostHeapPeakMiB": null,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    },
+    {
+      "phase": "p39",
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "canvases": [
+        {
+          "width": 630,
+          "height": 1269,
+          "renderer": "webgl2"
+        },
+        {
+          "width": 618,
+          "height": 742,
+          "quality": "1"
+        }
+      ],
+      "visible": 513,
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:02:45.608Z",
+        "game": "webgl",
+        "snapshot": "28f6e53f00b8b05884f0560af64afc6be160a8be66c90222dfa7e031fa653bd2",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 176,
+        "firstDrawMs": 32.6,
+        "frames": 1302,
+        "seconds": 21.7,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 0,
+        "backgrounds": 0
+      }
+    }
+  ],
+  "rotated": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "pixels": [
+        0.0781,
+        0.1006,
+        0.0557,
+        0.1006,
+        0.0557,
+        0.1006
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        20,
+        41,
+        44
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:03:53.155Z",
+        "game": "webgl",
+        "snapshot": "28f6e53f00b8b05884f0560af64afc6be160a8be66c90222dfa7e031fa653bd2",
+        "renderer": "webgl2",
+        "viewport": "320 × 568",
+        "viewports": [
+          "320 × 568",
+          "568 × 320"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 298,
+        "firstDrawMs": 33.3,
+        "frames": 3985,
+        "seconds": 66.5,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "pixels": [
+        0.0775,
+        0.1172,
+        0.071,
+        0.1172,
+        0.0706,
+        0.1172
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        64,
+        39,
+        48
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T05:03:54.166Z",
+        "game": "webgl",
+        "snapshot": "28f6e53f00b8b05884f0560af64afc6be160a8be66c90222dfa7e031fa653bd2",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852",
+          "852 × 393"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 356,
+        "firstDrawMs": 52,
+        "frames": 1690,
+        "seconds": 66.4,
+        "fps": 25.5,
+        "frameP95Ms": 48,
+        "frameP99Ms": 58,
+        "over50Ms": 48,
+        "hostHeapPeakMiB": null,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    }
+  ]
+}

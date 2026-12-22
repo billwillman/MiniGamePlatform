@@ -1,0 +1,181 @@
+{
+  "buildId": "a3e6a054e94dd807c1a697bea8aef5b9d116ad9d3bad131140ed48bd13a037ec",
+  "method": "351e1690a926c55a0c6579dcb70180b1b5d8643692291814b7e7af7f40482db2",
+  "start": "2026-12-22T04:25:17.838Z",
+  "complete": true,
+  "end": "2026-12-22T04:26:52.733Z",
+  "server": {
+    "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+    "hotspot": {
+      "backlog": 6,
+      "overlapped": 20,
+      "lanes": 24,
+      "committed": 20,
+      "conflicts": 220,
+      "reads": {
+        "requests": 240,
+        "p50": 12,
+        "p95": 16,
+        "p99": 116,
+        "max": 137
+      },
+      "writes": {
+        "requests": 240,
+        "p50": 17,
+        "p95": 23,
+        "p99": 155,
+        "max": 180
+      },
+      "unexpected": 0,
+      "nodes": 2,
+      "queueMs": 4494,
+      "passed": 6
+    },
+    "failover": {
+      "reconnect": {
+        "requests": 24,
+        "p50": 15,
+        "p95": 21,
+        "p99": 21,
+        "max": 21
+      },
+      "cold": {
+        "requests": 24,
+        "p50": 9,
+        "p95": 22,
+        "p99": 22,
+        "max": 22
+      },
+      "survivorMs": 50,
+      "timeline": [
+        {
+          "event": "drain",
+          "ms": 0
+        },
+        {
+          "event": "single-node",
+          "ms": 50
+        },
+        {
+          "event": "restart",
+          "ms": 345
+        },
+        {
+          "event": "settled",
+          "ms": 487
+        }
+      ]
+    },
+    "recovery": {
+      "backupMs": 239,
+      "restoreMs": 1770,
+      "dumpBytes": 281732,
+      "objects": 35,
+      "bytes": 705008,
+      "tables": 9,
+      "retired": {
+        "login_challenges": 1,
+        "player_sessions": 4,
+        "preview_grants": 0
+      },
+      "unchanged": true,
+      "reauthenticated": true,
+      "settlements": 1,
+      "before": 20,
+      "after": 21,
+      "restoredNodes": 2
+    }
+  },
+  "devices": [
+    {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "simulated": true,
+      "pixels": [
+        0.0778,
+        0.1006,
+        0.0553,
+        0.1006,
+        0.056,
+        0.1006
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        54,
+        53,
+        38
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:26:48.481Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "320 × 568",
+        "viewports": [
+          "320 × 568",
+          "568 × 320"
+        ],
+        "pixelRatio": 2,
+        "readyMs": 317,
+        "firstDrawMs": 32.3,
+        "frames": 3984,
+        "seconds": 66.4,
+        "fps": 60,
+        "frameP95Ms": 17,
+        "frameP99Ms": 17,
+        "over50Ms": 0,
+        "hostHeapPeakMiB": 9.5,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "simulated": true,
+      "pixels": [
+        0.0765,
+        0.1191,
+        0.069,
+        0.1188,
+        0.0684,
+        0.1191
+      ],
+      "retained": true,
+      "delayMs": 240,
+      "resumeMs": [
+        189,
+        94,
+        172
+      ],
+      "sample": {
+        "schema": "flipplay.device.v1",
+        "recorded": "2026-12-22T04:26:51.228Z",
+        "game": "webgl",
+        "snapshot": "7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c",
+        "renderer": "webgl2",
+        "viewport": "393 × 852",
+        "viewports": [
+          "393 × 852",
+          "852 × 393"
+        ],
+        "pixelRatio": 3,
+        "readyMs": 476,
+        "firstDrawMs": 108,
+        "frames": 767,
+        "seconds": 68.1,
+        "fps": 11.3,
+        "frameP95Ms": 103,
+        "frameP99Ms": 122,
+        "over50Ms": 763,
+        "hostHeapPeakMiB": null,
+        "offline": 3,
+        "backgrounds": 0,
+        "simulated": true
+      }
+    }
+  ]
+}

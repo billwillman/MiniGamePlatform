@@ -1,0 +1,40 @@
+{
+  "simulated": true,
+  "cached": {
+    "requests": 800,
+    "p50": 41,
+    "p95": 72,
+    "p99": 105,
+    "max": 116,
+    "nodes": 2,
+    "rps": 698
+  },
+  "expanded": {
+    "requests": 800,
+    "p50": 32,
+    "p95": 39,
+    "p99": 53,
+    "max": 54,
+    "nodes": 3,
+    "rps": 991
+  },
+  "degraded": {
+    "requests": 800,
+    "p50": 28,
+    "p95": 33,
+    "p99": 34,
+    "max": 38,
+    "nodes": 2,
+    "rps": 1141
+  },
+  "queue": {
+    "total": 258,
+    "delivered": 258,
+    "consumers": 2
+  },
+  "mobile": [
+    "Chromium 320 × 568",
+    "WebKit 844 × 390"
+  ],
+  "complete": true
+}

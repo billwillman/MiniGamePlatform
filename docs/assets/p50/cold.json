@@ -1,0 +1,114 @@
+{
+  "complete": true,
+  "simulated": true,
+  "engine": "145.0.7632.6",
+  "sha256": "c4be917fd44de8367ff82b79f414f3be6e2bda650879f79a30c9f2a592353b86",
+  "profile": {
+    "downloadKbps": 5000,
+    "uploadKbps": 1000,
+    "latencyMs": 140,
+    "cpuSlowdown": 4
+  },
+  "summary": {
+    "medianMs": 4774.5,
+    "p95Ms": 4824,
+    "over5000": 0,
+    "timeouts": 0,
+    "blank": 0,
+    "bytes": 2108139,
+    "firstScreenTarget": true,
+    "withinRecommendationLimit": true
+  },
+  "rows": [
+    {
+      "round": 1,
+      "readyMs": 4784,
+      "interactiveMs": 5029,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 2,
+      "readyMs": 4745,
+      "interactiveMs": 5035,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 3,
+      "readyMs": 4775,
+      "interactiveMs": 5102,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 4,
+      "readyMs": 4774,
+      "interactiveMs": 5042,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 5,
+      "readyMs": 4805,
+      "interactiveMs": 5093,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 6,
+      "readyMs": 4771,
+      "interactiveMs": 5027,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 7,
+      "readyMs": 4707,
+      "interactiveMs": 4963,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 8,
+      "readyMs": 4686,
+      "interactiveMs": 4943,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 9,
+      "readyMs": 4824,
+      "interactiveMs": 5088,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    },
+    {
+      "round": 10,
+      "readyMs": 4784,
+      "interactiveMs": 5005,
+      "bytes": 2108139,
+      "rendered": true,
+      "resumed": true,
+      "errors": []
+    }
+  ]
+}

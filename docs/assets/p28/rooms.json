@@ -1,0 +1,36 @@
+{
+  "buildId": "a3e6a054e94dd807c1a697bea8aef5b9d116ad9d3bad131140ed48bd13a037ec",
+  "start": "2026-12-22T04:23:22.793Z",
+  "end": "2026-12-22T04:23:45.017Z",
+  "complete": true,
+  "result": {
+    "passed": true,
+    "nodes": 2,
+    "players": 128,
+    "rooms": 64,
+    "parallel": 24,
+    "settled": 64,
+    "matching": {
+      "requests": 128,
+      "p50": 43,
+      "p95": 68,
+      "p99": 212,
+      "max": 213
+    },
+    "moves": {
+      "requests": 448,
+      "p50": 20,
+      "p95": 46,
+      "p99": 57,
+      "max": 59
+    },
+    "fanout": {
+      "requests": 48,
+      "p50": 7,
+      "p95": 8,
+      "p99": 8,
+      "max": 8
+    },
+    "simulatedMobile": true
+  }
+}

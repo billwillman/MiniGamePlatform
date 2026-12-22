@@ -1,0 +1,377 @@
+{
+  "buildId": "65e4de593d25090ffafa4f6260b9df9da52c964a2baa7fcf40f9a53ca92cec77",
+  "start": "2026-12-21T16:49:34.001Z",
+  "end": "2026-12-21T16:50:51.208Z",
+  "complete": true,
+  "result": {
+    "snapshot": "66ada6e230065ab7a8ba69d0fbc67cc4d5bf56b68f0ea604ee1c182c6530d926",
+    "distribution": [
+      0,
+      1,
+      5,
+      10,
+      0
+    ],
+    "phases": [
+      {
+        "name": "warm",
+        "parallel": 8,
+        "pauseMs": 35,
+        "seconds": 5,
+        "rps": 170.1,
+        "requests": 856,
+        "errors": 0,
+        "responseBytes": 299086,
+        "status": {
+          "200": 856
+        },
+        "p50": 6,
+        "p95": 9,
+        "p99": 15,
+        "pool": {
+          "maxWaiting": 0,
+          "maxUsed": 4,
+          "lockSamples": 4,
+          "peakLockWaiters": 0,
+          "missed": 0
+        },
+        "hits": {
+          "node-2": 414,
+          "node-1": 417,
+          "node-3": 25
+        },
+        "endpoints": {
+          "save": {
+            "requests": 216,
+            "errors": 0,
+            "responseBytes": 22009,
+            "status": {
+              "200": 216
+            },
+            "p50": 6,
+            "p95": 10,
+            "p99": 13
+          },
+          "me": {
+            "requests": 79,
+            "errors": 0,
+            "responseBytes": 9717,
+            "status": {
+              "200": 79
+            },
+            "p50": 6,
+            "p95": 8,
+            "p99": 14
+          },
+          "history": {
+            "requests": 80,
+            "errors": 0,
+            "responseBytes": 42240,
+            "status": {
+              "200": 80
+            },
+            "p50": 6,
+            "p95": 11,
+            "p99": 64
+          },
+          "saveRead": {
+            "requests": 81,
+            "errors": 0,
+            "responseBytes": 3969,
+            "status": {
+              "200": 81
+            },
+            "p50": 6,
+            "p95": 9,
+            "p99": 66
+          },
+          "leaderboard": {
+            "requests": 81,
+            "errors": 0,
+            "responseBytes": 3078,
+            "status": {
+              "200": 81
+            },
+            "p50": 6,
+            "p95": 9,
+            "p99": 81
+          },
+          "career": {
+            "requests": 81,
+            "errors": 0,
+            "responseBytes": 6642,
+            "status": {
+              "200": 81
+            },
+            "p50": 6,
+            "p95": 8,
+            "p99": 97
+          },
+          "game": {
+            "requests": 159,
+            "errors": 0,
+            "responseBytes": 67098,
+            "status": {
+              "200": 159
+            },
+            "p50": 4,
+            "p95": 6,
+            "p99": 9
+          },
+          "catalog": {
+            "requests": 79,
+            "errors": 0,
+            "responseBytes": 144333,
+            "status": {
+              "200": 79
+            },
+            "p50": 4,
+            "p95": 6,
+            "p99": 7
+          }
+        }
+      },
+      {
+        "name": "steady",
+        "parallel": 24,
+        "pauseMs": 35,
+        "seconds": 60,
+        "rps": 512.7,
+        "requests": 30775,
+        "errors": 0,
+        "responseBytes": 10992327,
+        "status": {
+          "200": 30775
+        },
+        "p50": 8,
+        "p95": 13,
+        "p99": 16,
+        "pool": {
+          "maxWaiting": 3,
+          "maxUsed": 8,
+          "lockSamples": 59,
+          "peakLockWaiters": 0,
+          "missed": 0
+        },
+        "hits": {
+          "node-1": 15011,
+          "node-2": 15067,
+          "node-3": 697
+        },
+        "endpoints": {
+          "game": {
+            "requests": 5770,
+            "errors": 0,
+            "responseBytes": 2434940,
+            "status": {
+              "200": 5770
+            },
+            "p50": 6,
+            "p95": 11,
+            "p99": 14
+          },
+          "catalog": {
+            "requests": 2886,
+            "errors": 0,
+            "responseBytes": 5272722,
+            "status": {
+              "200": 2886
+            },
+            "p50": 6,
+            "p95": 11,
+            "p99": 13
+          },
+          "career": {
+            "requests": 2885,
+            "errors": 0,
+            "responseBytes": 236570,
+            "status": {
+              "200": 2885
+            },
+            "p50": 8,
+            "p95": 13,
+            "p99": 17
+          },
+          "me": {
+            "requests": 2886,
+            "errors": 0,
+            "responseBytes": 354978,
+            "status": {
+              "200": 2886
+            },
+            "p50": 8,
+            "p95": 13,
+            "p99": 16
+          },
+          "save": {
+            "requests": 7693,
+            "errors": 0,
+            "responseBytes": 811334,
+            "status": {
+              "200": 7693
+            },
+            "p50": 9,
+            "p95": 14,
+            "p99": 18
+          },
+          "saveRead": {
+            "requests": 2884,
+            "errors": 0,
+            "responseBytes": 249896,
+            "status": {
+              "200": 2884
+            },
+            "p50": 8,
+            "p95": 13,
+            "p99": 17
+          },
+          "leaderboard": {
+            "requests": 2885,
+            "errors": 0,
+            "responseBytes": 109630,
+            "status": {
+              "200": 2885
+            },
+            "p50": 9,
+            "p95": 14,
+            "p99": 19
+          },
+          "history": {
+            "requests": 2886,
+            "errors": 0,
+            "responseBytes": 1522257,
+            "status": {
+              "200": 2886
+            },
+            "p50": 8,
+            "p95": 13,
+            "p99": 16
+          }
+        }
+      },
+      {
+        "name": "burst",
+        "parallel": 48,
+        "pauseMs": 12,
+        "seconds": 10,
+        "rps": 1861.2,
+        "requests": 18617,
+        "errors": 0,
+        "responseBytes": 7297784,
+        "status": {
+          "200": 18617
+        },
+        "p50": 9,
+        "p95": 17,
+        "p99": 21,
+        "pool": {
+          "maxWaiting": 12,
+          "maxUsed": 8,
+          "lockSamples": 9,
+          "peakLockWaiters": 0,
+          "missed": 0
+        },
+        "hits": {
+          "node-2": 9036,
+          "node-1": 9064,
+          "node-3": 517
+        },
+        "endpoints": {
+          "game": {
+            "requests": 3943,
+            "errors": 0,
+            "responseBytes": 1663946,
+            "status": {
+              "200": 3943
+            },
+            "p50": 7,
+            "p95": 14,
+            "p99": 18
+          },
+          "catalog": {
+            "requests": 1971,
+            "errors": 0,
+            "responseBytes": 3601017,
+            "status": {
+              "200": 1971
+            },
+            "p50": 7,
+            "p95": 14,
+            "p99": 17
+          },
+          "saveRead": {
+            "requests": 1964,
+            "errors": 0,
+            "responseBytes": 209989,
+            "status": {
+              "200": 1964
+            },
+            "p50": 11,
+            "p95": 17,
+            "p99": 20
+          },
+          "history": {
+            "requests": 1967,
+            "errors": 0,
+            "responseBytes": 1037945,
+            "status": {
+              "200": 1967
+            },
+            "p50": 10,
+            "p95": 17,
+            "p99": 22
+          },
+          "me": {
+            "requests": 1970,
+            "errors": 0,
+            "responseBytes": 242310,
+            "status": {
+              "200": 1970
+            },
+            "p50": 9,
+            "p95": 15,
+            "p99": 18
+          },
+          "career": {
+            "requests": 1965,
+            "errors": 0,
+            "responseBytes": 161130,
+            "status": {
+              "200": 1965
+            },
+            "p50": 10,
+            "p95": 17,
+            "p99": 21
+          },
+          "leaderboard": {
+            "requests": 1969,
+            "errors": 0,
+            "responseBytes": 74822,
+            "status": {
+              "200": 1969
+            },
+            "p50": 11,
+            "p95": 18,
+            "p99": 23
+          },
+          "save": {
+            "requests": 2868,
+            "errors": 0,
+            "responseBytes": 306625,
+            "status": {
+              "200": 2868
+            },
+            "p50": 12,
+            "p95": 18,
+            "p99": 23
+          }
+        }
+      }
+    ],
+    "users": 8,
+    "writes": 10777,
+    "reconciled": true,
+    "failover": true,
+    "rollback": true
+  }
+}

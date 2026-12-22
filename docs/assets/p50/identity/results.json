@@ -1,0 +1,29 @@
+{
+  "simulated": true,
+  "binding": {
+    "ok": 1,
+    "conflicts": 11
+  },
+  "privacy": {
+    "ok": 1,
+    "conflicts": 11
+  },
+  "visibility": true,
+  "withdrawnVersion": true,
+  "idempotent": {
+    "duplicateSaves": 8,
+    "scoreRetries": 4,
+    "revision": 1
+  },
+  "latePanel": true,
+  "offlineResume": true,
+  "tabReplayAndSwitch": true,
+  "offlineLocalOnly": true,
+  "mobile": [
+    "Chromium 320x568",
+    "WebKit 844x390"
+  ],
+  "nodes": 2,
+  "previewAndCleanup": true,
+  "complete": true
+}

@@ -1,0 +1,122 @@
+{
+  "star-unpacked": {
+    "snapshot": "ae58d6a077c7e5c8b114ff9bba62e89dbfd65ac5139cc8e5f02828d575da50f4",
+    "zip": 3170538,
+    "status": "pass",
+    "report": {
+      "bytes": 9232826,
+      "files": [
+        {
+          "path": "index.html",
+          "bytes": 272,
+          "first": true
+        },
+        {
+          "path": "loader.js",
+          "bytes": 13114,
+          "first": true
+        },
+        {
+          "path": "star.css",
+          "bytes": 98,
+          "first": true
+        },
+        {
+          "path": "boot.js",
+          "bytes": 14415,
+          "first": true
+        },
+        {
+          "path": "star.data",
+          "bytes": 1793806,
+          "first": true
+        },
+        {
+          "path": "star.framework.js",
+          "bytes": 319752,
+          "first": true
+        },
+        {
+          "path": "part-0.bin",
+          "bytes": 4194304,
+          "first": true
+        },
+        {
+          "path": "part-1.bin",
+          "bytes": 2897065,
+          "first": true
+        }
+      ],
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "readyMs": 2508,
+      "resumed": true,
+      "warning": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 2607
+    }
+  },
+  "star-probe": {
+    "snapshot": "cac021b183d5c7c455f82daa85d78aa726b35898137cf28ed7b67217f4fd0169",
+    "zip": 2403243,
+    "status": "pass",
+    "report": {
+      "bytes": 2416175,
+      "files": [
+        {
+          "path": "index.html",
+          "bytes": 272,
+          "first": true
+        },
+        {
+          "path": "star.css",
+          "bytes": 98,
+          "first": true
+        },
+        {
+          "path": "loader.js",
+          "bytes": 13114,
+          "first": true
+        },
+        {
+          "path": "boot.js",
+          "bytes": 14422,
+          "first": true
+        },
+        {
+          "path": "star.databr",
+          "bytes": 497062,
+          "first": true
+        },
+        {
+          "path": "star.framework.jsbr",
+          "bytes": 61296,
+          "first": true
+        },
+        {
+          "path": "part-0.wasmbr",
+          "bytes": 1008190,
+          "first": true
+        },
+        {
+          "path": "part-1.wasmbr",
+          "bytes": 821721,
+          "first": true
+        }
+      ],
+      "device": "Chromium · 触控模拟",
+      "errors": [],
+      "readyMs": 2357,
+      "resumed": true,
+      "warning": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "interactiveMs": 2461
+    }
+  }
+}

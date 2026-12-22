@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+ <title>FlipPlay · P28 上线复核</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;color:#edf1f4;background:#101117;font:15px/1.6 system-ui,sans-serif;--lime:#c4ff4f;--ink:#aaafbd;--line:#363942}main{max-width:1110px;margin:auto;padding:24px max(14px,env(safe-area-inset-right)) max(50px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+ header,.flex,.legend,li,.items>div{display:flex;gap:12px;align-items:center;justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:16px;color:var(--lime);font-size:21px;font-weight:850;font-style:italic}header span{font:13px monospace;color:var(--ink)}
+ h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4.2vw,42px);letter-spacing:-.04em;padding:22px 0 7px}h2{font-size:19px}h3{font-size:17px;margin:12px 0}small,p,footer,article span,.legend{font-size:13px;color:var(--ink)}p{margin-top:12px}strong{color:var(--lime);font-size:21px}b,strong{font-variant-numeric:tabular-nums}em{display:inline-block;background:#342a1e;color:#ffd087;padding:5px 13px;border-radius:30px;font:600 14px system-ui}em.ok{background:#25341c;color:var(--lime)}.amber{color:#ffd087}
+ .grid,.columns,.devices,.items{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 0}.items{column-gap:36px;row-gap:0}.items>div{border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}.items small{flex-shrink:0}article,section{background:#1b1d25;border:1px solid #2d303a;border-radius:17px;padding:21px;min-width:0}article b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.55}article:first-child b{color:var(--lime)}
+ section,footer{margin-top:16px}ol{padding:0;margin:18px 0}li{justify-content:flex-start;padding:6px 0}li b{color:var(--lime);width:97px;font-size:13px}.legend{justify-content:flex-start;margin:4px 0 16px;font-size:12px}i{background:var(--lime);width:12px;height:8px;border-radius:4px}i+i{background:#a990ff}
+ .bar{display:grid;grid-template-columns:80px 1fr 76px;gap:10px;align-items:center;font-size:13px;margin:9px 0}.bar small{display:block;font-size:11px}.bar b{text-align:right}.track,.track div{height:9px;border-radius:8px;background:#303340}.track>div{background:#a990ff}.track div div{background:var(--lime)}
+ summary{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;cursor:pointer;min-height:46px}summary::-webkit-details-marker{display:none}summary:after{content:'展开 ＋';font-size:14px;color:var(--lime)}details[open] summary:after{content:'收起 －'}footer{overflow-wrap:anywhere}
+ @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns,.devices,.items{grid-template-columns:1fr}article,section{padding:15px}.grid,.columns{gap:9px}.columns{row-gap:0}.devices>div+div{border-top:1px solid var(--line)}main{padding-top:13px}}
+ @media(max-width:410px){article{padding:10px}article small,article span{font-size:11px}.bar{grid-template-columns:70px 1fr 70px;gap:6px}summary{font-size:16px}.items>div{font-size:13px}header span{font-size:11px}}
+ </style></head><body><main>
+ <header>FlipPlay <span>P28 / a3e6a054e94d</span></header>
+ <h1>上线复核</h1><em class="ok">本机通过</em> <em>暂缓放量</em>
+ <p>2026-12-22 04:30 UTC　·　仅本机复核</p>
+ <div class="grid">
+ <article><small>持续吞吐 · 请求/秒</small><b>514.3</b><span>24 路并发 · 60 秒</span></article>
+ <article><small>突发吞吐 · 请求/秒</small><b>1,811.9</b><span>48 路并发 · 10 秒</span></article>
+ <article><small>对局结算</small><b>64 / 64</b><span>128 个模拟账号</span></article>
+ <article><small>恢复并重新写档</small><b>1.54 s</b><span>9 张表 · 35 个文件</span></article>
+ </div>
+ <div class="columns">
+ <section><h2>请求尾延迟</h2><div class="legend">毫秒 <i></i> P95 <i></i> P99</div>
+ <div class="bar"><div>持续请求<small>30,880 次</small></div><div class="track"><div style="width:9.032258064516128%"><div style="width:78.57142857142857%"></div></div></div><b>11 / 14</b></div><div class="bar"><div>突发请求<small>18,135 次</small></div><div class="track"><div style="width:10.967741935483872%"><div style="width:88.23529411764706%"></div></div></div><b>15 / 17</b></div><div class="bar"><div>热点读取<small>240 次</small></div><div class="track"><div style="width:85.80645161290322%"><div style="width:14.285714285714285%"></div></div></div><b>19 / 133</b></div><div class="bar"><div>同档写入<small>240 次</small></div><div class="track"><div style="width:100%"><div style="width:16.7741935483871%"></div></div></div><b>26 / 155</b></div><div class="bar"><div>单实例重连<small>24 次</small></div><div class="track"><div style="width:14.193548387096774%"><div style="width:100%"></div></div></div><b>22 / 22</b></div><div class="bar"><div>重启后目录<small>24 次</small></div><div class="track"><div style="width:14.193548387096774%"><div style="width:100%"></div></div></div><b>22 / 22</b></div>
+ <p>持续和突发请求共 0 次错误。24 路热点混测中，20 次写入成功，220 次按预期返回版本冲突，6 个试跑任务完成。</p></section>
+ <section><h2>故障与恢复</h2><div class="legend">从发出退出指令起算</div><ol><li><b>+0 ms</b>停止一个实例</li><li><b>+71 ms</b>存活实例就绪</li><li><b>+615 ms</b>恢复双实例</li><li><b>+761 ms</b>本局结算一次</li></ol>
+ <p>备份用时 238 ms。恢复到新库后比对文件与数据，旧会话失效，重新登录后存档版本从 20 升至 21。</p>
+ <p>灰度已回到 0%。混合负载核对了 10,864 次写入。以上均为本机演练。</p></section>
+ </div>
+ <section><h2>手机模拟</h2><div class="devices"><div><h3>Chromium <small>320 × 568 · webgl2</small></h3>
+ <strong class="">60 FPS</strong>　帧间隔 P99 为 17 ms
+ <p>采样 66.5 秒 · 6 次画面检查 · 3 次断网<br>恢复至服务就绪最长 45 ms</p></div><div><h3>WebKit <small>393 × 852 · webgl2</small></h3>
+ <strong class="amber">11.1 FPS</strong>　帧间隔 P99 为 131 ms
+ <p>采样 67.9 秒 · 6 次画面检查 · 3 次断网<br>恢复至服务就绪最长 143 ms</p></div></div>
+ <p class="amber">桌面模拟无法确定真机帧率和进程内存。moonhop 首屏 9.37 MiB，超过 4 MiB 提醒线。</p></section>
+ <section><details open><summary>现场复核 · 12 项待补</summary><div class="items"><div>目标地区、容量与设备预算<small class="amber">待补</small></div><div>独立主值、备值与复核人<small class="amber">待补</small></div><div>Android 真机<small class="amber">待补</small></div><div>iOS 真机<small class="amber">待补</small></div><div>跨网络联机与恢复<small class="amber">待补</small></div><div>目标地区混合压力<small class="amber">待补</small></div><div>云端资源、邮件与告警<small class="amber">待补</small></div><div>异地恢复与存档对账<small class="amber">待补</small></div><div>真实灰度与回滚<small class="amber">待补</small></div><div>值班交接与升级演习<small class="amber">待补</small></div><div>游戏、媒体及引擎授权<small class="amber">待补</small></div><div>Unity WebGL 实包<small class="amber">待补</small></div></div>
+ <p>检查范围包括记录完整性、时效与预算。原始记录、设备来源和签字由独立复核人核实。</p></details></section>
+ <footer>构建　a3e6a054e94dd807c1a697bea8aef5b9d116ad9d3bad131140ed48bd13a037ec<br>游戏　7c75b99091a150e154c6e8bf8311f049f9b496d359a1211941853c83b3bf760c</footer></main></body></html>

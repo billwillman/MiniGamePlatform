@@ -1,0 +1,54 @@
+{
+  "instances": [
+    "node-2",
+    "node-1"
+  ],
+  "retry": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "initialCounts": {
+    "plays": 0,
+    "saves": 0,
+    "scores": 0,
+    "periods": 0,
+    "counts": 0,
+    "catalog": 0,
+    "experiments": 0,
+    "search": 0
+  },
+  "feedbackMs": 28,
+  "feedMs": 144,
+  "statements": {
+    "page": 12,
+    "head": 2
+  },
+  "videoBytes": 1512,
+  "search": [
+    {
+      "lang": "zh-CN",
+      "total": 4,
+      "empty": 1,
+      "opened": 1
+    }
+  ],
+  "experiment": [
+    {
+      "variant": "A",
+      "players": 2,
+      "started": 0
+    },
+    {
+      "variant": "B",
+      "players": 1,
+      "started": 1
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "engine": "chromium",
+    "version": "145.0.7632.6",
+    "localSimulation": true,
+    "transports": [
+      "ble",
+      "lan"
+    ],
+    "confirmation": true,
+    "deny": true,
+    "unsubscribed": true,
+    "deduplicated": true,
+    "accountReset": true,
+    "simulatedVisibility": true
+  },
+  {
+    "engine": "webkit",
+    "version": "26.0",
+    "localSimulation": true,
+    "transports": [
+      "ble",
+      "lan"
+    ],
+    "confirmation": true,
+    "deny": true,
+    "unsubscribed": true,
+    "deduplicated": true,
+    "accountReset": true,
+    "simulatedVisibility": true
+  }
+]

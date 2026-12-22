@@ -1,0 +1,431 @@
+{
+  "unity": {
+    "zip": 3362350,
+    "identical": true,
+    "versions": [
+      {
+        "version": 2,
+        "state": "pass",
+        "stored": 2454294,
+        "job": {
+          "source": "604642e02fe2640bdcf6b55727cf34bdadab1729c0f7f65a08deeeecd85aee85",
+          "engine": "unity",
+          "state": "done",
+          "reason": null,
+          "baseline": 9234976,
+          "optimized": 2435489,
+          "parts": 2,
+          "result": "b815b6409d55124b6e01ebddff8e44fa087d85f72a80bdb67b042e330fe4b016",
+          "number": 2
+        },
+        "report": {
+          "bytes": 2435489,
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 349,
+              "first": true
+            },
+            {
+              "path": "fp-host.css",
+              "bytes": 116,
+              "first": true
+            },
+            {
+              "path": "fp-loader.js",
+              "bytes": 1951,
+              "first": true
+            },
+            {
+              "path": "Build/Star.loader.js",
+              "bytes": 4883,
+              "first": true
+            },
+            {
+              "path": "fp-host.sdk.js",
+              "bytes": 5573,
+              "first": true
+            },
+            {
+              "path": "fp-host.js",
+              "bytes": 562,
+              "first": true
+            },
+            {
+              "path": "Build/Star.framework.js",
+              "bytes": 64871,
+              "first": true
+            },
+            {
+              "path": "Build/Star.data",
+              "bytes": 527273,
+              "first": true
+            },
+            {
+              "path": "fp-parts/part-0.wasmbr",
+              "bytes": 1008190,
+              "first": true
+            },
+            {
+              "path": "fp-parts/part-1.wasmbr",
+              "bytes": 821721,
+              "first": true
+            }
+          ],
+          "device": "Chromium · 触控模拟",
+          "errors": [],
+          "quality": "ok",
+          "readyMs": 2382,
+          "resumed": true,
+          "warning": false,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "constrained": {
+            "bytes": 2435489,
+            "device": "Chromium · 触控模拟",
+            "errors": [],
+            "profile": {
+              "latencyMs": 140,
+              "uploadKbps": 1000,
+              "cpuSlowdown": 4,
+              "downloadKbps": 5000
+            },
+            "readyMs": 7269,
+            "resumed": true,
+            "warning": false,
+            "requests": 10,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "interactiveMs": 7566
+          },
+          "interactiveMs": 2474
+        }
+      },
+      {
+        "version": 1,
+        "state": "pass",
+        "stored": 9253781,
+        "job": {
+          "source": "604642e02fe2640bdcf6b55727cf34bdadab1729c0f7f65a08deeeecd85aee85",
+          "engine": "unity",
+          "state": "done",
+          "reason": null,
+          "baseline": 9234976,
+          "optimized": 2435489,
+          "parts": 2,
+          "result": "b815b6409d55124b6e01ebddff8e44fa087d85f72a80bdb67b042e330fe4b016",
+          "number": 2
+        },
+        "report": {
+          "bytes": 9234976,
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 313,
+              "first": true
+            },
+            {
+              "path": "fp-host.sdk.js",
+              "bytes": 15316,
+              "first": true
+            },
+            {
+              "path": "fp-host.js",
+              "bytes": 1190,
+              "first": true
+            },
+            {
+              "path": "fp-host.css",
+              "bytes": 116,
+              "first": true
+            },
+            {
+              "path": "Build/Star.loader.js",
+              "bytes": 13114,
+              "first": true
+            },
+            {
+              "path": "Build/Star.framework.js",
+              "bytes": 319752,
+              "first": true
+            },
+            {
+              "path": "Build/Star.data",
+              "bytes": 1793806,
+              "first": true
+            },
+            {
+              "path": "Build/Star.wasm",
+              "bytes": 7091369,
+              "first": true
+            }
+          ],
+          "device": "Chromium · 触控模拟",
+          "errors": [],
+          "quality": "over",
+          "readyMs": 2439,
+          "resumed": true,
+          "warning": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "constrained": {
+            "bytes": 2143607,
+            "device": "Chromium · 触控模拟",
+            "errors": [
+              "Build/Star.wasm · 请求失败 net::ERR_ABORTED",
+              "启动超时或 SDK 未就绪",
+              "首屏资源未完整加载"
+            ],
+            "profile": {
+              "latencyMs": 140,
+              "uploadKbps": 1000,
+              "cpuSlowdown": 4,
+              "downloadKbps": 5000
+            },
+            "warning": false,
+            "requests": 7,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          },
+          "interactiveMs": 2534
+        }
+      }
+    ],
+    "community": {
+      "touch": true,
+      "rotation": true,
+      "wasmIdentical": true,
+      "nonOwnerDenied": true
+    }
+  },
+  "godot": {
+    "zip": 3245481,
+    "identical": true,
+    "versions": [
+      {
+        "version": 2,
+        "state": "pass",
+        "stored": 2154346,
+        "job": {
+          "source": "a166aad449e5b70c489561bae73ebeb402f80f1b969f9e095ffbdb27d6ab720d",
+          "engine": "godot",
+          "state": "done",
+          "reason": null,
+          "baseline": 9668407,
+          "optimized": 2106196,
+          "parts": 2,
+          "result": "72a1f8b1978002d5f30b2878cf93ba5d326c1ea47831b6279e39bd3e06250f96",
+          "number": 2
+        },
+        "report": {
+          "bytes": 2106196,
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 330,
+              "first": true
+            },
+            {
+              "path": "fp-host.css",
+              "bytes": 116,
+              "first": true
+            },
+            {
+              "path": "fp-loader.js",
+              "bytes": 1951,
+              "first": true
+            },
+            {
+              "path": "fp-host.sdk.js",
+              "bytes": 5573,
+              "first": true
+            },
+            {
+              "path": "fp-host.js",
+              "bytes": 1022,
+              "first": true
+            },
+            {
+              "path": "moon.js",
+              "bytes": 67714,
+              "first": true
+            },
+            {
+              "path": "moon.pck",
+              "bytes": 3858,
+              "first": true
+            },
+            {
+              "path": "fp-parts/runtime-0.wasmbr",
+              "bytes": 999299,
+              "first": true
+            },
+            {
+              "path": "fp-parts/runtime-1.wasmbr",
+              "bytes": 1026333,
+              "first": true
+            }
+          ],
+          "device": "Chromium · 触控模拟",
+          "errors": [],
+          "quality": "ok",
+          "readyMs": 529,
+          "resumed": true,
+          "warning": false,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "constrained": {
+            "bytes": 2106196,
+            "device": "Chromium · 触控模拟",
+            "errors": [],
+            "profile": {
+              "latencyMs": 140,
+              "uploadKbps": 1000,
+              "cpuSlowdown": 4,
+              "downloadKbps": 5000
+            },
+            "readyMs": 5073,
+            "resumed": true,
+            "warning": false,
+            "requests": 9,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "interactiveMs": 5368
+          },
+          "interactiveMs": 659
+        }
+      },
+      {
+        "version": 1,
+        "state": "pass",
+        "stored": 9723661,
+        "job": {
+          "source": "a166aad449e5b70c489561bae73ebeb402f80f1b969f9e095ffbdb27d6ab720d",
+          "engine": "godot",
+          "state": "done",
+          "reason": null,
+          "baseline": 9668407,
+          "optimized": 2106196,
+          "parts": 2,
+          "result": "72a1f8b1978002d5f30b2878cf93ba5d326c1ea47831b6279e39bd3e06250f96",
+          "number": 2
+        },
+        "report": {
+          "bytes": 9668407,
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 294,
+              "first": true
+            },
+            {
+              "path": "fp-host.css",
+              "bytes": 116,
+              "first": true
+            },
+            {
+              "path": "fp-host.sdk.js",
+              "bytes": 15316,
+              "first": true
+            },
+            {
+              "path": "fp-host.js",
+              "bytes": 1022,
+              "first": true
+            },
+            {
+              "path": "moon.js",
+              "bytes": 286141,
+              "first": true
+            },
+            {
+              "path": "moon.pck",
+              "bytes": 4780,
+              "first": true
+            },
+            {
+              "path": "moon.wasm",
+              "bytes": 9360738,
+              "first": true
+            }
+          ],
+          "device": "Chromium · 触控模拟",
+          "errors": [],
+          "quality": "over",
+          "readyMs": 505,
+          "resumed": true,
+          "warning": true,
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "constrained": {
+            "bytes": 307669,
+            "device": "Chromium · 触控模拟",
+            "errors": [
+              "moon.wasm · 请求失败 net::ERR_ABORTED",
+              "启动超时或 SDK 未就绪",
+              "首屏资源未完整加载"
+            ],
+            "profile": {
+              "latencyMs": 140,
+              "uploadKbps": 1000,
+              "cpuSlowdown": 4,
+              "downloadKbps": 5000
+            },
+            "warning": false,
+            "requests": 6,
+            "viewport": {
+              "width": 390,
+              "height": 844
+            }
+          },
+          "interactiveMs": 611
+        }
+      }
+    ],
+    "community": {
+      "touch": true,
+      "rotation": true,
+      "wasmIdentical": true,
+      "nonOwnerDenied": true
+    }
+  },
+  "burst": {
+    "status": {
+      "200": 4,
+      "503": 8
+    },
+    "elapsedMs": 212,
+    "jobs": 1,
+    "retry": 200
+  },
+  "fallback": {
+    "reason": "启动脚本文件名冲突",
+    "retry": [
+      200,
+      409
+    ],
+    "byteIdentical": true,
+    "sourceTrial": "pass",
+    "communityUntouched": true
+  },
+  "creatorViewports": [
+    320,
+    390,
+    844,
+    1280
+  ]
+}

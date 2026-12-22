@@ -1,0 +1,17 @@
+{
+  "buildId": "65e4de593d25090ffafa4f6260b9df9da52c964a2baa7fcf40f9a53ca92cec77",
+  "phase": "P20",
+  "scope": "单机游戏与平台功能，不含 P19 联机",
+  "reviewed": "2026-12-21T16:52:08.659Z",
+  "local": "PASS",
+  "release": "HOLD",
+  "fails": [],
+  "pending": [
+    "android 真机验收",
+    "ios 真机验收",
+    "云端资源、邮件和监控联调",
+    "目标地区容量与延迟预算",
+    "备份恢复和故障通知",
+    "真实灰度与回退验证"
+  ]
+}

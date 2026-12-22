@@ -1,0 +1,27 @@
+{
+  "complete": true,
+  "simulated": true,
+  "fixture": 2048,
+  "feedReads": 128,
+  "results": {
+    "query": {
+      "requests": 100,
+      "p50": 2.848,
+      "p95": 4.129,
+      "p99": 6.67
+    },
+    "shared": {
+      "requests": 100,
+      "p50": 1.928,
+      "p95": 2.708,
+      "p99": 3.071
+    },
+    "hit": {
+      "requests": 100,
+      "p50": 1.455,
+      "p95": 2.372,
+      "p99": 3.302
+    }
+  },
+  "missingCacheFallback": true
+}
