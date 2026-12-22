@@ -1,0 +1,12 @@
+{
+  "local": {
+    "minSteadySeconds": 60,
+    "minSteadyClients": 24,
+    "minBurstClients": 48,
+    "maxEndpointP95Ms": 250,
+    "maxEndpointP99Ms": 500,
+    "maxErrors": 0,
+    "maxAgeHours": 24
+  },
+  "physicalMinimumSeconds": 60
+}

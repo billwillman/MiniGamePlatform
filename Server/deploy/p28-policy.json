@@ -1,0 +1,23 @@
+{
+  "schema": "flipplay.release.v1",
+  "local": {
+    "hotLanes": 24,
+    "rounds": 20,
+    "contenders": 12,
+    "backlog": 6,
+    "fanout": 24,
+    "maxHotP95Ms": 250,
+    "maxHotP99Ms": 500,
+    "restoreBudgetMs": 60000,
+    "maxUnavailableMs": 10000,
+    "mobileSeconds": 60,
+    "rotationCycles": 3,
+    "maxMobileResumeMs": 8000
+  },
+  "field": {
+    "maxAgeHours": 168,
+    "minimumSeconds": 60,
+    "minimumCanaryMinutes": 10
+  },
+  "decision": "manual"
+}

@@ -1,0 +1,10 @@
+{
+  "buildId": "",
+  "android": { "model": "", "physical": false, "processPeakMiB": null },
+  "ios": { "model": "", "physical": false, "processPeakMiB": null },
+  "rooms": { "passed": false, "evidence": "" },
+  "cloud": { "passed": false, "evidence": "" },
+  "capacity": { "passed": false, "evidence": "" },
+  "restore": { "passed": false, "evidence": "" },
+  "canary": { "passed": false, "evidence": "" }
+}

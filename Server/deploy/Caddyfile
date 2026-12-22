@@ -1,0 +1,42 @@
+# Private ingress example for two replicas named origin-a and origin-b.
+# The load balancer probes each public Host on its corresponding internal port.
+(backend) {
+ reverse_proxy origin-a:{args[0]} origin-b:{args[0]} {
+  lb_policy round_robin
+  health_uri /readyz
+  health_headers {
+   Host {args[1]}
+  }
+  health_interval 10s
+  health_timeout 4s
+  health_fails 2
+  health_passes 2
+ }
+}
+play.staging.example {
+ @preview {
+  method GET
+  path /api/v1/player/*
+  header X-FlipPlay-Route canary
+ }
+ handle @preview {
+  reverse_proxy origin-c:5390 origin-a:5390 origin-b:5390 {
+   lb_policy first
+   health_uri /readyz
+   health_headers {
+    Host play.staging.example
+   }
+   health_interval 5s
+   health_timeout 3s
+  }
+ }
+ handle {
+  import backend 5390 play.staging.example
+ }
+}
+admin.staging.example {
+ import backend 5391 admin.staging.example
+}
+games.staging.example {
+ import backend 5392 games.staging.example
+}
