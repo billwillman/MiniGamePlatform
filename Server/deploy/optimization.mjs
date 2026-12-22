@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { runtimeMode, stagingOrigins, checkTestDatabase } from './environment.mjs'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
@@ -90,7 +91,14 @@ async function complete(pool, job, pack, { report, screenshot }) {
   }
 }
 
-async function serve({ connectionString, origins, root, constrained, heartbeat = () => {} }) {
+async function serve({
+  connectionString,
+  origins,
+  root,
+  constrained,
+  sandbox = !root,
+  heartbeat = () => {},
+}) {
   const store = root
     ? new LocalStore(root)
     : new R2Store(
@@ -120,7 +128,7 @@ async function serve({ connectionString, origins, root, constrained, heartbeat =
         [job.source, job.lease, sha(token), pack.files],
       )
       if (!testing.rowCount) return
-      if (!browser?.isConnected()) browser = await launchTrialBrowser(!root)
+      if (!browser?.isConnected()) browser = await launchTrialBrowser(sandbox)
       const result = await runTrial(
         browser,
         origins,
@@ -197,7 +205,12 @@ if (process.argv[2] === '--service') {
     if (!value) throw Error('Missing P9_' + key)
     return value
   }
+  const testing = runtimeMode() === 'staging'
   const database = new URL(env('DATABASE_URL'))
+  if (testing) {
+    checkTestDatabase(database)
+    process.umask(0o007)
+  }
   if (
     !['postgresql:', 'postgres:'].includes(database.protocol) ||
     !database.username ||
@@ -206,13 +219,16 @@ if (process.argv[2] === '--service') {
   )
     throw Error('Invalid PostgreSQL configuration')
   database.search = ''
-  const origins = ['PLAYER', 'ADMIN', 'GAME', 'CREATOR'].map((k) => env(k + '_ORIGIN'))
+  const origins = testing
+    ? stagingOrigins()
+    : ['PLAYER', 'ADMIN', 'GAME', 'CREATOR'].map((k) => env(k + '_ORIGIN'))
   if (
-    new Set(origins).size !== 4 ||
-    origins.some((v) => new URL(v).origin !== v || new URL(v).protocol !== 'https:')
+    !testing &&
+    (new Set(origins).size !== 4 ||
+      origins.some((v) => new URL(v).origin !== v || new URL(v).protocol !== 'https:'))
   )
     throw Error('Four distinct HTTPS origins required')
-  for (const key of ['ACCOUNT', 'BUCKET', 'ACCESS_KEY', 'SECRET_KEY']) env('R2_' + key)
+  if (!testing) for (const key of ['ACCOUNT', 'BUCKET', 'ACCESS_KEY', 'SECRET_KEY']) env('R2_' + key)
   const connectionString = database.toString()
   // Fail before leasing a creator job if the runtime cannot start a sandboxed browser.
   const probe = await launchTrialBrowser(true)
@@ -222,15 +238,24 @@ if (process.argv[2] === '--service') {
     closing = false
   const stop = await serve({
     connectionString,
+    root: testing ? env('DATA') : undefined,
+    sandbox: true,
     origins,
     constrained: true,
     heartbeat: () => {
       lastOptimizer = Date.now()
     },
   })
-  const stopTrials = await serveTrials(connectionString, origins, true, true, () => {
-    lastTrial = Date.now()
-  })
+  const stopTrials = await serveTrials(
+    connectionString,
+    origins,
+    true,
+    !testing,
+    () => {
+      lastTrial = Date.now()
+    },
+    true,
+  )
   const health = createServer((req, res) => {
     if (req.method !== 'GET' || req.url !== '/readyz') return res.writeHead(404).end()
     const ready = !closing && Date.now() - lastTrial < 90000 && Date.now() - lastOptimizer < 250000

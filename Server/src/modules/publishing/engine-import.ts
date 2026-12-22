@@ -113,10 +113,17 @@ export async function engineImport(
   )
   sdk ??= await readFile(join(dirname(fileURLToPath(import.meta.url)), 'flipplay.js'))
   data.set('fp-host.sdk.js', sdk)
+  // Godot 4.6 calls audioWorklet.addModule even on insecure HTTP. Let the
+  // engine choose its silent driver in this game's sandbox only.
   const run = unity
     ? `window.FlipGame=window.FlipPlay.installEngine();
  createUnityInstance(document.querySelector('canvas'),{frameworkUrl:'${base}.framework.js',codeUrl:'${base}.wasm',dataUrl:'${base}.data',companyName:'FlipPlay',productName:'WebGame',productVersion:'1',streamingAssetsUrl:'StreamingAssets',devicePixelRatio:1,cacheControl:()=> 'no-store'})`
-    : `window.FlipPlay=window.FlipPlay.installEngine();
+    : `if(!window.isSecureContext && !(window.BaseAudioContext && 'audioWorklet' in BaseAudioContext.prototype)){
+   window.AudioContext=undefined;
+   window.webkitAudioContext=undefined;
+   console.warn('Godot audio needs HTTPS. Starting this HTTP preview without sound.');
+ }
+ window.FlipPlay=window.FlipPlay.installEngine();
  new Engine({executable:'${base}',mainPack:'${base}.pck',persistentPaths:[],focusCanvas:false,canvas:document.querySelector('canvas')}).startGame()`
   // Engine loaders can cancel the final read once byteLength matches. Fully consume the
   // original module/data pack. The optimized module streams via fp-loader.js instead.

@@ -25,7 +25,13 @@ export function launchTrialBrowser(production) {
       .filter((k) => process.env[k])
       .map((k) => [k, process.env[k]]),
   )
-  return chromium.launch({ env, chromiumSandbox: true, timeout: 45000 })
+  // Keep trial URLs identical to the browser's IP origins without requiring public-IP
+  // hairpin routing from a CVM. Only the internal Caddy trial listener accepts these requests.
+  const proxy =
+    process.env.APP_ENV === 'staging'
+      ? { server: process.env.STAGING_TRIAL_PROXY || 'http://caddy:6510' }
+      : undefined
+  return chromium.launch({ env, proxy, chromiumSandbox: true, timeout: 45000 })
 }
 
 export const constrainedProfile = Object.freeze({
@@ -218,6 +224,7 @@ export async function serveTrials(
   constrained,
   tls = false,
   heartbeat = () => {},
+  sandbox = tls,
 ) {
   const pool = new pg.Pool({
     connectionString,
@@ -253,7 +260,7 @@ export async function serveTrials(
           job.game,
           job.snapshot,
         ])
-        if (!browser?.isConnected()) browser = await launchTrialBrowser(tls)
+        if (!browser?.isConnected()) browser = await launchTrialBrowser(sandbox)
         if (active)
           output = await runTrial(
             browser,

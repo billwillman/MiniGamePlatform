@@ -1,3 +1,4 @@
+import { runtimeMode, stagingOrigins, checkTestDatabase } from '../../deploy/environment.mjs'
 import { readFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { join } from 'node:path'
@@ -37,6 +38,13 @@ function number(name: string, use: number, min: number, max: number) {
 }
 const dist = fileURLToPath(new URL('.', import.meta.url))
 const local = process.argv.includes('--local')
+const mode = runtimeMode(local)
+const testing = mode === 'staging'
+const disk = local || testing
+if (testing) {
+  if (import.meta.env.VITE_P50 !== '1') throw Error('Invalid staging build')
+  process.umask(0o007)
+}
 const multiplayer = import.meta.env.VITE_MULTIPLAYER === '1'
 const p20 = import.meta.env.VITE_PHASE === 'p20'
 const next = p20 || import.meta.env.VITE_PHASE === 'p18'
@@ -66,6 +74,7 @@ function connection() {
   }
 }
 const database = connection()
+if (testing) checkTestDatabase(database)
 if (
   !['postgresql:', 'postgres:'].includes(database.protocol) ||
   !database.password ||
@@ -81,7 +90,7 @@ database.search = ''
 const max = number('POOL', 8, 2, 64)
 const config: pg.ClientConfig = {
   connectionString: database.toString(),
-  ssl: local ? false : { rejectUnauthorized: true },
+  ssl: disk ? false : { rejectUnauthorized: true },
   connectionTimeoutMillis: 2500,
   statement_timeout: offline ? 60000 : 5000,
   idle_in_transaction_session_timeout: 10000,
@@ -94,29 +103,29 @@ if (!/^[a-zA-Z0-9_-]{1,40}$/.test(instance)) throw Error('Invalid instance name'
 const monitor = new Monitor(pool, instance, number('MAX_ACTIVE', 128, 4, 512), max)
 async function serveApp() {
   const port = number('LISTEN_PORT', 5390, 1024, next ? 65532 : 65533)
-  const origins = (next ? ['PLAYER', 'ADMIN', 'GAME', 'CREATOR'] : ['PLAYER', 'ADMIN', 'GAME']).map(
-    (kind) => {
-      const value = env(kind + '_ORIGIN')
-      const url = new URL(value)
-      if (
-        url.origin !== value ||
-        (local ? url.hostname !== '127.0.0.1' || url.protocol !== 'http:' : url.protocol !== 'https:')
-      )
-        throw Error('Invalid public origin')
-      return value
-    },
-  )
+  const origins = testing
+    ? stagingOrigins()
+    : (next ? ['PLAYER', 'ADMIN', 'GAME', 'CREATOR'] : ['PLAYER', 'ADMIN', 'GAME']).map((kind) => {
+        const value = env(kind + '_ORIGIN')
+        const url = new URL(value)
+        if (
+          url.origin !== value ||
+          (local ? url.hostname !== '127.0.0.1' || url.protocol !== 'http:' : url.protocol !== 'https:')
+        )
+          throw Error('Invalid public origin')
+        return value
+      })
   if (new Set(origins).size !== origins.length) throw Error('Separate origins required')
   const built = JSON.parse(await readFile(join(dist, 'origins.json'), 'utf8'))
   if (JSON.stringify(built) !== JSON.stringify(local ? ['', ''] : [origins[0], origins[2]]))
     throw Error('Invalid public origins for this build')
   const key = env('OPERATOR_KEY')
   if (!/^[a-f0-9]{64}$/.test(key)) throw Error('Invalid operator key')
-  const store = local
+  const store = disk
     ? new LocalStore(env('DATA'))
     : new R2Store(env('R2_ACCOUNT'), env('R2_BUCKET'), env('R2_ACCESS_KEY'), env('R2_SECRET_KEY'))
-  const target = local
-    ? new LocalMail(join(env('DATA'), 'mail'))
+  const target = disk
+    ? new LocalMail(testing ? env('MAIL_DIR') : join(env('DATA'), 'mail'))
     : { key: env('RESEND_KEY'), from: env('MAIL_FROM') }
   const mail = new StagingMail(pool, target, number('MAIL_PER_MINUTE', 20, 1, 10000))
   await checkSchema(pool)
@@ -182,10 +191,12 @@ async function serveApp() {
           login: playerRoutes(db, mail, origins[3], false, false, false, true, access, true).api,
         }
       : undefined,
+    testing,
   )
   const cancel = pruneExpired(pool, true, true)
+  const loopback = local || (testing && database.hostname === '127.0.0.1')
   const servers = apps.map((app, i) =>
-    serve({ fetch: app.fetch, hostname: local ? '127.0.0.1' : '0.0.0.0', port: port + i }),
+    serve({ fetch: app.fetch, hostname: loopback ? '127.0.0.1' : '0.0.0.0', port: port + i }),
   )
   await Promise.all(servers.map((s) => (s.listening ? undefined : once(s, 'listening'))))
   console.log(phase + ' ready', instance)
@@ -227,7 +238,7 @@ try {
     await migrate(
       pool,
       dist,
-      local
+      disk
         ? async () => {
             const store = new LocalStore(env('DATA'))
             await store.setup()

@@ -33,7 +33,7 @@ export const formats: Record<string, string> = {
   frag: 'text/plain; charset=utf-8',
 }
 // Each .wasmbr is an independently decodable Brotli fragment. Validate it
-// once on upload, never decompress or recompress in the serving path.
+// once on upload. Production serves them unchanged. HTTP tests may need gzip.
 if (import.meta.env?.VITE_P39 === '1') formats.wasmbr = 'application/octet-stream'
 if (import.meta.env?.VITE_P50 === '1') {
   formats.ico = 'image/x-icon'

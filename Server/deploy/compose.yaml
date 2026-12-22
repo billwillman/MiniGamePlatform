@@ -4,10 +4,12 @@ x-build: &build
   context: ../..
   dockerfile: Server/deploy/Dockerfile
   args:
+    APP_ENV: production
     VITE_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
     VITE_GAME_ORIGIN: https://${GAME_HOST:?set GAME_HOST}
 
 x-storage: &storage
+  APP_ENV: production
   P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
   P9_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
   P9_ADMIN_ORIGIN: https://${ADMIN_HOST:?set ADMIN_HOST}
@@ -45,6 +47,7 @@ services:
     restart: 'no'
     command: ['node', 'Server/dist-p50/staging.mjs', '--migrate']
     environment:
+      APP_ENV: production
       P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
     healthcheck:
       disable: true
@@ -74,6 +77,7 @@ services:
       <<: *build
       target: realtime
     environment:
+      APP_ENV: production
       P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
       P9_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
 

@@ -1,5 +1,7 @@
 import type { createCreatorRoutes } from './creator'
 import type { Monitor } from '../infrastructure/monitor'
+import { promisify } from 'node:util'
+import { brotliDecompress, gzip } from 'node:zlib'
 import { Hono, type Context } from 'hono'
 import type { Directory } from '../modules/catalog/directory'
 import { ReleaseCache } from '../infrastructure/release-cache'
@@ -14,6 +16,9 @@ import type { Publishing } from '../modules/publishing/service'
 import type { OperatorAccess } from '../modules/publishing/access'
 import type { LocalStore } from '../infrastructure/local-store'
 
+const decodeFragment = promisify(brotliDecompress)
+const gzipFragment = promisify(gzip)
+
 export function applications(
   service: Publishing,
   access: OperatorAccess,
@@ -24,6 +29,7 @@ export function applications(
   directory?: Directory,
   monitor?: Monitor,
   extensions?: ReturnType<typeof createCreatorRoutes> & { login: Hono },
+  ipTesting = false,
 ) {
   const dist =
     import.meta.env.VITE_P50 === '1'
@@ -167,7 +173,8 @@ export function applications(
   admin.use('*', serveStatic({ root: './Admin/' + dist }))
 
   const cache = delivery ? new ReleaseCache((hash) => store.read(hash, true)) : undefined
-  cdn.use('*', admission(96))
+  // The plaintext test origin may need to expand up to 8 MiB per fragment.
+  cdn.use('*', admission(ipTesting ? 8 : 96))
   cdn.get('*', async (c) => {
     const [, kind, id, key, ...parts] = c.req.path.split('/')
     const preview = kind === 'preview'
@@ -190,7 +197,29 @@ export function applications(
       files[path].br === true ||
       (import.meta.env.VITE_P39 === '1' && /\.wasmbr$/i.test(path)) ||
       (import.meta.env.VITE_P50 === '1' && /\.(?:jsbr|databr)$/i.test(path))
-    const sendFile = (data: Uint8Array<ArrayBuffer>) => {
+    // Chromium on plain HTTP does not necessarily advertise Brotli. Keep the
+    // stored archive and the production delivery path byte-for-byte unchanged.
+    const negotiate = ipTesting && encoded
+    if (negotiate) c.header('Vary', 'Accept-Encoding')
+    const codings = negotiate
+      ? (c.req.header('accept-encoding') ?? '')
+          .toLowerCase()
+          .split(',')
+          .map((part) => part.trim().split(/\s*;\s*q\s*=\s*/))
+          .filter(([, q = '1']) => Number(q) > 0)
+          .map(([coding]) => coding)
+      : []
+    const expand = negotiate && !codings.includes('br')
+    const compress = expand && codings.includes('gzip')
+    const sendFile = async (data: Uint8Array<ArrayBuffer>) => {
+      if (expand) {
+        const bytes = await decodeFragment(data, { maxOutputLength: 8 * 1024 ** 2 })
+        if (compress) {
+          c.header('Content-Encoding', 'gzip')
+          return c.body(new Uint8Array(await gzipFragment(bytes, { level: 3 })))
+        }
+        return c.body(new Uint8Array(bytes))
+      }
       if (encoded) c.header('Content-Encoding', 'br')
       return c.body(data)
     }
@@ -218,7 +247,7 @@ export function applications(
         (extensions ? ' ' + origins[3] : ''),
     )
     if (!preview) {
-      const etag = '"' + files[path].hash + '"'
+      const etag = '"' + files[path].hash + (compress ? '-gzip' : expand ? '-identity' : '') + '"'
       c.header('Cache-Control', 'private, no-cache, must-revalidate')
       c.header('ETag', etag)
       if (c.req.header('if-none-match') === etag) return c.body(null, 304)

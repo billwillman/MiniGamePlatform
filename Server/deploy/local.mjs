@@ -1,3 +1,4 @@
+import { runtimeMode } from './environment.mjs'
 import { fork, execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
@@ -24,6 +25,7 @@ export async function cluster({
   p20 = p19,
   next = p20,
 }) {
+  runtimeMode(true)
   if (!Number.isInteger(port) || port < 1024 || port > 65424) throw Error('Invalid P9_PORT')
   if (
     !Number.isInteger(instances) ||

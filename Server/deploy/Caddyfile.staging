@@ -1,0 +1,83 @@
+{
+	admin off
+	auto_https off
+	default_bind {$CADDY_BIND:0.0.0.0}
+}
+
+# Match the direct network peer only. Each configured IPv4 is a single address.
+(testers) {
+	@denied not remote_ip {$STAGING_CLIENT_IP}/32 {$STAGING_ADMIN_IP}/32
+	respond @denied 403
+	request_header -X-FlipPlay-Route
+}
+
+http://{$STAGING_IP}:6500 {
+	route {
+		import testers
+		@room {
+			path /api/v1/player/rooms/realtime
+			header Upgrade websocket
+		}
+		reverse_proxy @room {$ROOM_SERVICE:realtime:5394}
+		reverse_proxy {$PLAYER_A:origin:5390}
+	}
+}
+
+http://{$STAGING_IP}:6501 {
+	@denied not remote_ip {$STAGING_ADMIN_IP}/32
+	respond @denied 403
+	reverse_proxy {$ADMIN_A:origin:5391} {
+		header_up -Cookie
+	}
+}
+
+http://{$STAGING_IP}:6502 {
+	import testers
+	reverse_proxy {$GAME_A:origin:5392} {
+		header_up -Cookie
+		header_up -Authorization
+		transport http {
+			compression off
+		}
+	}
+}
+
+http://{$STAGING_IP}:6503 {
+	import testers
+	request_body {
+		max_size 64MiB
+	}
+	reverse_proxy {$CREATOR_A:origin:5393}
+}
+
+# Container-only Chromium proxy. No published port, CONNECT or arbitrary upstream.
+http://:6510 {
+	@harness {
+		method GET HEAD
+		path /trial.html /assets/*
+	}
+	@preview {
+		method GET HEAD
+		path /preview/*
+	}
+	handle @harness {
+		reverse_proxy {$CREATOR_A:origin:5393} {
+			header_up Host {$STAGING_IP}:6503
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+	handle @preview {
+		reverse_proxy {$GAME_A:origin:5392} {
+			header_up Host {$STAGING_IP}:6502
+			header_up -Cookie
+			header_up -Authorization
+			transport http {
+				compression off
+			}
+		}
+	}
+	handle {
+		respond 403
+	}
+}

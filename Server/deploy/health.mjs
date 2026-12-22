@@ -1,3 +1,4 @@
+import { stagingOrigins } from './environment.mjs'
 import { request } from 'node:http'
 
 const service = process.argv[2]
@@ -24,9 +25,10 @@ function check(port, host) {
 try {
   if (service === 'api') {
     const port = Number(process.env.P9_LISTEN_PORT || 5390)
+    const origins = process.env.APP_ENV === 'staging' ? stagingOrigins() : null
     await Promise.all(
       ['PLAYER', 'ADMIN', 'GAME', 'CREATOR'].map((kind, i) =>
-        check(port + i, new URL(process.env['P9_' + kind + '_ORIGIN']).host),
+        check(port + i, new URL(origins?.[i] ?? process.env['P9_' + kind + '_ORIGIN']).host),
       ),
     )
   } else if (service === 'realtime' || service === 'optimizer') {

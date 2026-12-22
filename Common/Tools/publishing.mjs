@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { build } from 'vite'
+import { configureBuild } from '../../Server/deploy/environment.mjs'
 import { zipSync } from 'fflate'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises'
@@ -33,14 +34,7 @@ const outDir = p50
           : 'dist'
 const output = 'Server/' + outDir + '/'
 const staging = process.argv.includes('--p9')
-const publicOrigins = [process.env.VITE_PLAYER_ORIGIN || '', process.env.VITE_GAME_ORIGIN || '']
-if (
-  staging &&
-  publicOrigins.some(Boolean) &&
-  (new Set(publicOrigins).size !== 2 ||
-    publicOrigins.some((origin) => !origin.startsWith('https://') || new URL(origin).origin !== origin))
-)
-  throw Error('Set both VITE_PLAYER_ORIGIN and VITE_GAME_ORIGIN to separate HTTPS origins')
+const publicOrigins = staging ? configureBuild(process.env, p50) : ['', '']
 const options = { configFile: false, logLevel: 'warn' }
 for (const root of next ? ['Admin', 'Client/Creator'] : ['Admin'])
   await build({

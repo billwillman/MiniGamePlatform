@@ -1,0 +1,121 @@
+# Isolated, allowlisted HTTP trial. Never reuse production data, mail or keys.
+name: flipplay-ip
+x-build: &build
+  context: ../..
+  dockerfile: Server/deploy/Dockerfile
+  args:
+    APP_ENV: staging
+    STAGING_IP: ${STAGING_IP:?set STAGING_IP}
+x-test: &test
+  APP_ENV: staging
+  STAGING_IP: ${STAGING_IP:?set STAGING_IP}
+  P9_DATABASE_URL: postgresql://flipplay:${STAGING_DB_PASSWORD:?generate a hex password}@db:5432/flipplay_test
+x-service: &service
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flipplay
+      POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD:?generate a hex password}
+      POSTGRES_DB: flipplay_test
+    volumes:
+      - test-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'flipplay', '-h', '127.0.0.1', '-d', 'flipplay_test']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  migrate:
+    image: &api flipplay-ip-api:${STAGING_TAG:-local}
+    pull_policy: never
+    command: ['node', 'Server/dist-p50/staging.mjs', '--migrate']
+    environment:
+      <<: *test
+      P9_DATA: /srv/state
+    volumes:
+      - test-assets:/srv/state
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  origin:
+    <<: *service
+    image: *api
+    build:
+      <<: *build
+      target: api
+    environment:
+      <<: *test
+      P9_DATA: /srv/state
+      P9_MAIL_DIR: /srv/mail
+      P9_INSTANCE: ip-test
+      P9_OPERATOR_KEY: ${STAGING_OPERATOR_KEY:?generate a separate test key}
+    volumes:
+      - test-assets:/srv/state
+      - test-mail:/srv/mail
+
+  realtime:
+    <<: *service
+    image: flipplay-ip-realtime:${STAGING_TAG:-local}
+    build:
+      <<: *build
+      target: realtime
+    environment: *test
+
+  optimizer:
+    <<: *service
+    image: flipplay-ip-optimizer:${STAGING_TAG:-local}
+    build:
+      <<: *build
+      target: optimizer
+    environment:
+      <<: *test
+      P9_DATA: /srv/state
+    volumes:
+      - test-assets:/srv/state
+    group_add: ['1000']
+    shm_size: 1gb
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 384
+    stop_grace_period: 4m
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./worker/seccomp.json
+    depends_on:
+      origin:
+        condition: service_healthy
+      caddy:
+        condition: service_started
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      STAGING_IP: ${STAGING_IP:?set STAGING_IP}
+      STAGING_CLIENT_IP: ${STAGING_CLIENT_IP:?set tester IPv4}
+      STAGING_ADMIN_IP: ${STAGING_ADMIN_IP:?set administrator IPv4}
+    ports:
+      - '6500:6500'
+      - '6501:6501'
+      - '6502:6502'
+      - '6503:6503'
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+
+volumes:
+  test-db:
+  test-assets:
+  test-mail:
