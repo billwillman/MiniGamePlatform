@@ -25,23 +25,22 @@ case "${APP_ENV:-}" in
   *) fail 'Set APP_ENV to development, staging or production.' ;;
 esac
 if [ "$action" = init ]; then
-  [ "$APP_ENV" = staging ] && { [ "$#" = 3 ] || [ "$#" = 4 ]; } || fail 'Use staging init SERVER_IP TESTER_IP [EXTRA_TESTER_IP].'
-  # Older kits stored a second allowed tester under STAGING_ADMIN_IP.
-  [ "$#" = 4 ] || set -- "$@" "$3"
+  [ "$APP_ENV" = staging ] && [ "$#" -ge 2 ] && [ "$#" -le 4 ] || fail 'Use staging init SERVER_IP.'
+  if [ "$#" -gt 2 ]; then
+    echo 'Legacy tester IP arguments ignored. All four staging sites accept any client IP.' >&2
+  fi
   [ ! -e "$config" ] || fail 'Staging settings already exist. Edit the existing file.'
-  for address in "$2" "$3" "$4"; do
-    printf '%s\n' "$address" | awk -F. '
-      NF != 4 || NR != 1 || $1 == 0 || $1 == 127 || $1 >= 224 { exit 1 }
-      { for (i=1; i<=4; i++) if ($i !~ /^(0|[1-9][0-9]?[0-9]?)$/ || $i>255) exit 1 }
-    ' || fail 'Use individual IPv4 addresses, without ports or CIDR.'
-  done
+  printf '%s\n' "$2" | awk -F. '
+    NF != 4 || NR != 1 || $1 == 0 || $1 == 127 || $1 >= 224 { exit 1 }
+    { for (i=1; i<=4; i++) if ($i !~ /^(0|[1-9][0-9]?[0-9]?)$/ || $i>255) exit 1 }
+  ' || fail 'Use a public server IPv4 address, without port or CIDR.'
   default_source=build
   if [ ! -f Server/deploy/Dockerfile ]; then default_source=offline; fi
   umask 077
   db_password=$(openssl rand -hex 32)
   operator_key=$(openssl rand -hex 32)
   set -C
-  printf '%s\n' 'APP_ENV=staging' "STAGING_IP=$2" "STAGING_CLIENT_IP=$3" "STAGING_ADMIN_IP=$4" \
+  printf '%s\n' 'APP_ENV=staging' "STAGING_IP=$2" \
     "STAGING_DB_PASSWORD=$db_password" "STAGING_OPERATOR_KEY=$operator_key" 'STAGING_TAG=local' \
     "IMAGE_SOURCE=$default_source" 'TCR_REGISTRY=' 'TCR_NAMESPACE=' 'TCR_PRIVATE_IP=' > "$config"
   echo "Created $config"
@@ -92,6 +91,10 @@ if [ "$APP_ENV" = staging ]; then
 fi
 release_settings
 case "$action" in
+  gateway)
+    [ "$APP_ENV" = staging ] || fail 'The gateway action is for staging only.'
+    # Apply a staging gateway update without touching the running apps or the database.
+    compose up -d --no-deps --no-build --pull never --wait --wait-timeout 60 caddy ;;
   check)
     if [ "$source_mode" = tcr ]; then registry_check pull; fi
     if [ "$source_mode" = build ] && [ ! -f Server/deploy/Dockerfile ]; then fail 'Set IMAGE_SOURCE=tcr or offline in the runtime kit.'; fi
@@ -126,5 +129,5 @@ case "$action" in
       # An explicit list also keeps COMPOSE_PROFILES from enabling the worker.
       compose up -d --no-build --pull never --wait --wait-timeout 240 $services
     fi ;;
-  *) fail 'Use init, check, kit, build, push, pull, save, load, up, start, ps, logs or stop.' ;;
+  *) fail 'Use init, check, kit, build, push, pull, save, load, up, start, gateway, ps, logs or stop.' ;;
 esac

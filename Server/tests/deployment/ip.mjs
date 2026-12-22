@@ -18,8 +18,7 @@ const ip = '192.0.2.40'
 const [player, admin, game, creator] = stagingOrigins(ip)
 const loop = '127.0.0.2'
 const host = '127.0.0.1'
-const tester = '127.0.0.3'
-const unlisted = '127.0.0.4'
+const sources = [host, '127.0.0.3', '127.0.0.4']
 const base = 26391
 const dir = await mkdtemp(join(tmpdir(), 'flipplay-ip-test-'))
 const key = randomBytes(32).toString('hex')
@@ -97,8 +96,6 @@ try {
       ...process.env,
       CADDY_BIND: loop,
       STAGING_IP: ip,
-      STAGING_CLIENT_IP: tester,
-      STAGING_ADMIN_IP: host,
       PLAYER_A: host + ':' + base,
       ADMIN_A: host + ':' + (base + 1),
       GAME_A: host + ':' + (base + 2),
@@ -141,17 +138,17 @@ try {
     assert.equal(await page.evaluate(() => location.origin), origin)
     assert.equal(await page.evaluate(() => isSecureContext), false)
   }
-  for (const port of [6500, 6501, 6502, 6503]) {
-    assert.equal(await readyStatus(port, tester), 200)
-    assert.equal(await readyStatus(port, unlisted), port === 6501 ? 200 : 403)
-  }
-  for (const source of [host, tester, unlisted]) {
-    assert.equal(await readyStatus(6501, source, '/'), 200)
+  for (const source of sources) {
+    for (const port of [6500, 6501, 6502, 6503]) {
+      assert.equal(await readyStatus(port, source), 200)
+      if (port !== 6502) assert.equal(await readyStatus(port, source, '/'), 200)
+    }
+    assert.equal(await readyStatus(6500, source, '/api/v1/catalog'), 200)
     assert.equal(await readyStatus(6501, source, '/api/v1/admin/games'), 401)
     assert.equal(await readyStatus(6501, source, '/api/v1/admin/operations/creators'), 401)
     assert.equal(await readyStatus(6501, source, '/api/v1/catalog'), 404)
   }
-  console.log('PASS admin sign-in page on every network, protected data and isolated tester ports')
+  console.log('PASS all four staging sites on three source addresses, protected admin data')
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll('iframe')).some((f) => f.src.includes(':6502/games/')),
   )

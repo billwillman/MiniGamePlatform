@@ -55,8 +55,8 @@ p kit runtime.tar.gz
 tar -xzf runtime.tar.gz
 export APP_ENV=staging
 p() { sh Server/deploy/platform.sh "$@"; }
-# 仅首次初始化。示例地址依次替换成 CVM 公网 IP 和测试者出口 IP
-p init 192.0.2.40 192.0.2.41
+# 仅首次初始化。将示例地址替换成 CVM 公网 IP
+p init 192.0.2.40
 ```
 
 在 `Server/deploy/.env.staging` 设置 `STAGING_TAG=r001` 和下文选择的 `IMAGE_SOURCE`。无源码的内测运行包初始化默认使用 offline。安全组和内测账号设置见 [P53](P53_Environments.md#3-内测账号与上传)。从旧版升级要用新版本标签部署核心服务，让迁移任务先建好内测密码表。仅重启旧镜像或只更新 `origin` 不会完成升级。生产环境不运行 init，改用 `APP_ENV=production` 和 `Server/deploy/.env`，填入 `IMAGE_TAG=r001` 及[四站生产配置](P52_Deployment.md)。
@@ -135,7 +135,7 @@ p ps
 for last in 40 41 42 43; do ip addr add "192.0.2.$last/32" dev lo; done
 export APP_ENV=staging STAGING_TAG=r54
 p() { sh Server/deploy/platform.sh "$@"; }
-p init 192.0.2.40 192.0.2.41 192.0.2.42
+p init 192.0.2.40
 p build
 p start
 sh Server/tests/deployment/delivery.sh core
@@ -145,7 +145,7 @@ p build optimizer
 sh Server/tests/deployment/delivery.sh optimizer
 ```
 
-[交付测试](../Server/tests/deployment/delivery.sh) 分别检查四站的就绪响应、地址错配、缺失镜像、损坏归档以及优化服务启停前后的容器 ID。还应在新目录解压运行包，沿用测试配置，在断开公网的机器上 `load`、`start` 并从白名单来源检查四个端口。私有仓库测试应先推送，再在空镜像库上拉取，核对版本和镜像 ID。正式生产清单另运行 `sh Server/tests/deployment/smoke.sh`，见 [P52 隔离复测](P52_Deployment.md#隔离复测)。
+[交付测试](../Server/tests/deployment/delivery.sh) 分别检查四站的就绪响应、地址错配、缺失镜像、损坏归档以及优化服务启停前后的容器 ID。还应在新目录解压运行包，沿用测试配置，在断开公网的机器上 `load`、`start` 并从不同网络检查四个端口。私有仓库测试应先推送，再在空镜像库上拉取，核对版本和镜像 ID。正式生产清单另运行 `sh Server/tests/deployment/smoke.sh`，见 [P52 隔离复测](P52_Deployment.md#隔离复测)。
 
 ### 本轮验证记录
 

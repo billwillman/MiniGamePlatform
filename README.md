@@ -6,7 +6,7 @@
 
 ## 内测端口与登录
 
-腾讯云公网 IP 内测使用 `APP_ENV=staging`。即使服务器只有 SSH 终端，也可以直接用已放行的电脑或手机浏览器访问。将下表中的 `服务器公网IP` 换成 `Server/deploy/.env.staging` 里的 `STAGING_IP`。正式生产使用[四个 HTTPS 域名](#docker-部署)。
+腾讯云公网 IP 内测使用 `APP_ENV=staging`。即使服务器只有 SSH 终端，也可以直接用电脑或手机浏览器访问。将下表中的 `服务器公网IP` 换成 `Server/deploy/.env.staging` 里的 `STAGING_IP`。正式生产使用[四个 HTTPS 域名](#docker-部署)。
 
 | 站点 | 浏览器地址 | 登录方式 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | 作品资源 | `http://服务器公网IP:6502/readyz` | 仅检查就绪状态。根路径没有独立首页 |
 | 创作者中心 | `http://服务器公网IP:6503/` | 使用玩家站的邮箱和内测密码独立登录，创作者权限另行申请 |
 
-**玩家和创作者可以在电脑和手机上共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。切换到移动网络后，若页面打不开，检查 `STAGING_CLIENT_IP` 和安全组。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
+**玩家和创作者可以在电脑和手机上共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。内测网关对四站均不限制来源 IP，换网络无需改配置。腾讯云安全组和主机防火墙规则仍然有效。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
 
 ### 后台访问与审批
 
@@ -64,20 +64,20 @@ docker compose --env-file Server/deploy/.env.staging -f Server/deploy/compose.st
   exec -T origin node Server/deploy/health.mjs api && echo '四站内部检查通过'
 ```
 
-内部检查不经过公网入口。要验证管理员访问路径，请在已放行的管理员电脑上打开后台，或在该电脑的 Linux 终端执行以下命令。示例 IP 需替换为实际公网地址。
+内部检查不经过公网入口。要验证管理员访问路径，请在管理员电脑上打开后台，或在该电脑的 Linux 终端执行以下命令。示例 IP 需替换为实际公网地址。
 
 ```sh
 curl -fsS --max-time 8 http://192.0.2.40:6501/readyz
 ```
 
-6501 的就绪检查不要求登录。6500、6502、6503 仍需从获准的测试网络访问。
+四站的 `/readyz` 均可直接访问。管理操作、上传和审批仍需对应账号权限。
 
 ## 三种运行模式
 
 | 模式 | 访问入口 | 数据与邮件 |
 | --- | --- | --- |
 | `development` 本地开发 | `http://127.0.0.1:6500` 至 `6503`，只监听回环 | 本机 PostgreSQL、开发数据目录、文件信箱 |
-| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，仅 6501 不限来源 IP | 独立的容器 PostgreSQL、游戏数据卷、内测邮箱和密码，无需域名、R2 或 Resend |
+| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，四站不限来源 IP | 独立的容器 PostgreSQL、游戏数据卷、内测邮箱和密码，无需域名、R2 或 Resend |
 | `production` 正式生产 | 四个不同的 HTTPS 域名 | 外部 TLS PostgreSQL、私有 R2、Resend，详见[正式部署](#docker-部署) |
 
 在仓库根目录执行。Linux 可用 [platform.sh](Server/deploy/platform.sh) 按 `APP_ENV` 选择模式。开发模式也可直接使用下方 pnpm 命令。三个模式的构建产物绑定不同地址，切换模式或修改服务器 IP 后需重新构建。
@@ -119,8 +119,8 @@ sh Server/deploy/platform.sh push
 ```sh
 tar -xzf flipplay-runtime.tar.gz
 export APP_ENV=staging
-# 仅首次使用，替换为服务器公网 IP 和测试者出口 IP
-sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41
+# 仅首次使用，替换为服务器公网 IP
+sh Server/deploy/platform.sh init 192.0.2.40
 ```
 
 在 `Server/deploy/.env.staging` 里将 `STAGING_TAG` 设为同一个 `r001`。正式生产按[下文](#docker-部署)准备 `Server/deploy/.env` 和匹配的 `IMAGE_TAG`。然后二选一。
@@ -138,18 +138,20 @@ sh Server/deploy/platform.sh ps
 
 ### 腾讯云公网 IP 内测
 
-下面的命令适用于有源码并希望在 CVM 构建的环境。使用预构建镜像请按[镜像发布与离线部署](#镜像发布与离线部署)操作。安装 Docker Engine、Buildx、Compose v2、OpenSSL 和 awk。准备服务器公网 IPv4 和测试设备出口 IPv4。6500、6502、6503 仅向测试者开放。6501 由内测后台校验账号密码，安全组和主机防火墙需另行允许访问。不要开放数据库、优化服务和内部试跑端口。
+下面的命令适用于有源码并希望在 CVM 构建的环境。使用预构建镜像请按[镜像发布与离线部署](#镜像发布与离线部署)操作。安装 Docker Engine、Buildx、Compose v2、OpenSSL 和 awk。准备服务器公网 IPv4。四站网关不检查用户来源 IP，请按需配置安全组和主机防火墙的 TCP 6500 至 6503。不要开放数据库、优化服务和内部试跑端口。
 
 ```sh
-# 以下是文档示例地址。运行前依次替换为服务器、测试者、管理员的真实 IPv4。
+# 用服务器的实际公网 IPv4 替换示例地址。
 export APP_ENV=staging
-sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41
+sh Server/deploy/platform.sh init 192.0.2.40
 sh Server/deploy/platform.sh check
 sh Server/deploy/platform.sh up
 sh Server/deploy/platform.sh ps
 ```
 
-`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。启动后按[内测端口与登录](#内测端口与登录)访问四站。旧配置中的 `STAGING_ADMIN_IP` 仅作为其余三站的第二个测试者地址。
+`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。启动后按[内测端口与登录](#内测端口与登录)访问四站。旧版的 `STAGING_CLIENT_IP` 和 `STAGING_ADMIN_IP` 可保留，新版网关已停止读取。
+
+已部署 `ddef67a` 且只需更新网关时，同步最新代码后执行 `sudo env APP_ENV=staging sh Server/deploy/platform.sh gateway`。该命令复用现有网关镜像，不重建应用或迁移数据库。
 
 ### 从验证码版本升级
 
@@ -166,7 +168,7 @@ sh Server/deploy/platform.sh ps
 
 旧账号在仍登录的电脑刷新玩家站，点「我的」设置一次密码。原设备已退出时，由管理员按[内测账号恢复步骤](docs/P53_Environments.md#从验证码版本升级)处理。正式环境继续使用邮箱验证码。
 
-**HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** 来源限制不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[内测登录、切换 IP、停止服务和复测](docs/P53_Environments.md)。
+**HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** HTTP 不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[内测登录、切换 IP、停止服务和复测](docs/P53_Environments.md)。
 
 ## 运行本机演示
 

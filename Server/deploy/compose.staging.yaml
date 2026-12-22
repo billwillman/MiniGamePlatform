@@ -1,4 +1,4 @@
-# Isolated HTTP trial. The admin origin uses authentication, the other three use a network allowlist.
+# Isolated HTTP trial. All four sites use application permissions independently of client IP.
 name: flipplay-ip
 x-build: &build
   context: ../..
@@ -106,9 +106,6 @@ services:
       io.flipplay.staging-gateway: "${STAGING_GATEWAY_REVISION:-manual}"
     environment:
       STAGING_IP: ${STAGING_IP:?set STAGING_IP}
-      STAGING_CLIENT_IP: ${STAGING_CLIENT_IP:?set tester IPv4}
-      # Legacy second tester address, only used for 6500/6502/6503.
-      STAGING_ADMIN_IP: ${STAGING_ADMIN_IP:-${STAGING_CLIENT_IP}}
     ports:
       - '6500:6500'
       - '6501:6501'

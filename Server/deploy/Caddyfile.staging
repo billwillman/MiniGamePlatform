@@ -4,16 +4,14 @@
 	default_bind {$CADDY_BIND:0.0.0.0}
 }
 
-# Match the direct network peer only. Each configured IPv4 is a single address.
-(testers) {
-	@denied not remote_ip {$STAGING_CLIENT_IP}/32 {$STAGING_ADMIN_IP}/32
-	respond @denied 403
+# Clients can change networks. Never trust a client-supplied internal routing header.
+(strip_route) {
 	request_header -X-FlipPlay-Route
 }
 
 http://{$STAGING_IP}:6500 {
 	route {
-		import testers
+		import strip_route
 		@room {
 			path /api/v1/player/rooms/realtime
 			header Upgrade websocket
@@ -31,7 +29,7 @@ http://{$STAGING_IP}:6501 {
 }
 
 http://{$STAGING_IP}:6502 {
-	import testers
+	import strip_route
 	reverse_proxy {$GAME_A:origin:5392} {
 		header_up -Cookie
 		header_up -Authorization
@@ -42,7 +40,7 @@ http://{$STAGING_IP}:6502 {
 }
 
 http://{$STAGING_IP}:6503 {
-	import testers
+	import strip_route
 	request_body {
 		max_size 64MiB
 	}

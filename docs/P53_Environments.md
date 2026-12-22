@@ -20,24 +20,24 @@
 
 ### 1. 配置入口
 
-为 Linux CVM 准备公网 IPv4。仅在 CVM 上构建时需要它能下载基础镜像和 pnpm 依赖。使用预构建版本时，按 [P54](P54_Image_Delivery.md) 准备 TCR 内网连接或离线包。安全组和主机防火墙单独配置。下表为内测网关的来源规则。用测试设备实际的公网出口 IPv4，来源填写单地址 `/32`。服务端配置文件只写地址。
+为 Linux CVM 准备公网 IPv4。仅在 CVM 上构建时需要它能下载基础镜像和 pnpm 依赖。使用预构建版本时，按 [P54](P54_Image_Delivery.md) 准备 TCR 内网连接或离线包。安全组和主机防火墙单独配置。内测四站网关均不限制来源 IP。所有能连接这些端口的客户端均可打开页面，玩家注册也对外可用。请仅使用测试数据。
 
-| TCP | 用途 | 允许来源 |
+| TCP | 用途 | 访问条件 |
 | --- | --- | --- |
-| 6500 | 玩家站、联机 WebSocket 两个分片 | 已配置的测试者 |
+| 6500 | 玩家站、联机 WebSocket 两个分片 | 浏览和注册开放，账号操作需要登录 |
 | 6501 | 运营后台 | 不限来源 IP，管理操作需要登录 |
-| 6502 | 作品资源和预览 | 已配置的测试者 |
-| 6503 | 创作者中心、上传 | 已配置的测试者 |
+| 6502 | 作品资源和预览 | 已发布资源可公开访问，预览仍校验访问权限 |
+| 6503 | 创作者中心、上传 | 上传需登录并通过创作者审批 |
 
-仅 Caddy 发布上表四个端口。5432、5390 至 5394、6510 等内部端口不对公网开放。SSH 按现有管理通道单独限制。[IP 入口](../Server/deploy/Caddyfile.staging) 按直接连接的来源判断，要求保留真实源地址。此模式不在 Caddy 前面叠加 CDN 或负载均衡。同一出口下的设备共享来源权限，登录后台不会自动获得其他三站的访问权限。
+仅 Caddy 发布上表四个端口。5432、5390 至 5394、6510 等内部端口不对公网开放。SSH 按现有管理通道单独限制。[IP 入口](../Server/deploy/Caddyfile.staging) 保留应用鉴权和内部试跑代理隔离。
 
 ### 2. 一次性初始化与启动
 
-以下示例假设在源码目录使用 Buildx 构建。使用预构建镜像时，初始化后先按 [P54](P54_Image_Delivery.md) 配置来源和版本，离线部署还需在启动前导入镜像。准备 OpenSSL、awk 和 Docker Compose v2。两个示例地址依次填 CVM 公网 IP、测试者出口 IP。可选的第三个地址用于给其他三站添加第二个测试者，兼容旧版初始化方式。
+以下示例假设在源码目录使用 Buildx 构建。使用预构建镜像时，初始化后先按 [P54](P54_Image_Delivery.md) 配置来源和版本，离线部署还需在启动前导入镜像。准备 OpenSSL、awk 和 Docker Compose v2。只填 CVM 公网 IPv4。旧命令额外传入的测试者地址会被忽略并显示提示。
 
 ```sh
 export APP_ENV=staging
-sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41
+sh Server/deploy/platform.sh init 192.0.2.40
 sh Server/deploy/platform.sh check
 sh Server/deploy/platform.sh up
 sh Server/deploy/platform.sh ps
@@ -47,7 +47,7 @@ sh Server/deploy/platform.sh ps
 
 `check` 检查 Compose 配置。`up` 按 `IMAGE_SOURCE` 构建、拉取或使用已导入的核心镜像，迁移 `flipplay_test`、写入基础样例并等待启动。一次性 `migrate` 正常退出码为 0，常驻服务包括 db、origin、realtime 和 caddy。启动试跑和自动拆包请另行执行 `sh Server/deploy/platform.sh up optimizer`。独立优化服务使用沙箱 Chromium，通过容器内的 6510 读取试跑页和预览，不要求 CVM 从内部回连自己的公网地址。
 
-从获准的手机或电脑打开 `http://服务器公网IPv4:6500/`。测试者可在已放行的网络上依次检查四个端口的 `/readyz`。6502 用于游戏资源，检查时使用 `/readyz`，根路径没有独立首页。
+从手机或电脑打开 `http://服务器公网IPv4:6500/`。测试者可在不同网络上依次检查四个端口的 `/readyz`。6502 用于游戏资源，检查时使用 `/readyz`，根路径没有独立首页。
 
 ### 腾讯云更新内测后台
 
@@ -56,6 +56,8 @@ sh Server/deploy/platform.sh ps
 ```sh
 cd ~/MiniGamePlatform && git -c http.version=HTTP/1.1 pull --ff-only origin main && sudo env APP_ENV=staging sh Server/deploy/platform.sh up
 ```
+
+已部署 `ddef67a` 且只需取消其余三站来源限制时，先更新部署文件，再单独执行 `sudo env APP_ENV=staging sh Server/deploy/platform.sh gateway`。此命令只更新 Caddy，不拉取镜像，也不重启其他容器。
 
 保留原有配置和数据卷。网关配置变更时，Compose 会重建 Caddy，四站入口可能短暂中断。无需再次初始化或重建独立优化服务。TCR 和离线部署按 [P54](P54_Image_Delivery.md) 同步运行包和镜像。
 
@@ -69,7 +71,7 @@ cd ~/MiniGamePlatform && git -c http.version=HTTP/1.1 pull --ff-only origin main
 
 1. 新账号在玩家站或创作者中心点「注册内测账号」。填写虚构邮箱和 12 至 128 个字符的内测密码，确认后注册并登录。邮箱去除首尾空白并统一小写，密码保持原样。
 2. 手机和电脑各自在登录页填同一邮箱、密码即可。设备间无需配对或收验证码。两个站点共用账号，登录状态分别保存，有效期 7 天。单端退出保留其他会话。创作者权限仍需审核。
-3. 手机换到蜂窝网络后打不开玩家站或创作者站时，先确认实际出口在安全组和网关白名单内。无需为手机开放管理端口。
+3. 手机换到蜂窝网络后无需换绑。连接超时时，检查安全组和主机防火墙是否允许访问对应端口。
 
 #### 从验证码版本升级
 
@@ -102,9 +104,9 @@ cd ~/MiniGamePlatform && git -c http.version=HTTP/1.1 pull --ff-only origin main
 
 ### 4. 换 IP 与停机
 
-- 玩家站、创作者站和游戏资源换测试网络时，更新安全组和 `.env.staging` 中的 `STAGING_CLIENT_IP`。旧变量 `STAGING_ADMIN_IP` 兼容第二个测试者地址，不再控制后台。执行 `APP_ENV=staging sh Server/deploy/platform.sh start` 更新网关。
+- 切换 Wi-Fi 或手机网络无需修改服务器。旧配置的 `STAGING_CLIENT_IP`、`STAGING_ADMIN_IP` 已不再参与网关访问控制。
 - 修改服务器公网 IP 时，更新 `STAGING_IP`。使用 TCR 或离线交付时先在构建机用新地址重新打包并切换版本，再执行 `APP_ENV=staging sh Server/deploy/platform.sh up`。玩家和资源地址编入前端，`start` 仅使用现有镜像。跨地址访问需重新登录。
-- 测试者端口出现 403 时核对出口 IP。6501 旧版拦截页仍出现时检查运行包、镜像和网关是否一起更新。连接超时时核对安全组、主机防火墙和服务状态。启动失败用 `APP_ENV=staging sh Server/deploy/platform.sh logs migrate origin optimizer` 查看最近日志。
+- 站点首页返回 403 时，检查 Caddy 是否仍挂载旧版配置。业务接口返回 401 或 403 时，检查账号和操作权限。连接超时时核对安全组、主机防火墙和服务状态。启动失败用 `APP_ENV=staging sh Server/deploy/platform.sh logs migrate origin optimizer` 查看最近日志。
 - 测完执行 `APP_ENV=staging sh Server/deploy/platform.sh stop` 并撤销测试入站规则。停止保留数据卷。清理数据前先确认具体项目、卷和备份。
 
 ## HTTP 能力边界
@@ -150,7 +152,7 @@ node Server/tests/deployment/ip.mjs
 | 本地开发 | 构建、两款引擎的原版和优化版试跑、社区版、原包保留、优化失败回退均通过。12 个突发上传中 4 个成功、8 个收到 503，重试成功，同一包只产生 1 个任务 |
 | IP 版浏览器 | 手机视口 390 × 844、游戏 iframe、分片 0 和 1 的 WS 握手、两站独立登录、创作者审核与上传通过。Unity 与 Godot 各生成 2 个分片，原 ZIP 下载逐字节一致 |
 | IP 版 Linux Docker（历史测试） | 已验证初始化、重复初始化保护、迁移和独立优化服务。旧版来源规则已替换 |
-| 更新后的内测入口（本地 Caddy 和 PostgreSQL） | 未列入白名单的客户端可打开 6501，未登录的管理请求返回 401，其他三站返回 403。手机和桌面视口已验证管理员登录、审批和退出 |
+| 更新后的内测入口（本地 Caddy 和 PostgreSQL） | 三个不同的来源地址均能访问四站就绪检查、玩家目录和各站首页，未登录的管理请求返回 401。手机和桌面视口已验证管理员登录、审批和退出 |
 | 生产版 Linux Docker | 四域名 HTTPS、双副本、两路 WSS、26 项迁移和重复执行、单副本故障与恢复通过 |
 
 Linux Docker 在本机虚拟机中运行，HTTPS 使用测试证书和隔离的 TLS 数据库。上述结果不覆盖腾讯云真实公网、安全组、手机真机、生产邮件投递或对象存储读写。内测吞吐量不能用于估算正式容量。
