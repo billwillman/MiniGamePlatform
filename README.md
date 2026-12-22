@@ -2,7 +2,7 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
 
 ## 运行本机演示
 
@@ -20,6 +20,12 @@ pnpm run demo:p50
 [玩家](http://127.0.0.1:6500/) · [运营](http://127.0.0.1:6501/) · [创作者](http://127.0.0.1:6503/)。作品资源使用端口 6502。`pnpm run start:p50` 使用独立开发库，与演示站共用端口，请分开运行。
 
 [Godot 和 Cocos 演示包](Client/Samples/releases/) 随仓库提供。构建校验 SHA-256，包内各有 `licenses.json`。本地引擎复测可沿用已经生成的样例，干净检出会用仓库内的两份包。重新导出 Unity、Godot 的原始 Web 工程或运行 `test:optimizer` 需要另外准备[实包测试输入](docs/P51_Creator_Optimization.md#构建与复测)。依赖、编译目录、测试缓存、引擎编辑器、私有存储和本机数据库均留在仓库外。
+
+## 腾讯云中国内地部署准备
+
+首发面向中国内地用户。先确认备案主体、游戏类业务的前置审批要求和目标地域。小规模试运营建议从一台 **8 核 16 GB、100 GB SSD 的 x86_64 CVM** 和同地域的 **2 核 4 GB、50 GB 云 PostgreSQL 17** 起步。准备一个可管理 DNS 的域名，四站共用入口。公网带宽可先按 100 Mbps 峰值做预算，按实际回源量调整。以上是采购建议，尚未在腾讯云压测。
+
+**当前版本仍使用 Cloudflare R2 和 Resend。** 下方命令适用于现有运行时。在腾讯云 CVM 上部署也需要这两项服务。若计划全栈使用腾讯云，请先完成 COS、邮件推送 SES 和境内 CDN 的适配与验收，勿将腾讯云密钥填入 R2 或 Resend 配置。详见[腾讯云采购和上线清单](docs/P52_Deployment.md#腾讯云中国内地部署准备)。
 
 ## Docker 部署
 
