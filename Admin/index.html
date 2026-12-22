@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#101113" />
+    <title>FlipPlay · 发行工作台</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="logo"><img src="/mark.svg" width="39" height="34" alt="" />FlipPlay</div>
+        <span class="brand-note">发行工作台</span>
+        <div class="spacer"></div>
+        <a id="player" target="_blank" rel="noopener">玩家端 <i data-icon="external"></i></a>
+        <button id="lock"><i data-icon="lock"></i><span>解锁管理</span></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav id="admin-nav" aria-label="运营功能" hidden>
+        <button data-view="publish">版本管理</button>
+        <button data-view="stats">运营数据</button>
+        <button data-view="review">评论审核</button>
+      </nav>
+      <section id="operations" hidden>
+        <div class="stat-heading">
+          <h1>运营中心</h1>
+          <button id="refresh-stats" aria-label="刷新运营数据" class="square">
+            <i data-icon="refresh"></i>
+          </button>
+        </div>
+        <div id="metrics" aria-live="polite"></div>
+      </section>
+      <div class="heading">
+        <div>
+          <h1>游戏发布</h1>
+          <div id="summary" class="muted">正在读取游戏库…</div>
+        </div>
+        <button class="square" id="reload" aria-label="刷新游戏库" title="刷新游戏库">
+          <i data-icon="refresh"></i>
+        </button>
+        <button class="primary" id="upload"><i data-icon="upload"></i>上传游戏包</button>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div class="layout">
+        <aside class="panel">
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input id="query" type="search" placeholder="搜索游戏名称或 ID" aria-label="搜索游戏"
+          /></label>
+          <div id="filters" hidden>
+            <button data-kind="all">全部</button><button data-kind="live">已上线</button
+            ><button data-kind="draft">待审核</button><button data-kind="off">已下架</button>
+          </div>
+          <div id="games"></div>
+        </aside>
+        <section id="details" aria-live="polite"></section>
+      </div>
+    </main>
+    <dialog aria-labelledby="dialogTitle">
+      <div class="modal-top">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="关闭" class="square"><i data-icon="close"></i></button>
+      </div>
+      <div id="body"></div>
+      <div id="feedback" role="alert"></div>
+      <div id="actions"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

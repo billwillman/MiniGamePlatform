@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "comet-dash",
+  "title": "星光接力",
+  "genre": "实时竞速",
+  "hint": "每秒点亮一条星轨，抢在星星落下前换轨",
+  "accent": "#63f5cc",
+  "takeover": "fresh",
+  "offline": "online",
+  "platforms": ["mobile", "desktop"],
+  "orientation": "any",
+  "inputs": ["tap", "drag", "camera", "microphone"],
+  "multiplayer": { "template": "comet-v1", "seats": 32, "hz": 30 },
+  "sdk": {
+    "version": 2,
+    "ruleVersion": 1,
+    "boards": [{ "id": "stars", "title": "摘星数", "order": "desc", "maxScore": 20 }],
+    "achievements": [{ "id": "spark", "title": "拾星者", "board": "stars", "threshold": 5 }],
+    "levels": []
+  }
+}

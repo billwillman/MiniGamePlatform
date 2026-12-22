@@ -1,0 +1,14 @@
+.action-stop {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  color: white;
+  border: 1px solid #fff5;
+  background: #6b1835;
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 700;
+}

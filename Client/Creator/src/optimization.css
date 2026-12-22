@@ -1,0 +1,53 @@
+.engine-result {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--bg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.engine-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.engine-info b {
+  padding: 2px 9px;
+  background: #303338;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.engine-info strong {
+  color: var(--accent);
+}
+.engine-result[data-state='failed'] .engine-info span {
+  color: #ffbc83;
+}
+.engine-result button {
+  min-height: 44px;
+}
+.engine-intro {
+  display: grid;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 14px;
+}
+.engine-intro b {
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .engine-result {
+    padding: 12px;
+  }
+  .engine-result .bar button {
+    flex: 1 1 110px;
+    padding: 0 8px;
+  }
+  .engine-result .bar {
+    gap: 8px;
+  }
+}

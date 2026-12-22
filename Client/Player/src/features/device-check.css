@@ -1,0 +1,118 @@
+.stage-top .qa-toggle {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 4;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 22px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #c2ff45;
+  background: #101217eb;
+  border: 1px solid #ffffff3b;
+  pointer-events: auto;
+}
+.stage-top:has(.network-notice:not([hidden])) .qa-toggle {
+  visibility: hidden;
+}
+#device-check {
+  color: #f8f8fc;
+  background: #15161c;
+  border: 1px solid #ffffff20;
+  border-radius: 22px;
+  margin: auto;
+  padding: 18px;
+  width: min(
+    460px,
+    calc(100% - max(24px, env(safe-area-inset-left) * 2, env(safe-area-inset-right) * 2))
+  );
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#device-check::backdrop {
+  background: #07080cad;
+  backdrop-filter: blur(6px);
+}
+#device-check header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#device-check button {
+  border-radius: 22px;
+  background: #2e3038;
+  color: #fff;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+#device-check h2 {
+  font-size: 21px;
+  margin: 0;
+}
+#device-check p {
+  font-size: 13px;
+  color: #acaebc;
+  overflow-wrap: anywhere;
+  margin: 6px 0 16px;
+}
+#device-check dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+#device-check dl > div {
+  display: block;
+  border: 0;
+  border-radius: 12px;
+  background: #20222b;
+  padding: 11px 12px;
+}
+#device-check dt {
+  color: #b1b3c0;
+  font-size: 12px;
+}
+#device-check dd {
+  color: #f7f8fe;
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 4.2vw, 18px);
+  font-weight: 700;
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+#device-check dl > div:first-child dd {
+  color: #c2ff45;
+}
+#device-check .qa-save {
+  width: 100%;
+  background: #c2ff45;
+  color: #111317;
+  font-weight: 750;
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 600px) {
+  #device-check {
+    width: min(740px, calc(100% - 36px - env(safe-area-inset-right) - env(safe-area-inset-left)));
+    padding: 12px 16px;
+  }
+  #device-check dl {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-bottom: 10px;
+  }
+  #device-check dl > div {
+    padding: 8px;
+  }
+  #device-check p {
+    margin: 0 0 8px;
+  }
+  #device-check dd {
+    font-size: 14px;
+  }
+}

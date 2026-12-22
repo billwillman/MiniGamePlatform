@@ -1,0 +1,101 @@
+.device-lab {
+  max-width: 700px;
+  width: 100%;
+  min-width: 0;
+  margin: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  height: auto;
+  overflow: visible;
+}
+body:has(.device-lab) {
+  overflow: auto;
+  height: auto;
+  display: block;
+}
+.device-lab :is(div, header, label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.device-lab header {
+  justify-content: space-between;
+}
+.device-lab section {
+  display: grid;
+  gap: 14px;
+  padding: clamp(12px, 3vw, 24px);
+  border-radius: 20px;
+  background: #1e2026;
+}
+.device-lab h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.device-lab :is(p, output) {
+  color: #c3c6d0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.device-lab :is(a, small, output) {
+  color: var(--lime);
+  font-size: 14px;
+}
+.device-lab :is(label, button, select, #code) {
+  min-height: 44px;
+  font-size: 14px;
+}
+.device-lab :is(button, select, #code) {
+  background: #373842;
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 10px;
+}
+.device-lab :is(#pair, #confirm):enabled {
+  background: var(--lime);
+  color: #13151d;
+  font-weight: 700;
+}
+.device-lab #code {
+  width: 96px;
+  letter-spacing: 2px;
+  font-size: 16px;
+}
+.device-lab input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--lime);
+  margin: 0;
+}
+.device-lab header {
+  min-height: 44px;
+}
+.device-lab a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 770px) and (orientation: landscape) {
+  main.device-lab {
+    max-width: 970px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .device-lab :is(header, h1, p) {
+    grid-column: 1/-1;
+  }
+  .device-lab section {
+    align-content: start;
+  }
+}
+.device-lab label {
+  font-size: 14px;
+}
+.device-lab h1 {
+  font-size: 28px;
+}

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "skyline",
+  "title": "云端信号",
+  "genre": "节奏",
+  "hint": "白色信标经过金色光圈时点按屏幕，连续命中三次通关",
+  "takeover": "fresh",
+  "accent": "#ffb87c",
+  "platforms": ["mobile", "desktop"],
+  "orientation": "any",
+  "inputs": ["tap", "mouse", "haptic"],
+  "locales": {
+    "en": {
+      "title": "Skyline",
+      "hint": "Tap when the beacon crosses the golden ring. Chain three hits.",
+      "ui": {
+        "guide": "Tap inside the ring",
+        "hit": "In sync",
+        "miss": "Try again",
+        "clear": "Signal locked"
+      }
+    }
+  },
+  "renderers": ["canvas2d"],
+  "offline": "allow",
+  "sdk": {
+    "version": 2,
+    "boards": [
+      {
+        "id": "lights",
+        "title": "点亮信标",
+        "order": "desc",
+        "maxScore": 100000
+      }
+    ],
+    "achievements": [
+      {
+        "id": "bright",
+        "title": "破晓",
+        "kind": "clears",
+        "level": "dawn",
+        "threshold": 1
+      },
+      {
+        "id": "again",
+        "title": "追光者",
+        "kind": "attempts",
+        "level": "dawn",
+        "threshold": 3
+      }
+    ],
+    "levels": [
+      {
+        "id": "dawn",
+        "title": "破晓"
+      }
+    ]
+  }
+}

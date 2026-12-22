@@ -1,0 +1,65 @@
+.wish-admin {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wish-admin article {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+  max-width: 800px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wish-admin article p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.65;
+}
+.wish-admin article h3 {
+  font-size: 18px;
+  margin: 0;
+}
+.wish-admin textarea {
+  font: inherit;
+  font-size: 16px;
+  background: #111318;
+  color: inherit;
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.wish-admin .approval-actions {
+  margin-bottom: 0;
+}
+.wish-admin [data-action='hidden'],
+.wish-admin [data-action='rejected'] {
+  color: #ff9a95;
+}
+.wish-admin [data-action='published'],
+.wish-admin [data-action='planned'] {
+  color: var(--accent);
+}
+@media (max-width: 720px) {
+  #admin-nav:has([data-view='wishes']) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 5px;
+    overflow: visible;
+  }
+  #admin-nav:has([data-view='wishes']) button {
+    font-size: clamp(12px, 3.6vw, 14px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #admin-nav[hidden] {
+    display: none !important;
+  }
+  .wish-admin article {
+    padding: 14px;
+  }
+}

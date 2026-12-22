@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "tap-trial",
+  "title": "轻触练习",
+  "genre": "街机",
+  "hint": "点击或按下手柄 A 键得分，三次完成练习。",
+  "takeover": "fresh",
+  "accent": "#a8eb61",
+  "sdk": {
+    "version": 2,
+    "boards": [{ "id": "taps", "title": "有效点击", "order": "desc", "maxScore": 3 }],
+    "achievements": [{ "id": "clear", "title": "三连击", "board": "taps", "threshold": 3 }],
+    "levels": [{ "id": "trial", "title": "轻触练习" }],
+    "gamepad": true
+  }
+}

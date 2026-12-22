@@ -1,0 +1,57 @@
+.lab-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border: 1px solid #424650;
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab-box p,
+.lab-box h3 {
+  margin: 0;
+}
+.lab-box :is(input, button, textarea, select, summary) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.lab-box summary {
+  cursor: pointer;
+  padding-top: 10px;
+}
+.lab-label {
+  color: #c9ff45;
+}
+.lab-invite {
+  max-width: 520px;
+  margin: 4vh auto;
+}
+.lab-invite h1 {
+  font-size: clamp(25px, 6vw, 36px);
+  margin: 0;
+}
+.lab-box small {
+  line-height: 1.6;
+}
+@media (max-height: 650px) {
+  article.lab-invite {
+    margin-block: 0;
+    padding: 14px;
+    gap: 9px;
+  }
+  .lab-invite textarea {
+    height: 78px;
+    min-height: 64px;
+  }
+}
+@media (max-width: 420px) {
+  .lab-box {
+    padding: 12px;
+  }
+  .lab-box input[type='file'] {
+    padding-inline: 2px;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "pulse",
+  "title": "共振环",
+  "genre": "节奏",
+  "hint": "金色光环与青色脉冲重叠时点击",
+  "takeover": "fresh",
+  "accent": "#59d6dd",
+  "orientation": "portrait",
+  "platforms": [
+    "mobile",
+    "desktop"
+  ],
+  "inputs": [
+    "tap",
+    "mouse"
+  ],
+  "locales": {
+    "en": {
+      "title": "Pulse",
+      "hint": "Tap when the gold ring meets the cyan pulse."
+    }
+  },
+  "renderers": [
+    "webgl2",
+    "webgl"
+  ],
+  "offline": "online"
+}

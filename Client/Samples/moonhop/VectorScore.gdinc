@@ -1,0 +1,12 @@
+# Dedicated template has no font engine. Keep score drawing in the same Godot scene.
+const SEGMENTS = [63,6,91,79,102,109,125,7,127,111]
+func _draw_score(center: Vector2, radius: float):
+    var digits := str(points)
+    var unit := radius * minf(0.118,0.52 / (1.5 * digits.length()))
+    var lines := [Vector4(0,0,1,0),Vector4(1,0,1,1),Vector4(1,1,1,2),Vector4(1,2,0,2),Vector4(0,2,0,1),Vector4(0,1,0,0),Vector4(0,1,1,1)]
+    for i in digits.length():
+        var origin := center + Vector2((i - 0.5 * (digits.length()-1))*1.5-0.5,-1)*unit
+        for j in 7:
+            if SEGMENTS[int(digits[i])] & (1 << j):
+                var v: Vector4 = lines[j]
+                draw_line(origin+Vector2(v.x,v.y)*unit,origin+Vector2(v.z,v.w)*unit,Color.WHITE,unit*0.19,true)

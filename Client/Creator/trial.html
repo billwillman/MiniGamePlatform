@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>FlipPlay · 版本试跑</title>
+    <style>
+      html,
+      body,
+      main,
+      iframe {
+        margin: 0;
+        border: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #101123;
+      }
+      main {
+        position: relative;
+        touch-action: none;
+        display: grid;
+        place-items: center;
+      }
+      iframe {
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <script type="module" src="/src/trial.ts"></script>
+  </body>
+</html>

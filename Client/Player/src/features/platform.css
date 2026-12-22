@@ -1,0 +1,101 @@
+.platform-entry {
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--lime);
+  font-weight: 650;
+}
+#platform-details {
+  padding: 8px 16px 16px;
+  max-height: min(660px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px));
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+#platform-details[open] {
+  display: flex;
+  flex-direction: column;
+}
+#platform-details .dialog-head {
+  flex: none;
+  gap: 10px;
+}
+#platform-heading {
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#platform-details button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--lime);
+}
+.platform-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  min-height: min(190px, 45dvh);
+  overflow-wrap: anywhere;
+}
+.platform-scroll select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 10px;
+  background: #31333e;
+  font-size: 16px;
+  margin: 6px 0 12px;
+  text-overflow: ellipsis;
+}
+.platform-scroll select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -2px;
+}
+.platform-scroll h3 {
+  font-size: 15px;
+  margin: 16px 0 8px;
+}
+.platform-scroll ol {
+  padding: 0;
+  list-style: none;
+}
+.platform-scroll section,
+.platform-scroll li {
+  font-size: 14px;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 12px;
+  background: #ffffff07;
+}
+.platform-scroll section p {
+  margin-top: 4px;
+}
+.platform-scroll li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.platform-scroll li b {
+  min-width: 22px;
+  text-align: center;
+  color: var(--muted);
+}
+.platform-scroll li strong {
+  margin-left: auto;
+}
+.platform-scroll .earned {
+  background: #c1ff4a11;
+  color: var(--lime);
+}
+.board-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.board-filters select {
+  margin-top: 0;
+  min-width: 0;
+}

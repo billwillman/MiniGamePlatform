@@ -1,0 +1,266 @@
+#recent {
+  border-radius: 24px;
+  gap: 8px;
+  padding-inline: 17px;
+  height: 42px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff13;
+  font-size: 14px;
+  font-weight: 600;
+}
+#recent i,
+#recent svg,
+.with-recent #recent-list i,
+.with-recent #recent-list svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+#recent:hover,
+#recent:focus-visible {
+  background: #ffffff19;
+}
+#recent-sheet {
+  width: min(540px, 94vw);
+  padding: 22px 24px;
+  max-height: min(78dvh, 720px);
+  overflow: hidden;
+  background: #191a20;
+}
+#recent-sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+#recent-sheet .dialog-head {
+  flex: none;
+  gap: 10px;
+}
+#recent-title {
+  margin-right: auto;
+}
+#recent-manage,
+#recent-retry {
+  height: 44px;
+  min-width: 48px;
+  font-weight: 600;
+  color: var(--lime);
+  font-size: 14px;
+}
+#recent-close {
+  height: 44px;
+  width: 44px;
+}
+#recent-source {
+  margin: 3px 0 16px;
+  line-height: 1.6;
+}
+#recent-list {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #494a54 transparent;
+}
+#recent-list article {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  background: #25262e;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid transparent;
+}
+#recent-list article:focus-within {
+  border-color: var(--lime);
+}
+#recent-list article:has(button:not(.recent-hide):hover) {
+  background: #2c2e36;
+}
+#recent-list img {
+  width: 27%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #111217;
+}
+#recent-list article div {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+#recent-list strong,
+#recent-list small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#recent-list strong {
+  font-size: 17px;
+  color: #fff;
+}
+#recent-list small {
+  color: #b4b4c0;
+  margin-top: 7px;
+  font-size: 13px;
+}
+#recent-list button {
+  gap: 5px;
+  min-height: 44px;
+  min-width: 86px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #15170e;
+  background: var(--lime);
+  border-radius: 24px;
+}
+#recent-list button:not(.recent-hide)::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border-radius: 16px;
+}
+#recent-list button i,
+#recent-list button svg {
+  width: 16px;
+  height: 16px;
+}
+#recent-list .recent-hide {
+  background: #ff787815;
+  color: #ffaaa8;
+}
+#recent-sheet[aria-busy] #recent-list {
+  opacity: 0.58;
+  pointer-events: none;
+}
+#recent-status {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  color: #c1c1cf;
+  padding-top: 6px;
+}
+#recent-retry {
+  flex: none;
+}
+#recent-list .recent-empty {
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  min-height: 196px;
+  align-content: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#recent-list .recent-empty i,
+#recent-list .recent-empty svg {
+  width: 42px;
+  height: 42px;
+  color: var(--lime);
+  margin-bottom: 4px;
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 530px) {
+  #recent {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  #recent span {
+    display: none;
+  }
+  .with-recent .tools {
+    gap: 6px;
+  }
+  .with-recent .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .with-recent .rail-head nav {
+    left: calc(50% - 53px + (var(--left) - var(--right)) / 2);
+  }
+  #recent-sheet {
+    margin: auto auto 0;
+    width: min(100%, 610px);
+    max-width: 100%;
+    max-height: calc(90dvh - var(--safeTop));
+    border-radius: 24px 24px 0 0;
+    padding: 14px var(--right) calc(16px + var(--safeBottom)) var(--left);
+  }
+  #recent-list article {
+    padding: 8px;
+    gap: 10px;
+  }
+  #recent-list img {
+    width: 25%;
+    aspect-ratio: 1.26;
+  }
+  #recent-list strong {
+    font-size: 15px;
+  }
+  #recent-list small {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  #recent-list button {
+    min-width: 70px;
+    padding-inline: 8px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  #recent-list button i,
+  #recent-list button svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+@media (max-width: 360px) {
+  #recent-list article {
+    gap: 8px;
+  }
+  #recent-list img {
+    aspect-ratio: 1.05;
+    width: 22%;
+  }
+  #recent-list small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #recent-list button {
+    min-width: 62px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  #recent {
+    background: #11131a80;
+  }
+  #recent-sheet {
+    padding-top: 8px;
+    max-height: calc(100dvh - var(--safeTop) - 10px);
+  }
+  #recent-source {
+    margin: 0 0 8px;
+  }
+  #recent-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 246px), 1fr));
+  }
+  #recent-list img {
+    width: min(25%, 86px);
+    aspect-ratio: 1.15;
+  }
+  #recent-list small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #recent-list .recent-empty {
+    grid-column: 1/-1;
+    min-height: 128px;
+  }
+}

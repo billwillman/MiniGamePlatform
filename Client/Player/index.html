@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#111215" />
+    <title>FlipPlay · 即刻开玩</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-inner">
+        <div class="brand"><img src="/mark.svg" width="40" height="34" alt="" />FlipPlay</div>
+        <div class="tools">
+          <button id="recent" aria-label="最近玩过" aria-haspopup="dialog" hidden>
+            <i data-icon="history"></i><span>最近玩过</span>
+          </button>
+          <button
+            id="sound"
+            class="circle"
+            title="开启声音"
+            aria-label="开启声音"
+            aria-pressed="false"
+            data-icon="muted"
+          ></button>
+          <button id="guide" aria-label="操作指南">
+            <i data-icon="keyboard"></i><span>操作指南</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="viewer" aria-label="当前游戏">
+        <div class="stage" id="stage" data-state="loading">
+          <div class="frames"></div>
+          <div id="touch" role="button" aria-label="点击接管游戏" tabindex="0"></div>
+          <div class="stage-top">
+            <span class="status"
+              ><i class="eq"><b></b><b></b><b></b><b></b></i><span id="mode">准备中</span></span
+            >
+            <div class="score">
+              <i data-icon="star"></i><span id="score">0</span
+              ><button id="rank" aria-label="限时挑战榜" aria-haspopup="dialog" hidden>
+                <i data-icon="trophy"></i>挑战榜
+              </button>
+            </div>
+            <button id="graphics" aria-haspopup="dialog" aria-label="渲染设置" hidden>
+              <span>自动选择</span><i data-icon="down"></i>
+            </button>
+            <button
+              class="circle"
+              id="zoom"
+              aria-label="专注模式"
+              title="专注模式"
+              data-icon="expand"
+            ></button>
+          </div>
+          <div class="message" id="message" role="status" hidden>
+            <strong id="reason"></strong>
+            <button class="action" id="retry">重新加载</button>
+          </div>
+          <button id="exit" hidden>退出游玩</button>
+        </div>
+        <div class="info">
+          <div class="description">
+            <div class="title-row">
+              <h1 id="title">正在加载</h1>
+              <span id="genre"></span>
+              <span id="cloud"></span>
+            </div>
+            <p id="hint"></p>
+          </div>
+          <div class="actions">
+            <button
+              class="circle"
+              id="library"
+              aria-label="打开游戏列表"
+              aria-haspopup="dialog"
+              data-icon="grid"
+            ></button>
+            <button
+              id="favorite"
+              class="circle"
+              data-icon="heart"
+              aria-label="收藏"
+              aria-pressed="false"
+            ></button>
+            <button class="action" id="play"><i data-icon="play"></i><span>开始游戏</span></button>
+          </div>
+        </div>
+      </section>
+      <aside aria-label="游戏列表">
+        <div class="rail-head">
+          <nav aria-label="列表筛选">
+            <button data-filter="all" aria-pressed="true">推荐</button>
+            <button data-filter="saved" aria-pressed="false">收藏</button>
+          </nav>
+          <div class="directions">
+            <button
+              class="circle"
+              data-icon="up"
+              id="prev"
+              aria-label="上一款"
+              title="上一款 ↑"
+            ></button>
+            <button
+              class="circle"
+              data-icon="down"
+              id="next"
+              aria-label="下一款"
+              title="下一款 ↓"
+            ></button>
+          </div>
+        </div>
+        <div id="directory" hidden>
+          <div class="browse-tools">
+            <div class="catalog-search">
+              <i data-icon="search"></i>
+              <input
+                id="find-game"
+                type="search"
+                autocomplete="off"
+                enterkeyhint="search"
+                aria-label="搜索游戏名称、类型或 ID"
+                placeholder="搜游戏或类型"
+              />
+              <button id="clear-game" data-icon="close" aria-label="清空搜索" hidden></button>
+            </div>
+            <div class="page-buttons" hidden>
+              <button id="before-page" data-icon="left" aria-label="上一页"></button>
+              <span id="page-no" aria-live="polite"></span>
+              <button id="after-page" data-icon="right" aria-label="下一页"></button>
+            </div>
+          </div>
+          <div class="browse-feedback" role="status" hidden>
+            <span></span><button id="retry-page" hidden>重试</button>
+          </div>
+        </div>
+        <div id="games"></div>
+        <button id="preload" role="switch" aria-label="预载下一款" aria-checked="true" hidden>
+          <i data-icon="bolt"></i>
+          <span>预载下一款<small>空闲时自动准备</small></span>
+          <b aria-hidden="true"></b>
+        </button>
+      </aside>
+    </main>
+    <dialog aria-labelledby="guide-heading">
+      <div class="dialog-head">
+        <h2 id="guide-heading">操作指南</h2>
+        <button class="circle" id="close" autofocus aria-label="关闭" data-icon="close"></button>
+      </div>
+      <dl>
+        <div>
+          <dt>切换游戏</dt>
+          <dd>演示时上下滑动、滚轮或 <kbd>↑</kbd> <kbd>↓</kbd></dd>
+        </div>
+        <div>
+          <dt>开始游戏</dt>
+          <dd>点击游戏画面或 <kbd>Enter</kbd></dd>
+        </div>
+        <div>
+          <dt>游戏操作</dt>
+          <dd id="controls">按游戏提示点击或长按</dd>
+        </div>
+        <div>
+          <dt>退出游玩</dt>
+          <dd>点「退出游玩」或 <kbd>Esc</kbd></dd>
+        </div>
+      </dl>
+      <p>离开游戏会结束本局。收藏保存在当前浏览器。</p>
+    </dialog>
+    <dialog id="library-sheet" aria-labelledby="library-title">
+      <div class="dialog-head">
+        <h2 id="library-title">游戏列表</h2>
+        <button class="circle" id="dismiss" aria-label="收起游戏列表" data-icon="close"></button>
+      </div>
+    </dialog>
+    <dialog id="graphics-sheet" aria-labelledby="graphics-title">
+      <div class="dialog-head">
+        <h2 id="graphics-title">渲染设置</h2>
+        <button class="circle" id="graphics-close" aria-label="关闭渲染设置" data-icon="close"></button>
+      </div>
+      <p id="graphics-status" role="status"></p>
+      <div id="graphics-list" role="group" aria-label="首选渲染方式"></div>
+      <p>仅在此浏览器记住本款游戏的偏好。设备不支持时会自动切换。</p>
+    </dialog>
+    <dialog id="recent-sheet" aria-labelledby="recent-title">
+      <div class="dialog-head">
+        <h2 id="recent-title">最近玩过</h2>
+        <button id="recent-manage" hidden>管理</button>
+        <button class="circle" id="recent-close" aria-label="关闭最近玩过" data-icon="close"></button>
+      </div>
+      <p id="recent-source"></p>
+      <div id="recent-list" aria-label="最近游玩的游戏"></div>
+      <div id="recent-status" role="status" hidden>
+        <span></span><button id="recent-retry" hidden>刷新列表</button>
+      </div>
+    </dialog>
+    <dialog id="board" aria-labelledby="board-title">
+      <div class="dialog-head">
+        <h2 id="board-title"><i data-icon="trophy"></i>限时挑战榜</h2>
+        <button id="board-career" aria-haspopup="dialog" hidden>我的战绩</button>
+        <button
+          class="circle"
+          id="board-close"
+          aria-label="关闭挑战榜"
+          data-icon="close"
+          autofocus
+        ></button>
+      </div>
+      <div class="board-body">
+        <div class="board-game">
+          <img id="board-cover" alt="" />
+          <div>
+            <strong id="board-game"></strong>
+            <p id="board-rule"></p>
+            <p id="board-earned" role="status" hidden></p>
+          </div>
+        </div>
+        <div id="board-result" role="status" hidden></div>
+        <div class="board-ranking">
+          <div class="board-meta"><span>本版本 · 前 20 名</span><span>最高分</span></div>
+          <ol id="board-list" aria-label="当前版本排名"></ol>
+          <div id="board-status" role="status" hidden></div>
+        </div>
+        <p id="board-tip">每局从零开始，同分先达成者在前。挑战不影响云存档。</p>
+      </div>
+      <div class="board-actions">
+        <strong id="board-best"></strong>
+        <button id="board-login">登录上榜</button>
+        <button id="board-start"></button>
+      </div>
+    </dialog>
+    <dialog id="career" aria-labelledby="career-title">
+      <div class="dialog-head">
+        <h2 id="career-title">战绩与成就</h2>
+        <button
+          id="career-close"
+          class="circle"
+          data-icon="close"
+          aria-label="关闭战绩"
+          autofocus
+        ></button>
+      </div>
+      <div id="career-state" role="status">
+        <p></p>
+        <button id="career-retry" hidden>重新加载</button>
+      </div>
+      <div class="career-layout" hidden>
+        <div class="career-hero">
+          <div class="career-count"><strong></strong><span>成就解锁</span></div>
+          <div class="career-numbers">
+            <div><strong id="career-rounds"></strong>完成挑战</div>
+            <div><strong id="career-games"></strong>游戏数</div>
+            <div><strong id="career-perfects"></strong>满分次数</div>
+          </div>
+        </div>
+        <div class="career-switch" role="group" aria-label="切换战绩内容">
+          <button aria-controls="career-medals" aria-pressed="true">成就徽章</button>
+          <button aria-controls="career-history" aria-pressed="false">游戏战绩</button>
+        </div>
+        <div class="career-scroll" tabindex="0">
+          <div id="career-medals"></div>
+          <div id="career-history" hidden>
+            <p id="career-scope"></p>
+            <ol id="career-list"></ol>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

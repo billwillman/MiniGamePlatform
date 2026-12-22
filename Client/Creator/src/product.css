@@ -1,0 +1,57 @@
+.content-labels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+.content-labels label {
+  display: flex;
+  align-items: center;
+  background: #14161a;
+  border-radius: 12px;
+  padding: 0 10px;
+  gap: 8px;
+  min-height: 44px;
+}
+.content-labels input {
+  display: inline;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.round-item,
+.local-copy {
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: #22252c;
+  min-width: 0;
+}
+.round-item summary,
+.local-copy summary {
+  cursor: pointer;
+  line-height: 2;
+  color: var(--accent);
+}
+.round-item :is(button, h3, p),
+.local-copy label {
+  margin-top: 10px;
+}
+.round-item label {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rank-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rank-form input,
+.rank-form select {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  max-width: 100%;
+}

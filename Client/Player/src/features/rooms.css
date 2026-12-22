@@ -1,0 +1,469 @@
+.orbit-panel,
+.orbit-info,
+.orbit-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+.orbit-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #dffaff20;
+  background:
+    radial-gradient(ellipse at 100% 100%, #53529b88, transparent 62%),
+    linear-gradient(120deg, #243734, #1e2432);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 18px;
+  padding: 20px;
+  gap: 8px;
+}
+.orbit-hero::after,
+.orbit-hero::before {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  width: 60%;
+  height: 65%;
+  border: 1px solid #d3ffef26;
+  right: -8%;
+  top: 12%;
+  border-radius: 100%;
+  transform: rotate(-26deg);
+}
+.orbit-hero::after {
+  transform: rotate(53deg);
+  border-color: #e3d8ff21;
+}
+.orbit .orbit-hero h3 {
+  font-size: clamp(22px, 6vw, 29px);
+  margin: 6px 0;
+  letter-spacing: -0.025em;
+}
+.orbit-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--lime);
+}
+.orbit-meta {
+  font-size: 13px;
+  color: #d1d7e1;
+}
+.orbit-hero .orbit-art {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 26%;
+  max-width: 105px;
+  gap: 5px;
+  transform: rotate(-10deg);
+  margin-right: 4%;
+  flex: none;
+}
+.satellite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  background: #101217;
+  box-shadow: inset 0 2px 5px #07081666;
+}
+.side-1 {
+  background: linear-gradient(140deg, #efff9e, #b6f64d 67%, #85c431);
+  box-shadow:
+    inset 0 -3px 1px #557e464a,
+    0 1px 9px #c8ff482c;
+}
+.side-2 {
+  background: linear-gradient(140deg, #98edff, #639bff 67%, #6d6bff);
+  box-shadow:
+    inset 0 -3px 1px #4f6a984a,
+    0 1px 9px #63bbff29;
+}
+.side-1::before,
+.side-2::before {
+  position: absolute;
+  content: '';
+  inset: 31%;
+  border: 2px solid #26402a8c;
+  border-radius: 50%;
+}
+.side-2::before {
+  border: none;
+  border-radius: 15%;
+  transform: rotate(45deg);
+  background: #1f336e88;
+}
+.orbit .orbit-rules {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+.orbit .orbit-actions,
+.orbit-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.orbit-join {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid #ffffff14;
+  background: #ffffff05;
+}
+.orbit .orbit-input {
+  text-align: center;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.orbit .orbit-input::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 14px;
+}
+.orbit button:not(.orbit-column) {
+  min-height: 44px;
+}
+.orbit-hint:empty,
+.orbit-net:empty {
+  display: none;
+}
+.orbit-hint,
+.orbit-net {
+  font-size: 13px;
+  color: #ffc993;
+  text-align: center;
+}
+.orbit-stats,
+.orbit-controls,
+.orbit-topic,
+.orbit-status,
+.orbit-player,
+.orbit-code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orbit-stats {
+  justify-content: space-evenly;
+}
+.orbit-stats > div {
+  flex: 1;
+  text-align: center;
+  display: grid;
+  gap: 3px;
+}
+.orbit-stats > div + div {
+  border-left: 1px solid #ffffff17;
+}
+.orbit-stats span {
+  color: #acb0c1;
+  font-size: 12px;
+}
+.orbit-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.orbit-status,
+.orbit-topic {
+  justify-content: space-between;
+}
+.orbit-info {
+  gap: 9px;
+}
+.orbit-topic strong {
+  font-size: 18px;
+}
+.orbit-code {
+  color: white;
+  background: #ffffff0e;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 1.3px;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-code span,
+.orbit-me {
+  color: #b6bdce;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.orbit-player {
+  padding: 10px;
+  min-height: 42px;
+  border-radius: 12px;
+  background: #ffffff06;
+  border: 1px solid transparent;
+  font-size: 14px;
+  min-width: 0;
+}
+.orbit-player .satellite {
+  width: 20px;
+  flex: none;
+}
+.orbit-player strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-player.active {
+  border-color: #c5ff623d;
+  background: #b6fa450d;
+}
+.orbit-player:last-child.active {
+  border-color: #70a5ff54;
+  background: #77c7ff12;
+}
+.orbit-status {
+  min-height: 26px;
+  color: var(--lime);
+  font-size: 16px;
+}
+.orbit-seconds {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #eceff9;
+  letter-spacing: 0.05em;
+}
+.orbit-controls > * {
+  flex: 1;
+  min-width: 0;
+}
+.orbit .orbit-danger {
+  color: #ff8c90;
+}
+.orbit-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 2%;
+  border-radius: 18px;
+  border: 1px solid #ffffff18;
+  background: linear-gradient(140deg, #31373f, #282938);
+  width: 100%;
+  max-width: 430px;
+  justify-self: center;
+  align-self: start;
+}
+.orbit-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  outline: none;
+  border-radius: 9px;
+  touch-action: manipulation;
+  min-width: 0;
+  opacity: 1;
+}
+.orbit .orbit-board button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.orbit-column .satellite {
+  width: 84%;
+  margin: 8%;
+}
+.orbit-column:not(:disabled):is(:hover, :focus-visible) {
+  background: #daff8d22;
+}
+.orbit-column:not(:disabled):active {
+  background: #daff8d55;
+}
+.orbit-sending .orbit-board,
+.orbit-offline .orbit-board {
+  pointer-events: none;
+}
+.orbit-last::after {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2px solid white;
+  content: '';
+}
+.orbit-won {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 16px #eeffbc99;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-last {
+    animation: orbit-in 0.18s ease-out;
+  }
+  @keyframes orbit-in {
+    from {
+      transform: translateY(-50%);
+      opacity: 0.3;
+    }
+  }
+}
+@media (max-width: 540px), (max-height: 760px) {
+  .orbit-panel,
+  .orbit-bottom,
+  .orbit-game {
+    gap: 10px;
+  }
+  .orbit-info {
+    gap: 6px;
+  }
+  .orbit-hero {
+    padding: 14px;
+  }
+  .orbit .social-secondary,
+  .orbit .social-primary {
+    padding-inline: 7px;
+  }
+  .orbit-player {
+    padding: 7px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .orbit-code {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .orbit-in-game {
+    gap: 0;
+  }
+  .orbit-panel .orbit-board {
+    max-width: min(100%, max(268px, 49dvh));
+  }
+  .orbit-in-game > .cp-back {
+    margin: 0;
+  }
+  .orbit .orbit-rules {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  .with-community .social-dialog.community-expanded:has(.orbit-in-game) {
+    width: min(850px, 100%);
+    max-height: calc(100dvh - var(--safeTop));
+    margin: auto;
+    gap: 4px;
+    padding: 6px var(--right) calc(6px + var(--safeBottom)) var(--left);
+  }
+  .orbit-in-game > .cp-back {
+    display: none;
+  }
+  .orbit-game {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 18px;
+    align-content: center;
+  }
+  .orbit-game .orbit-board {
+    grid-column: 1;
+    grid-row: 1/3;
+    align-self: center;
+    max-width: min(100%, calc((100dvh - 74px - var(--safeBottom) - var(--safeTop)) * 1.15));
+  }
+  .orbit-info,
+  .orbit-bottom {
+    grid-column: 2;
+    gap: 5px;
+  }
+  .orbit-bottom {
+    align-self: end;
+  }
+  .orbit-in-game .orbit-controls {
+    flex-wrap: wrap;
+  }
+}
+@media (orientation: landscape) and (min-width: 761px) and (min-height: 600px) {
+  .with-community .social-dialog.community-expanded:has(.orbit-in-game) {
+    width: min(940px, 94vw);
+    padding: 18px 24px 24px;
+    gap: 14px;
+  }
+  .orbit-game {
+    column-gap: 28px;
+  }
+  .orbit-info,
+  .orbit-bottom {
+    gap: 15px;
+  }
+  .orbit-status {
+    font-size: 21px;
+  }
+  .orbit-topic strong {
+    font-size: 23px;
+  }
+  .orbit-game .orbit-rules {
+    font-size: 14px;
+  }
+}
+@media (max-height: 685px) and (orientation: portrait) {
+  .with-community .social-dialog.community-expanded:has(.orbit-in-game) {
+    gap: 2px;
+    max-height: calc(100dvh - var(--safeTop));
+    padding-block: 4px calc(6px + var(--safeBottom));
+  }
+  .orbit-in-game > .cp-back {
+    display: none;
+  }
+  .orbit-game,
+  .orbit-info {
+    gap: 4px;
+  }
+}
+.orbit-me {
+  white-space: nowrap;
+  flex: none;
+}
+.orbit-player strong {
+  min-width: 0;
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .orbit:not(.orbit-in-game) {
+    gap: 3px;
+  }
+  .orbit:not(.orbit-in-game) > .cp-back {
+    display: none;
+  }
+  .orbit-panel .orbit-hero {
+    padding: 10px 12px;
+  }
+  .orbit-panel .orbit-hero .orbit-art {
+    max-width: 68px;
+  }
+  .orbit-panel .orbit-hero h3 {
+    font-size: 20px;
+    margin: 3px 0;
+  }
+  .orbit:not(.orbit-in-game) .orbit-panel {
+    gap: 7px;
+  }
+  .orbit-join {
+    gap: 7px;
+    padding: 8px;
+  }
+  .orbit-panel .orbit-input {
+    padding: 10px;
+  }
+  .orbit-stats > div {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+  .with-community .social-dialog.community-expanded:has(.orbit) {
+    gap: 4px;
+    max-height: calc(100dvh - var(--safeTop));
+    padding-block: 5px calc(7px + var(--safeBottom));
+  }
+}
+@media (hover: none) {
+  .orbit-column:not(:disabled):hover:not(:active) {
+    background: transparent;
+  }
+}

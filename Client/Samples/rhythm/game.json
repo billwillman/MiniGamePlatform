@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "rhythm",
+  "title": "节拍脉冲",
+  "genre": "音乐节奏",
+  "hint": "光点落入判定圈时点击，跟上节奏。",
+  "takeover": "fresh",
+  "challenge": { "durationMs": 19350, "maxScore": 32 },
+  "preload": "paused",
+  "accent": "#24ceac"
+}

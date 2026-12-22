@@ -1,0 +1,132 @@
+.browse-tools,
+.catalog-search,
+.page-buttons,
+.browse-feedback {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.browse-tools {
+  gap: 6px;
+}
+#directory {
+  min-width: 0;
+}
+.catalog-search {
+  flex: 1;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid #ffffff20;
+  background: #ffffff09;
+  padding: 0 0 0 13px;
+  border-radius: 14px;
+  color: #acaeba;
+}
+.catalog-search:focus-within {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+.catalog-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  padding: 0 5px 0 0;
+}
+.catalog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.catalog-search input::placeholder {
+  color: #a8aab5;
+}
+.catalog-search svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+#directory button {
+  width: 34px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+}
+#directory button:hover:not(:disabled) {
+  color: var(--lime);
+}
+.page-buttons {
+  flex: none;
+  margin-left: auto;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#directory[aria-busy] .browse-tools {
+  opacity: 0.7;
+}
+.browse-feedback {
+  font-size: 13px;
+  color: #ffbd9c;
+  justify-content: space-between;
+}
+#directory .browse-feedback button {
+  color: var(--lime);
+  width: auto;
+  padding-inline: 8px;
+}
+aside:has(#directory:not([hidden])):has(#preload:not([hidden])) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+#directory:has(.catalog-search[hidden]):has(.page-buttons[hidden]) .browse-tools {
+  display: none;
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1), (orientation: landscape) and (max-height: 530px) {
+  aside #directory {
+    display: none;
+  }
+  #directory {
+    flex-shrink: 0;
+  }
+  #directory button {
+    width: 44px;
+    height: 44px;
+  }
+  .catalog-search {
+    min-height: 46px;
+    gap: 6px;
+  }
+  .catalog-search input {
+    font-size: 16px;
+  }
+  #library-sheet[open]:has(#directory) {
+    gap: 10px;
+  }
+  #library-sheet:has(#directory) #games {
+    min-height: 0;
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+  #library-sheet:has(#directory) .tile {
+    width: 100%;
+    min-height: 86px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  #library-sheet[open]:has(#directory) {
+    gap: 7px;
+  }
+  #library-sheet:has(#directory) #games .tile {
+    max-height: 112px;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) and (min-height: 531px) and (max-height: 720px) {
+  body:has(#directory:not([hidden])) main {
+    padding-block: 14px;
+  }
+}

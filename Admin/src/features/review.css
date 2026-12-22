@@ -1,0 +1,32 @@
+.review-reason {
+  width: 100%;
+  min-height: 44px;
+  resize: vertical;
+  padding: 10px;
+  font: inherit;
+  color: inherit;
+  background: #21252a;
+  border: 1px solid #4e545d;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.review-media {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.review-media img,
+.review-media video {
+  max-width: 48%;
+  max-height: 145px;
+  border-radius: 8px;
+}
+.review-log {
+  overflow-wrap: anywhere;
+}
+.review-log summary {
+  cursor: pointer;
+}
+.review-log p {
+  margin-block: 6px;
+}

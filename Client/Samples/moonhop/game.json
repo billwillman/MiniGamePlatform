@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "moonhop",
+  "title": "月球接力",
+  "genre": "街机",
+  "hint": "在月球与目标星轨相交时点击，收集星星",
+  "takeover": "fresh",
+  "accent": "#89e6dd",
+  "platforms": [
+    "mobile",
+    "desktop"
+  ],
+  "orientation": "any",
+  "inputs": [
+    "tap",
+    "mouse"
+  ],
+  "locales": {
+    "en": {
+      "title": "Moonhop",
+      "hint": "Tap when the moon meets the target star."
+    }
+  },
+  "renderers": [
+    "webgl2"
+  ],
+  "offline": "online"
+}

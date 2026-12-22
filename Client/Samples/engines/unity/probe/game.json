@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "star-probe",
+  "title": "星环点亮",
+  "genre": "轻触",
+  "hint": "点按三次，点亮轨道上的三颗星",
+  "accent": "#56e4df",
+  "takeover": "fresh",
+  "offline": "online",
+  "inputs": ["tap", "mouse", "gamepad"],
+  "orientation": "any",
+  "platforms": ["mobile", "desktop"],
+  "renderers": ["webgl2"],
+  "locales": { "en": { "title": "Star Ring", "hint": "Tap three times to turn all satellites gold." } },
+  "sdk": {
+    "version": 2,
+    "ruleVersion": 1,
+    "gamepad": true,
+    "boards": [{ "id": "taps", "title": "卫星数", "order": "desc", "maxScore": 3 }],
+    "achievements": [{ "id": "all-three", "title": "启明星", "board": "taps", "threshold": 3 }],
+    "levels": [{ "id": "trial", "title": "点亮星环" }]
+  }
+}

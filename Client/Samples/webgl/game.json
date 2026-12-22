@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "webgl",
+  "title": "霓虹疾驰",
+  "genre": "极速竞赛",
+  "hint": "点击赛道左侧或右侧变道，收集能量晶体。",
+  "takeover": "continue",
+  "renderers": ["webgpu", "webgl2", "webgl", "canvas2d"],
+  "challenge": { "durationMs": 20000, "maxScore": 12 },
+  "preload": "paused",
+  "accent": "#9857ff"
+}

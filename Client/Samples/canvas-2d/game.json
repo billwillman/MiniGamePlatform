@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "canvas-2d",
+  "title": "落日飞行",
+  "genre": "休闲街机",
+  "hint": "按住上升，松开下降，穿过金色光环。",
+  "takeover": "continue",
+  "challenge": { "durationMs": 20000, "maxScore": 9 },
+  "sdk": {
+    "version": 2,
+    "boards": [
+      { "id": "rings", "title": "单局穿环数", "order": "desc", "maxScore": 50000 },
+      { "id": "first-ring", "title": "首环用时（毫秒）", "order": "asc", "maxScore": 86400000 }
+    ],
+    "achievements": [
+      { "id": "pilot", "title": "初次穿环", "board": "rings", "threshold": 1 },
+      { "id": "ace", "title": "王牌飞行员", "board": "rings", "threshold": 3 }
+    ],
+    "levels": [{ "id": "coast", "title": "海岸试飞 · 前三个光环至少穿过一个" }],
+    "gamepad": true
+  },
+  "preload": "paused",
+  "accent": "#fa775e"
+}

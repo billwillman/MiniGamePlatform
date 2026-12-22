@@ -1,0 +1,125 @@
+.work-sheet[open] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1b1e23;
+  color: #fafbfd;
+  border: 1px solid #45464d;
+  border-radius: 22px;
+  padding: 20px;
+  width: min(92vw, 380px);
+  max-height: 88dvh;
+  overflow: auto;
+  margin: auto;
+  box-sizing: border-box;
+}
+.work-sheet::backdrop {
+  background: #090a0eb8;
+}
+.work-sheet h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.work-sheet p {
+  margin: 0;
+  width: 100%;
+}
+.work-sheet canvas {
+  display: block;
+  border-radius: 16px;
+  max-width: 100%;
+  height: auto !important;
+  margin: auto;
+}
+.work-sheet input,
+.work-sheet textarea,
+.work-social textarea {
+  color: #eee;
+  background: #0d0e12;
+  padding: 12px;
+  border: 1px solid #41434a;
+  border-radius: 12px;
+  width: 100%;
+  font: inherit;
+  box-sizing: border-box;
+  min-height: 44px;
+}
+.work-sheet button,
+.work-links button {
+  padding: 8px 15px;
+  color: #f9f9fa;
+  background: #34383f;
+  border-radius: 22px;
+  border: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.work-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.work-social {
+  grid-column: 1/-1;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.work-social > * + * {
+  margin-top: 12px;
+}
+.work-social article p {
+  margin: 0;
+  min-width: 120px;
+  flex: 1;
+  white-space: pre-line;
+}
+.work-social button[aria-pressed='true'] {
+  background: #d1fb73;
+  color: #121514;
+}
+.work-social .social-toast,
+.running .social-toast,
+.work-sheet .social-toast {
+  position: fixed;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #121314;
+  border-radius: 12px;
+  z-index: 100;
+  padding: 12px;
+  max-width: 84vw;
+}
+#recent-sheet .work-links {
+  max-height: 23dvh;
+  overflow: auto;
+  flex: none;
+  padding: 6px 0;
+}
+#recent-sheet .work-links button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.work-social .work-links {
+  margin: 12px 0;
+}
+.work-social textarea {
+  display: block;
+  margin: 8px auto;
+}
+.work-links button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cp-game > .social-link {
+  min-height: 44px;
+  align-self: stretch;
+  border-top: 1px solid #ffffff14;
+}
