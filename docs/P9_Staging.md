@@ -47,16 +47,18 @@ Chromium 模拟触控验证了玩家端 390 × 844、844 × 390 和后台 360 ×
 
 ## 云端接入
 
+以下记录对应历史 P9 三站。当前四站、联机服务与优化容器请按[根目录 README](../README.md#docker-部署) 和 [P52 部署手册](P52_Deployment.md) 操作。
+
 P9 保留现有 Hono、ZIP 校验和数据库事务，用两个 Node 源站承载业务，Cloudflare Worker 负责受控边缘缓存。这样可以直接运行现有 Node 文件和压缩包代码。预发布容器将两端的静态产物一同打包，域名和接口权限仍隔离。
 
 1. 使用[环境变量模板](../Server/deploy/.env.example)。构建时仅提供两个 `VITE_` 公开地址，不带路径和尾斜杠。运行时设置三个不同的 HTTPS Origin，玩家和游戏域须与构建记录一致。所有 `P9_` 密钥由部署环境注入，模板不自动加载。每个实例使用不同的 `P9_INSTANCE`，共享同一个随机生成的 64 位小写十六进制 `P9_OPERATOR_KEY`。后台域增加独立的访问控制，密钥轮换时同步更换所有实例。
-2. 通过[容器模板](../Server/deploy/Dockerfile)在项目根目录构建，指定两个公开地址作为 build arg。也可直接用 `pnpm build:p9` 和 Node 启动。云端数据库连接串 `P9_DATABASE_URL` 使用 PostgreSQL 用户、密码、数据库名，可带 `sslmode=require`。代码强制校验证书，其他查询参数会被拒绝。迁移使用直连数据库，启用 pg_trgm 权限，执行一次 `node Server/dist/staging.mjs --migrate`。云环境不会自动填充样例。
+2. 历史版本直接用 `pnpm build:p9` 和 Node 启动。云端数据库连接串 `P9_DATABASE_URL` 使用 PostgreSQL 用户、密码、数据库名，可带 `sslmode=require`。代码强制校验证书，其他查询参数会被拒绝。迁移使用直连数据库，启用 pg_trgm 权限，执行一次 `node Server/dist/staging.mjs --migrate`。云环境不会自动填充样例。
 3. 使用独立的私有 R2 桶。`P9_R2_ACCOUNT`、`P9_R2_BUCKET`、`P9_R2_ACCESS_KEY` 和 `P9_R2_SECRET_KEY` 仅授予目标桶所需读写权限。[R2 适配器](../Server/src/infrastructure/r2-store.ts)按 [R2 S3 接口](https://developers.cloudflare.com/r2/api/s3/api/)签名，原包存入 `uploads/`，待审和发布对象分别进入 `drafts/`、`released/`。分批并行度为 4，读取核对长度和内容摘要。禁止将桶直接公开。
 4. 填写 `P9_RESEND_KEY`、`P9_MAIL_FROM`，使用已配置的发件域。邮件适配器通过 [Resend 发信接口](https://resend.com/docs/api-reference/emails/send-email)发送，超时 6 秒。需要用测试邮箱另验真实送达和失败配额。
-5. 在两个私网副本运行 `node Server/dist/staging.mjs`，默认各开放 5390–5392。用[反向代理模板](../Server/deploy/Caddyfile)替换示例域名和副本名，保留 Host，按三个端口分别转发，按 [Caddy 健康检查](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)剔除未就绪副本。仅对外开放 HTTPS。P10 模板还包含按需启用的 origin-c，双实例使用时应保持 CANARY_PERCENT 为 0。
+5. 在两个私网副本运行 `node Server/dist/staging.mjs`，默认各开放 5390–5392。为旧版设置三站代理，保留 Host，按三个端口分别转发，按 [Caddy 健康检查](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)剔除未就绪副本。仅对外开放 HTTPS。P10 模板还包含按需启用的 origin-c，双实例使用时应保持 CANARY_PERCENT 为 0。
 6. 配置 [Worker 路由](../Server/deploy/wrangler.toml)和[边缘逻辑](../Server/deploy/edge.mjs)。关闭其他绕过业务校验的缓存规则。带构建摘要的 JS/CSS 可以直接命中 [Cache API](https://developers.cloudflare.com/workers/examples/cache-api/)。游戏文件每次先回源验证 ETag，只有当前发布版本的 304 才能复用边缘字节。下架、源站不可用时不返回旧内容。API、目录和预览不写边缘缓存。云端需要核对域名、路由、缓存规则与实际回源流量。
 
-构建时使用示例 HTTPS 域名在独立临时目录完成冻结依赖安装、前端与服务端编译、生产依赖打包。当前电脑没有 Docker，未运行容器和真实代理。云服务适配验证使用模拟响应。
+构建时使用示例 HTTPS 域名在独立临时目录完成冻结依赖安装、前端与服务端编译、生产依赖打包。当时未运行容器和真实代理。云服务适配验证使用模拟响应。
 
 ## 回滚和备份恢复
 

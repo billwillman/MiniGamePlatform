@@ -2,7 +2,7 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
 
 ## 运行本机演示
 
@@ -21,18 +21,58 @@ pnpm run demo:p50
 
 [Godot 和 Cocos 演示包](Client/Samples/releases/) 随仓库提供。构建校验 SHA-256，包内各有 `licenses.json`。本地引擎复测可沿用已经生成的样例，干净检出会用仓库内的两份包。重新导出 Unity、Godot 的原始 Web 工程或运行 `test:optimizer` 需要另外准备[实包测试输入](docs/P51_Creator_Optimization.md#构建与复测)。依赖、编译目录、测试缓存、引擎编辑器、私有存储和本机数据库均留在仓库外。
 
-## 部署准备
+## Docker 部署
 
-1. 参考 [环境变量模板](Server/deploy/.env.example)，为四个入口设置不同的 HTTPS 域名。构建时传入 `VITE_PLAYER_ORIGIN` 和 `VITE_GAME_ORIGIN`，分别与运行时玩家端和作品资源站地址完全一致，末尾不带斜杠。执行冻结安装与 `pnpm run build:p50`。
-2. 保持工作区相对路径，保留 `Client/Player/dist-p50`、`Client/Creator/dist-p50`、`Admin/dist-p50`、`Server/dist-p50`。优化工作进程还会读取 `Server/deploy`、`Server/src/modules/publishing/trial-quality.mjs` 和 `Common/Tools/engine-parts.mjs`，需要工作区依赖和 Chromium。
-3. 在部署环境注入 PostgreSQL 连接、私有 R2、邮件服务和运营密钥。`P9_OPERATOR_KEY` 需要 64 个小写十六进制字符。迁移前备份目标库，使用直连地址运行一次 `node Server/dist-p50/staging.mjs --migrate`。远端迁移只建表和升级结构，演示站的账号和游戏不会自动发布到线上。
-4. 每个 HTTP 实例使用不同的 `P9_INSTANCE`，运行 `node Server/dist-p50/staging.mjs`。独立运行 `pnpm run worker:optimizer` 消费试跑及优化任务。反向代理保留请求 Host，逐个检查 `/readyz`，作品资源需保留 Brotli 响应头。
+从仓库根目录执行。使用 Linux Docker Engine 和 Compose v2，部署文件位于 [Server/deploy](Server/deploy/)。[完整部署与故障处理](docs/P52_Deployment.md) 包含私有 CA、独立优化服务、联机分片、回滚和隔离测试。
 
-| 入口 | 默认内部端口 | 域名变量 |
-| --- | ---: | --- |
-| 玩家端 | 5390 | `P9_PLAYER_ORIGIN` |
-| 运营后台 | 5391 | `P9_ADMIN_ORIGIN` |
-| 作品资源 | 5392 | `P9_GAME_ORIGIN` |
-| 创作者中心 | 5393 | `P9_CREATOR_ORIGIN` |
+| 入口 | 示例域名 | Compose 变量 | 内部端口 |
+| --- | --- | --- | ---: |
+| 玩家端 | play.example.com | `PLAYER_HOST` | 5390 |
+| 运营后台 | admin.example.com | `ADMIN_HOST` | 5391 |
+| 作品资源 | games.example.com | `GAME_HOST` | 5392 |
+| 创作者中心 | creator.example.com | `CREATOR_HOST` | 5393 |
 
-`Server/deploy/Dockerfile` 和 `Caddyfile` 保留原 P9 三站示例。使用容器部署当前版本时还需适配四站构建、创作者路由和独立试跑环境。公网域名、真实邮件、云存储、联机服务及真机容量需要在目标环境单独验收。
+### 1. 准备域名和配置
+
+将四个域名解析到入口机器，开放 TCP 80、443 和可选的 UDP 443。只有 [Caddy](Server/deploy/Caddyfile) 发布宿主机端口。准备可信 TLS 的 PostgreSQL 17 直连库、私有 R2 桶和 Resend 已验证发件地址。迁移账号需能启用 `pg_trgm`。上线前备份数据库和对象存储，并给运营域设置独立访问控制。
+
+```sh
+# 首次部署时创建。已有 .env 会保留。
+test -f Server/deploy/.env || cp Server/deploy/compose.env.example Server/deploy/.env
+chmod 600 Server/deploy/.env
+```
+
+编辑 `Server/deploy/.env`，按[模板](Server/deploy/compose.env.example)填写四个不同的小写域名，省略协议、端口和路径。设置 `P9_DATABASE_URL`、`P9_R2_*`、`P9_RESEND_KEY`、`P9_MAIL_FROM` 和 `P9_OPERATOR_KEY`。运营密钥可用 `openssl rand -hex 32` 生成，妥善保存。每个版本指定唯一的 `IMAGE_TAG`，例如 Git 短提交号。勿将真实配置提交到仓库。
+
+### 2. 构建、迁移与启动
+
+```sh
+compose() {
+  docker compose --env-file Server/deploy/.env -f Server/deploy/compose.yaml "$@"
+}
+compose config --quiet &&
+compose build origin-a &&
+compose build realtime optimizer &&
+compose up -d --no-build --wait --wait-timeout 240
+compose ps -a
+compose logs --tail=30 migrate origin-a origin-b realtime optimizer
+```
+
+[Compose](Server/deploy/compose.yaml) 从域名生成构建和运行地址。修改玩家或作品域名后重新构建。一次性 `migrate` 返回 0 后两个 HTTP 副本和联机服务才启动。迁移不预置本地演示账号或作品。独立 `optimizer` 负责普通试跑和 Unity、Godot 上传优化，使用带沙箱的 Chromium。`realtime` 统一处理两个 WebSocket 分片。两者均无公网监听端口。
+
+### 3. 验收与回滚
+
+```sh
+check_sites() {
+  for key in PLAYER_HOST ADMIN_HOST GAME_HOST CREATOR_HOST
+  do
+    site=$(compose exec -T caddy printenv "$key") || return 1
+    printf '%s ' "$site"
+    curl -fsS --max-time 10 "https://$site/readyz" || return 1
+    printf '\n'
+  done
+}
+check_sites
+```
+
+上面的命令从 Caddy 容器读取四个域名。检查四站均返回 `{"ready":true}`，`migrate` 显示 `Exited (0)`，两个副本、联机和优化容器均为 `healthy`。再用正式绑定验证邮件、上传试跑、发布、联机和手机端。回滚前核实当前数据库兼容性，恢复上一版配置和 `IMAGE_TAG`，在旧镜像仍保留的情况下执行 `compose up -d --no-build --wait --wait-timeout 240`。保留 Caddy 数据卷。详细操作与非容器入口见[部署手册](docs/P52_Deployment.md)。

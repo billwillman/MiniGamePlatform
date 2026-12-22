@@ -63,4 +63,6 @@ node Server/tests/p51-optimizer.mjs --constrained
 
 [实包测试](../Server/tests/p51-optimizer.mjs) 使用 `test-results/p50/unity/last.txt` 指向的 Star 和 `test-results/p40/godot`，也可用 `P51_UNITY`、`P51_GODOT` 指向这两套样例的 Web 导出目录。测试使用临时 PostgreSQL 和双节点，端口与 P50 引擎测试互斥。首屏报告、ZIP 和截图输出至 `test-results/p51/`。缺真实导出时测试失败，不用占位 Wasm 替代。
 
-独立部署先完成数据库迁移，使用相同构建及配套 Node 依赖、Playwright Chromium、四个 HTTPS 站点地址、PostgreSQL 和私有 R2 绑定。配置 `P9_DATABASE_URL`、`P9_{PLAYER,ADMIN,GAME,CREATOR}_ORIGIN`、`P9_R2_{ACCOUNT,BUCKET,ACCESS_KEY,SECRET_KEY}`，运行 `pnpm run worker:optimizer`。该入口同时消费普通试跑与优化队列，应作为有进程监管、资源和网络隔离的独立服务部署。此轮仅在本机验证，本机测试未启用公网 R2。
+容器部署使用[四站部署手册](P52_Deployment.md)，`optimizer` 独立运行普通试跑与上传优化，HTTP 副本无需安装 Chromium。生产 Chromium 使用非 root 用户和沙箱，预览依赖创作者及作品站点的 HTTPS 连通性。
+
+直接用 Node 独立部署先完成数据库迁移，使用相同构建及配套 Node 依赖、Playwright Chromium、四个 HTTPS 站点地址、PostgreSQL 和私有 R2 绑定。配置 `P9_DATABASE_URL`、`P9_{PLAYER,ADMIN,GAME,CREATOR}_ORIGIN`、`P9_R2_{ACCOUNT,BUCKET,ACCESS_KEY,SECRET_KEY}`，运行 `pnpm run worker:optimizer`。该入口同时消费普通试跑与优化队列，应作为有进程监管、资源和网络隔离的独立服务部署。此轮仅在本机验证，本机测试未启用公网 R2。
