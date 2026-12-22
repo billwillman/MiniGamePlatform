@@ -198,17 +198,6 @@ code {
   gap: 10px;
   flex-wrap: wrap;
 }
-.admin-key-help summary {
-  color: var(--accent);
-  cursor: pointer;
-}
-.admin-key-help > * + * {
-  margin-top: 10px;
-}
-.admin-key-help code {
-  display: block;
-  user-select: all;
-}
 @media (max-width: 600px) {
   .admin-access {
     padding: 16px;

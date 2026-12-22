@@ -25,7 +25,9 @@ case "${APP_ENV:-}" in
   *) fail 'Set APP_ENV to development, staging or production.' ;;
 esac
 if [ "$action" = init ]; then
-  [ "$APP_ENV" = staging ] && [ "$#" = 4 ] || fail 'Use staging init SERVER_IP TESTER_IP ADMIN_IP.'
+  [ "$APP_ENV" = staging ] && { [ "$#" = 3 ] || [ "$#" = 4 ]; } || fail 'Use staging init SERVER_IP TESTER_IP [EXTRA_TESTER_IP].'
+  # Older kits stored a second allowed tester under STAGING_ADMIN_IP.
+  [ "$#" = 4 ] || set -- "$@" "$3"
   [ ! -e "$config" ] || fail 'Staging settings already exist. Edit the existing file.'
   for address in "$2" "$3" "$4"; do
     printf '%s\n' "$address" | awk -F. '
@@ -49,7 +51,7 @@ fi
 if [ "$action" = kit ]; then
   dest=${2:?Specify the output .tar.gz path}
   [ ! -e "$dest" ] || fail 'Runtime kit already exists.'
-  tar -czf "$dest" Server/deploy/platform.sh Server/deploy/images.sh Server/deploy/admin-ip.sh \
+  tar -czf "$dest" Server/deploy/platform.sh Server/deploy/images.sh \
     Server/deploy/compose.yaml Server/deploy/compose.staging.yaml \
     Server/deploy/Caddyfile Server/deploy/Caddyfile.staging \
     Server/deploy/compose.env.example Server/deploy/staging.env.example \
@@ -82,6 +84,12 @@ case "$action" in
     exit ;;
 esac
 . ./Server/deploy/images.sh
+if [ "$APP_ENV" = staging ]; then
+  # A checked-out bind mount can still point at the old file after a git pull.
+  # Update the service label so Compose recreates Caddy when its config changes.
+  revision=$(cksum Server/deploy/Caddyfile.staging)
+  export STAGING_GATEWAY_REVISION="${revision%% *}"
+fi
 release_settings
 case "$action" in
   check)

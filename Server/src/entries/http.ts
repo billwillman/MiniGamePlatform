@@ -83,7 +83,8 @@ export function applications(
     c.header('Content-Type', 'application/json; charset=utf-8')
     return c.body(page.text)
   }
-  for (const app of [player, admin]) {
+  // The staging admin entry is public. Keep the tester catalogue on the player port.
+  for (const app of ipTesting ? [player] : [player, admin]) {
     for (const path of ['/catalog.json', '/api/v1/catalog'])
       app.use(path, (c, next) => {
         const gate =
@@ -124,6 +125,21 @@ export function applications(
   player.use('*', serveStatic({ root: './Client/Player/' + dist }))
 
   const root = '/api/v1/admin'
+  if (import.meta.env.VITE_IP_STAGING === '1' && ipTesting && access.stagingAdmin) {
+    const account = access.stagingAdmin
+    admin.post(root + '/login', bodyLimit({ maxSize: 1024 }), async (c) => {
+      if (c.req.header('origin') !== origins[1] || c.req.header('content-type') !== 'application/json')
+        throw new Problem('请求来源无效', 403)
+      const data = await c.req.json()
+      const token = await account.login(data?.username, data?.password)
+      return c.json({ token })
+    })
+    admin.post(root + '/logout', (c) => {
+      if (c.req.header('origin') !== origins[1]) throw new Problem('请求来源无效', 403)
+      account.logout(c.req.header('authorization'))
+      return c.json({ ok: true })
+    })
+  }
   admin.use(root + '/*', async (c, next) => {
     const origin = c.req.header('origin')
     if (origin && origin !== origins[1]) throw new Problem('来源不可用', 403)

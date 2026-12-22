@@ -35,7 +35,7 @@ function start(executable, args, env) {
   children.push(child)
   return child
 }
-function readyStatus(port, localAddress) {
+function readyStatus(port, localAddress, path = '/readyz') {
   return new Promise((resolve, reject) => {
     const request = get(
       {
@@ -43,7 +43,7 @@ function readyStatus(port, localAddress) {
         port,
         localAddress,
         agent: false,
-        path: '/readyz',
+        path,
         headers: { host: ip + ':' + port },
       },
       (response) => {
@@ -142,10 +142,16 @@ try {
     assert.equal(await page.evaluate(() => isSecureContext), false)
   }
   for (const port of [6500, 6501, 6502, 6503]) {
-    assert.equal(await readyStatus(port, tester), port === 6501 ? 403 : 200)
-    assert.equal(await readyStatus(port, unlisted), 403)
+    assert.equal(await readyStatus(port, tester), 200)
+    assert.equal(await readyStatus(port, unlisted), port === 6501 ? 200 : 403)
   }
-  console.log('PASS allowlist on all four sites, separate administrator port')
+  for (const source of [host, tester, unlisted]) {
+    assert.equal(await readyStatus(6501, source, '/'), 200)
+    assert.equal(await readyStatus(6501, source, '/api/v1/admin/games'), 401)
+    assert.equal(await readyStatus(6501, source, '/api/v1/admin/operations/creators'), 401)
+    assert.equal(await readyStatus(6501, source, '/api/v1/catalog'), 404)
+  }
+  console.log('PASS admin sign-in page on every network, protected data and isolated tester ports')
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll('iframe')).some((f) => f.src.includes(':6502/games/')),
   )

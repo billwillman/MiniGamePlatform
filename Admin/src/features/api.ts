@@ -2,6 +2,7 @@ import { msg } from '@mini/web-shared'
 import { isCatalog, type Project, type Decision, type ApiError } from '@mini/contracts'
 const slot = 'flipplay.operator'
 let key = sessionStorage.getItem(slot) ?? ''
+const staging = import.meta.env.VITE_IP_STAGING === '1'
 export function setKey(value: string) {
   key = value
   if (key) sessionStorage.setItem(slot, key)
@@ -27,7 +28,8 @@ export async function api<T>(
 ): Promise<T> {
   const headers = new Headers()
   const admin = path !== '/catalog'
-  if (admin) headers.set('Authorization', 'Bearer ' + key)
+  const sentKey = key
+  if (admin && sentKey && path !== '/login') headers.set('Authorization', 'Bearer ' + sentKey)
   const file = body instanceof File
   if (body) headers.set('Content-Type', file ? 'application/zip' : 'application/json')
   const response = await fetch('/api/v1' + (admin ? '/admin' : '') + path, {
@@ -58,13 +60,23 @@ export async function api<T>(
   challengeAvailable = response.headers.get('x-flipplay-challenge') === '1'
   operationsAvailable = response.headers.get('x-flipplay-api') === '2'
   if (!response.ok) {
+    if (staging && response.status === 401 && sentKey && key === sentKey && admin && path !== '/login') {
+      setKey('')
+      window.dispatchEvent(new Event('admin-expired'))
+    }
     const data: ApiError = await response.json().catch(() => ({ error: msg('请求失败，请刷新后重试') }))
     throw Error(msg(data.error || '请求失败，请刷新后重试'))
   }
   return response.json()
 }
+export async function signOut() {
+  const revoke = staging && key.startsWith('adm_') ? api('/logout', {}) : undefined
+  setKey('')
+  await revoke
+}
 export async function library(): Promise<Project[]> {
   if (key) return api('/games')
+  if (staging) return []
   const catalog = await api('/catalog')
   if (!isCatalog(catalog)) throw Error(msg('无法读取游戏库'))
   return catalog.games.map((g) => ({

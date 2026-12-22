@@ -55,6 +55,8 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
     const id = (await me(desktop)).player.id
     await post(page, 'code', { email }, 404)
     await post(page, 'setup', fields, 401)
+    await post(page, 'register', { ...fields, email: 'AdMiN@example.test' }, 400)
+    await post(page, 'register', { ...fields, email: 'ＡＤＭＩＮ@example.test' }, 400)
     await post(page, 'register', { ...fields, email: 'other@example.test', password: 'short' }, 400)
     await post(page, 'register', fields, 409)
     await post(page, 'login', { ...fields, password: password + 'x' }, 401)
@@ -63,6 +65,9 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
     await form(page, 'login', email.toUpperCase(), password)
     await page.getByLabel('我的账号').waitFor()
     assert.equal((await me(page)).player.id, id)
+    for (const name of ['admin', 'ADMIN', 'ＡＤＭＩＮ', 'ad\u200bmin']) {
+      await post(page, 'profile', { name, bio: '', avatar: 'star' }, 400)
+    }
     assert.equal((await me(desktop)).player.id, id)
     await post(desktop, 'logout', {}, 200)
     assert.equal((await me(desktop)).player, null)

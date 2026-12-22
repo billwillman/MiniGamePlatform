@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm'
 import type { Database } from '../../infrastructure/database'
 import { Problem } from '../publishing/problem'
 import { issueSession } from './accounts'
+import { checkPlayerName } from './reserved-name'
 
 function address(value: unknown) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : ''
@@ -11,7 +12,7 @@ function address(value: unknown) {
   return email
 }
 
-function derive(password: unknown, salt: string) {
+export function derive(password: unknown, salt: string) {
   if (typeof password !== 'string' || password.length < 12 || password.length > 128 || !password.trim())
     throw new Problem('内测密码需要 12 至 128 个字符', 400)
   return new Promise<Buffer>((resolve, reject) =>
@@ -45,6 +46,7 @@ export class StagingPasswords {
     old: string,
     current?: string,
   ) {
+    if (action === 'register' && typeof name === 'string') checkPlayerName(name)
     const email = address(name)
     const now = Date.now()
     if (now >= this.until) {

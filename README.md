@@ -11,19 +11,25 @@
 | 站点 | 浏览器地址 | 登录方式 |
 | --- | --- | --- |
 | 玩家站 | `http://服务器公网IP:6500/` | 点「登录」，首次使用点「注册内测账号」 |
-| **运营管理后台** | **`http://服务器公网IP:6501/`** | 仅管理员出口 IP 可访问。在「解锁管理」窗口输入内测管理密钥，点「解锁」 |
+| **运营管理后台** | **`http://服务器公网IP:6501/`** | 网关不限来源 IP。账号固定为 `admin`，输入内测管理员密码登录 |
 | 作品资源 | `http://服务器公网IP:6502/readyz` | 仅检查就绪状态。根路径没有独立首页 |
 | 创作者中心 | `http://服务器公网IP:6503/` | 使用玩家站的邮箱和内测密码独立登录，创作者权限另行申请 |
 
-**电脑和手机共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。切换到移动网络后，若页面打不开，检查 `STAGING_CLIENT_IP` 和安全组。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
+**玩家和创作者可以在电脑和手机上共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。切换到移动网络后，若页面打不开，检查 `STAGING_CLIENT_IP` 和安全组。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
 
 ### 后台访问与审批
 
-管理员在自己的浏览器打开 `http://服务器公网IP:6501/` 即可，无需给云服务器安装图形桌面。首次部署已生成管理密钥，无需申请管理员账号。
+管理员在自己的浏览器打开 `http://服务器公网IP:6501/`，点击「管理登录」。内测账号已填好 `admin`，无需注册。此账号与玩家、创作者账号分开。正式环境仍使用管理密钥。
 
-1. 点击「审核创作者申请」，使用部署目录 `Server/deploy/.env.staging` 中的 `STAGING_OPERATOR_KEY` 解锁，核对申请后点击「批准」。旧版入口为「解锁管理 → 创作者 → 待审」。仅在受控网络使用内测密钥，切勿分享密钥或配置文件。
-2. **出现 403** 时，核对页面显示的出口 IP。创作者站可访问不代表当前网络已获管理权限。切回已授权的网络，或按[更新内测管理员 IP](docs/P53_Environments.md#更新内测管理员-ip)在服务器上换绑。
-3. **连接超时** 时，检查腾讯云安全组和主机防火墙是否对管理员出口 IPv4 放行 TCP 6501。请勿向所有来源开放后台。
+1. 也可直接点「审核创作者申请」，输入管理员密码进入待审列表，核对申请后点「批准」。HTTP 内测仅限可信网络，不要复用正式密码。
+2. 换网络后可直接登录，6501 无需绑定管理员 IP。连接超时时检查腾讯云安全组和主机防火墙的 TCP 6501 入站规则。
+3. 旧版网关返回 403 时，在腾讯云终端执行下方更新命令。适用于已初始化、在 CVM 上从源码构建的内测站。
+
+```sh
+cd ~/MiniGamePlatform && git -c http.version=HTTP/1.1 pull --ff-only origin main && sudo env APP_ENV=staging sh Server/deploy/platform.sh up
+```
+
+更新会保留配置和数据卷，按需重建 Caddy。TCR 和离线镜像按[镜像交付说明](docs/P54_Image_Delivery.md)更新。
 
 ### 在 OrcaTerm 中预览管理后台
 
@@ -33,7 +39,7 @@
 sudo docker run --rm -it fathyb/carbonyl http://150.158.36.151:6501
 ```
 
-首次运行需要下载第三方镜像。按 `Ctrl+C` 退出，容器停止后会自动删除。画面清晰度和鼠标操作取决于终端支持，尚未在 OrcaTerm 实测。**仅预览登录页，请勿在第三方容器中输入管理密钥。**
+首次运行需要下载第三方镜像。按 `Ctrl+C` 退出，容器停止后会自动删除。画面清晰度和鼠标操作取决于终端支持。**仅预览登录页，请勿在第三方容器中输入管理密码或密钥。**
 
 若出现 `Cannot autolaunch D-Bus without X11 $DISPLAY`，说明当前 Shell 没有图形显示环境。请在这里使用上面的 Carbonyl 命令。
 
@@ -45,7 +51,7 @@ sudo docker run --rm -it fathyb/carbonyl http://150.158.36.151:6501
 epiphany http://150.158.36.151:6501
 ```
 
-如果 Ubuntu 提示找不到 `epiphany`，先执行 `sudo apt install -y epiphany-browser` 安装 GNOME Web。若页面返回 403，请核对服务器的出口 IP 是否在管理员白名单内。
+如果 Ubuntu 提示找不到 `epiphany`，先执行 `sudo apt install -y epiphany-browser` 安装 GNOME Web。
 
 ### Linux 服务器检查
 
@@ -64,14 +70,14 @@ docker compose --env-file Server/deploy/.env.staging -f Server/deploy/compose.st
 curl -fsS --max-time 8 http://192.0.2.40:6501/readyz
 ```
 
-容器正常但在服务器上直接请求公网地址仍可能返回 403。网关按请求来源检查白名单，服务器自身的出口地址可能与管理员电脑不同。
+6501 的就绪检查不要求登录。6500、6502、6503 仍需从获准的测试网络访问。
 
 ## 三种运行模式
 
 | 模式 | 访问入口 | 数据与邮件 |
 | --- | --- | --- |
 | `development` 本地开发 | `http://127.0.0.1:6500` 至 `6503`，只监听回环 | 本机 PostgreSQL、开发数据目录、文件信箱 |
-| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，按来源 IPv4 放行 | 独立的容器 PostgreSQL、游戏数据卷、内测邮箱和密码，无需域名、R2 或 Resend |
+| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，仅 6501 不限来源 IP | 独立的容器 PostgreSQL、游戏数据卷、内测邮箱和密码，无需域名、R2 或 Resend |
 | `production` 正式生产 | 四个不同的 HTTPS 域名 | 外部 TLS PostgreSQL、私有 R2、Resend，详见[正式部署](#docker-部署) |
 
 在仓库根目录执行。Linux 可用 [platform.sh](Server/deploy/platform.sh) 按 `APP_ENV` 选择模式。开发模式也可直接使用下方 pnpm 命令。三个模式的构建产物绑定不同地址，切换模式或修改服务器 IP 后需重新构建。
@@ -113,8 +119,8 @@ sh Server/deploy/platform.sh push
 ```sh
 tar -xzf flipplay-runtime.tar.gz
 export APP_ENV=staging
-# 仅首次使用，替换为服务器公网 IP、测试者出口 IP、管理员出口 IP
-sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41 192.0.2.42
+# 仅首次使用，替换为服务器公网 IP 和测试者出口 IP
+sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41
 ```
 
 在 `Server/deploy/.env.staging` 里将 `STAGING_TAG` 设为同一个 `r001`。正式生产按[下文](#docker-部署)准备 `Server/deploy/.env` 和匹配的 `IMAGE_TAG`。然后二选一。
@@ -132,18 +138,18 @@ sh Server/deploy/platform.sh ps
 
 ### 腾讯云公网 IP 内测
 
-下面的命令适用于有源码并希望在 CVM 构建的环境。使用预构建镜像请按[镜像发布与离线部署](#镜像发布与离线部署)操作。安装 Docker Engine、Buildx、Compose v2、OpenSSL 和 awk。准备服务器公网 IPv4、测试手机或电脑的**出口 IPv4** 和管理员出口 IPv4。腾讯云安全组只向测试者开放 TCP 6500、6502、6503，向管理员开放这三个端口和 6501。来源按单 IP 设置为 `/32`。不要开放数据库、优化服务和内部试跑端口。
+下面的命令适用于有源码并希望在 CVM 构建的环境。使用预构建镜像请按[镜像发布与离线部署](#镜像发布与离线部署)操作。安装 Docker Engine、Buildx、Compose v2、OpenSSL 和 awk。准备服务器公网 IPv4 和测试设备出口 IPv4。6500、6502、6503 仅向测试者开放。6501 由内测后台校验账号密码，安全组和主机防火墙需另行允许访问。不要开放数据库、优化服务和内部试跑端口。
 
 ```sh
 # 以下是文档示例地址。运行前依次替换为服务器、测试者、管理员的真实 IPv4。
 export APP_ENV=staging
-sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41 192.0.2.42
+sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41
 sh Server/deploy/platform.sh check
 sh Server/deploy/platform.sh up
 sh Server/deploy/platform.sh ps
 ```
 
-`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。启动后按[内测端口与登录](#内测端口与登录)访问四站。个人测试可以将测试者和管理员设为同一出口 IP。
+`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。启动后按[内测端口与登录](#内测端口与登录)访问四站。旧配置中的 `STAGING_ADMIN_IP` 仅作为其余三站的第二个测试者地址。
 
 ### 从验证码版本升级
 

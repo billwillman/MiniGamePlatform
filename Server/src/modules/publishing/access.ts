@@ -3,6 +3,7 @@ import { testInfo } from './playtests'
 import { Problem } from './problem'
 import { sql } from 'drizzle-orm'
 import type { Database } from '../../infrastructure/database'
+import type { StagingAdmin } from '../accounts/staging-admin'
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 type Staff = { id: string; role: 'operator' | 'reviewer' | 'moderator' | 'analyst'; key: string }
 export class OperatorAccess {
@@ -12,6 +13,7 @@ export class OperatorAccess {
     key: string,
     private db?: Database,
     extra?: string,
+    readonly stagingAdmin?: StagingAdmin,
   ) {
     this.staff = [{ id: 'operator', role: 'operator', key }]
     if (extra) {
@@ -33,6 +35,8 @@ export class OperatorAccess {
     }
   }
   check(header?: string) {
+    if (import.meta.env.VITE_IP_STAGING === '1' && this.stagingAdmin?.authorized(header))
+      return { id: 'admin', role: 'operator' as const }
     const value = Buffer.from(header ?? '')
     for (const { id, role, key } of this.staff) {
       const expected = Buffer.from('Bearer ' + key)

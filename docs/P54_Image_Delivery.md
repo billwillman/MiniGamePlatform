@@ -55,8 +55,8 @@ p kit runtime.tar.gz
 tar -xzf runtime.tar.gz
 export APP_ENV=staging
 p() { sh Server/deploy/platform.sh "$@"; }
-# 仅首次初始化。示例地址依次替换成 CVM 公网 IP、测试者和管理员出口 IP
-p init 192.0.2.40 192.0.2.41 192.0.2.42
+# 仅首次初始化。示例地址依次替换成 CVM 公网 IP 和测试者出口 IP
+p init 192.0.2.40 192.0.2.41
 ```
 
 在 `Server/deploy/.env.staging` 设置 `STAGING_TAG=r001` 和下文选择的 `IMAGE_SOURCE`。无源码的内测运行包初始化默认使用 offline。安全组和内测账号设置见 [P53](P53_Environments.md#3-内测账号与上传)。从旧版升级要用新版本标签部署核心服务，让迁移任务先建好内测密码表。仅重启旧镜像或只更新 `origin` 不会完成升级。生产环境不运行 init，改用 `APP_ENV=production` 和 `Server/deploy/.env`，填入 `IMAGE_TAG=r001` 及[四站生产配置](P52_Deployment.md)。

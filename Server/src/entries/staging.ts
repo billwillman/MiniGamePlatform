@@ -183,7 +183,16 @@ async function serveApp() {
   )
     throw Error('Apply migrations before starting P50')
   const publishing = new Publishing(db, store)
-  const operator = new OperatorAccess(key, db, advanced ? process.env.P27_STAFF : undefined)
+  const stagingAdmin =
+    import.meta.env.VITE_IP_STAGING === '1' && testing
+      ? new (await import('../modules/accounts/staging-admin')).StagingAdmin()
+      : undefined
+  const operator = new OperatorAccess(
+    key,
+    db,
+    advanced ? process.env.P27_STAFF : undefined,
+    stagingAdmin,
+  )
   const access = next ? new Access(db, new Accounts(db, mail), operator) : undefined
   const directory = new Directory(db, true, true, true, true, p39)
   const player = playerRoutes(db, mail, origins[0], true, true, true, true, access, false, passwords)

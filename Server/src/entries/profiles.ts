@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm'
 import { avatarIds, type UserProfile, type CreatorRequest } from '@mini/contracts'
 import type { Database } from '../infrastructure/database'
 import type { Access } from '../modules/accounts/access'
+import { checkPlayerName } from '../modules/accounts/reserved-name'
 import { Problem } from '../modules/publishing/problem'
 
 function field(value: unknown, min: number, max: number) {
@@ -27,6 +28,7 @@ export function profileRoutes(db: Database, access: Access) {
     const name = field(body?.name, 2, 20),
       bio = field(body?.bio, 0, 160),
       avatar = field(body?.avatar, 0, 10)
+    if (import.meta.env.VITE_IP_STAGING === '1') checkPlayerName(name)
     if (!avatarIds.includes(avatar)) throw new Problem('请选择内置头像', 400)
     await db.transaction(async (tx) => {
       await tx.execute(sql`UPDATE players SET name=${name} WHERE id=${id}`)

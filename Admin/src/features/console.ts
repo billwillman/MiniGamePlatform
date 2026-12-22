@@ -3,10 +3,12 @@ import { maxArchive, type Decision, type Project, type Version } from '@mini/con
 import { gameRoot } from '@mini/web-shared'
 import {
   challengeAvailable,
+  api,
   decide,
   library,
   player,
   setKey,
+  signOut,
   unlocked,
   upload,
   operationsAvailable,
@@ -36,8 +38,8 @@ function stagingWelcome() {
       'p',
       '',
       say(
-        '用部署时生成的管理密钥登录，无需注册管理员账号。',
-        'Use the operator key created during deployment. No signup required.',
+        '使用管理员账号 admin 登录，无需注册或申请权限。',
+        'Sign in as admin. No registration or application required.',
       ),
     ),
   )
@@ -105,7 +107,10 @@ function cover(p: Project) {
 }
 function render() {
   showOperations()
-  if (welcome) welcome.hidden = unlocked()
+  if (welcome) {
+    welcome.hidden = unlocked()
+    $('.heading').hidden = $('.layout').hidden = !unlocked()
+  }
   const live = projects.filter((p) => p.live).length
   $('#summary').textContent = unlocked()
     ? live +
@@ -115,7 +120,17 @@ function render() {
     : live + msg(' 款已上线 · 只读模式')
   $('#lock').replaceChildren(
     icon(unlocked() ? 'unlock' : 'lock'),
-    el('span', '', unlocked() ? msg('锁定管理') : msg('解锁管理')),
+    el(
+      'span',
+      '',
+      staging
+        ? unlocked()
+          ? say('退出登录', 'Sign out')
+          : say('登录', 'Sign in')
+        : unlocked()
+          ? msg('锁定管理')
+          : msg('解锁管理'),
+    ),
   )
   $('#filters').hidden = !unlocked()
   filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === filter)))
@@ -129,6 +144,7 @@ function render() {
     details = $('#details')
   list.replaceChildren()
   details.replaceChildren()
+  if (staging && !unlocked()) return
   const project = items.find((p) => p.id === selected) || items[0]
   if (!project) {
     list.append(el('p', 'empty', msg('没有匹配的游戏')))
@@ -298,21 +314,21 @@ function login(after?: () => void) {
   open(staging ? say('管理登录', 'Admin sign-in') : msg('解锁管理'))
   const field = el('input', 'key')
   field.type = 'password'
-  field.placeholder = msg('也可以粘贴管理密钥')
-  field.setAttribute('aria-label', say('管理密钥', 'Operator key'))
-  field.autocomplete = 'off'
+  field.placeholder = staging ? say('输入管理员密码', 'Enter admin password') : msg('也可以粘贴管理密钥')
+  field.setAttribute(
+    'aria-label',
+    staging ? say('管理员密码', 'Admin password') : say('管理密钥', 'Operator key'),
+  )
+  field.autocomplete = staging ? 'current-password' : 'off'
   const enter = () =>
     submit(async () => {
-      const value = field.value.trim()
-      if (!/^[a-f0-9]{64}$/.test(value))
-        throw Error(
-          staging
-            ? say(
-                '请只粘贴等号后的 64 位管理密钥。',
-                'Paste only the 64-character key after the equals sign.',
-              )
-            : msg('请选择正确的 operator.key 文件'),
-        )
+      let value = field.value.trim()
+      if (staging) {
+        if (!value) throw Error(say('请输入管理员密码', 'Enter admin password'))
+        const password = field.value
+        field.value = ''
+        value = (await api<{ token: string }>('/login', { username: 'admin', password })).token
+      } else if (!/^[a-f0-9]{64}$/.test(value)) throw Error(msg('请选择正确的 operator.key 文件'))
       setKey(value)
       field.value = ''
       try {
@@ -338,41 +354,23 @@ function login(after?: () => void) {
     field.value = await file.text()
     if (field.isConnected) void enter()
   })
-  actions.append(button(msg('取消'), close), button(msg('解锁'), enter, 'primary'))
+  actions.append(
+    button(msg('取消'), close),
+    button(staging ? say('登录', 'Sign in') : msg('解锁'), enter, 'primary'),
+  )
   if (staging) {
-    field.placeholder = say('粘贴 64 位内测管理密钥', 'Paste your 64-character test key')
-    const help = el('details', 'admin-key-help')
-    help.append(
-      el('summary', '', say('首次登录，在哪里找密钥？', 'Where do I find the key?')),
-      el(
-        'p',
-        '',
-        say(
-          '服务器管理员可在部署目录中打开下方文件，复制 STAGING_OPERATOR_KEY 等号后的值。',
-          'Open the file below on the server and copy the value of STAGING_OPERATOR_KEY.',
-        ),
-      ),
-      el('code', '', 'Server/deploy/.env.staging'),
-      el(
-        'p',
-        '',
-        say(
-          '玩家账号和创作者申请不能用于管理登录。请勿发送密钥或配置截图。',
-          'Player and creator accounts cannot sign in here. Do not share keys or screenshots.',
-        ),
-      ),
-      keyFile,
-    )
+    const username = el('input', 'key')
+    username.value = 'admin'
+    username.readOnly = true
+    username.autocomplete = 'username'
+    username.setAttribute('aria-label', say('管理员账号', 'Admin username'))
     body.append(
+      username,
       field,
-      help,
       el(
         'small',
         '',
-        say(
-          '内测使用 HTTP，仅在可信网络使用专用测试密钥。',
-          'HTTP test environment. Use a test key on a trusted network only.',
-        ),
+        say('HTTP 内测环境，仅限可信网络。', 'HTTP test environment. Use a trusted network only.'),
       ),
     )
     field.focus()
@@ -520,16 +518,23 @@ filters.forEach(
       render()
     }),
 )
-$('#lock').onclick = () => {
-  if (!unlocked()) {
-    login()
-    return
-  }
-  setKey('')
+function signedOut() {
   projects = []
   filter = 'all'
   render()
   void refresh()
+}
+if (staging)
+  window.addEventListener('admin-expired', () => {
+    signedOut()
+    notify(say('登录已过期，请重新登录', 'Session expired. Please sign in again.'))
+  })
+$('#lock').onclick = () => {
+  if (!unlocked()) return login()
+  void signOut().catch(() =>
+    notify(say('本机已退出，服务端未确认，请检查网络', 'Signed out locally. Server did not confirm.')),
+  )
+  signedOut()
 }
 $('#upload').onclick = () => (unlocked() ? uploadDialog() : login(uploadDialog))
 void refresh()
