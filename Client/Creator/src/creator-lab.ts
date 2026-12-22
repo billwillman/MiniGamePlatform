@@ -1,4 +1,4 @@
-import { requestId as newRequestId } from '@mini/web-shared'
+import { copyText, requestId as newRequestId } from '@mini/web-shared'
 import type { CreatorProject, CreatorVersion } from '@mini/contracts'
 import { button, field, node, notify, open, panel, request, run, workspace } from './ui'
 import { preview } from './preview'
@@ -129,13 +129,7 @@ export async function labPanel(project: CreatorProject, version: CreatorVersion)
             wrapper.append(
               field('仅此次显示，请妥善保存', link),
               button('复制链接', async () => {
-                try {
-                  await navigator.clipboard.writeText(link.value)
-                  notify('已复制')
-                } catch {
-                  link.select()
-                  notify('请手动复制')
-                }
+                notify((await copyText(link)) ? '已复制' : '请手动复制')
               }),
             )
             panel.prepend(wrapper)

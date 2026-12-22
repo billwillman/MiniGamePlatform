@@ -1,4 +1,4 @@
-import { requestId as newRequestId } from '@mini/web-shared'
+import { copyText, requestId as newRequestId, say } from '@mini/web-shared'
 import {
   orbitRules,
   type RoomLobby,
@@ -6,7 +6,6 @@ import {
   type RoomState,
   type RoomCommand,
 } from '@mini/contracts'
-import { say } from '@mini/web-shared'
 import { api, ApiError } from './player-api'
 import { button, node, notify } from './community-ui'
 import { followRoom } from './room-sync'
@@ -223,20 +222,20 @@ export function openRooms(section: HTMLElement, actor: string, login: () => void
     const info = node('div', 'orbit-info')
     const top = node('div', 'orbit-topic')
     top.append(node('strong', '', title()))
+    const roomCode = node('code', '', code)
     const copy = button(
-      code,
+      '',
       async () => {
-        try {
-          await navigator.clipboard.writeText(code)
-          notify(say('房间码已复制', 'Code copied'))
-        } catch {
-          notify(say('房间码 ', 'Room code ') + code)
-        }
+        notify(
+          (await copyText(roomCode))
+            ? say('房间码已复制', 'Code copied')
+            : say('请手动复制房间码 ', 'Copy the code manually ') + code,
+        )
       },
       'orbit-code',
     )
     copy.title = say('复制房间码', 'Copy room code')
-    copy.prepend(node('span', '', say('房间', 'Room')))
+    copy.append(node('span', '', say('房间', 'Room')), roomCode)
     top.append(copy)
     const sides = node('div', 'orbit-players')
     for (const player of [1, 2]) {

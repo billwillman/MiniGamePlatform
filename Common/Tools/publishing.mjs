@@ -35,6 +35,7 @@ const outDir = p50
 const output = 'Server/' + outDir + '/'
 const staging = process.argv.includes('--p9')
 const publicOrigins = staging ? configureBuild(process.env, p50) : ['', '']
+process.env.VITE_IP_STAGING = p50 && process.env.APP_ENV === 'staging' ? '1' : '0'
 const options = { configFile: false, logLevel: 'warn' }
 for (const root of next ? ['Admin', 'Client/Creator'] : ['Admin'])
   await build({

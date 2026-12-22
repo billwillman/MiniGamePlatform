@@ -1,5 +1,4 @@
-import { requestId as newRequestId } from '@mini/web-shared'
-import { gameRoot } from '@mini/web-shared'
+import { copyText, gameRoot, requestId as newRequestId } from '@mini/web-shared'
 import type { Identity, RallyClientAction, RallyFrame, RallyScope, RallyStatus } from '@mini/contracts'
 import { api, ApiError } from './player-api'
 import './multiplayer.css'
@@ -24,14 +23,7 @@ function invitation(watch: boolean, url: string, signal: AbortSignal) {
   close.onclick = () => dialog.close()
   copy.textContent = '复制链接'
   copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(url)
-      copy.textContent = '已复制'
-    } catch {
-      input.focus()
-      input.select()
-      copy.textContent = '请手动复制'
-    }
+    copy.textContent = (await copyText(input)) ? '已复制' : '请手动复制'
   }
   const remove = () => dialog.remove()
   dialog.onclose = () => {

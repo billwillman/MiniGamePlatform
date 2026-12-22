@@ -1,4 +1,4 @@
-import { msg } from '@mini/web-shared'
+import { copyText, msg, say } from '@mini/web-shared'
 import { lab } from '../cache/catalog'
 import { openCareer } from './career'
 import {
@@ -156,26 +156,27 @@ export class CommunityPanel {
         code.inputMode = 'numeric'
         code.maxLength = 6
         code.placeholder = msg('6 位验证码')
+        const staging = import.meta.env.VITE_IP_STAGING === '1'
+        const folder =
+          challenge.delivery === 'p9-local'
+            ? lab
+            : career
+              ? 'P8'
+              : hasChallenges
+                ? 'P7'
+                : recent
+                  ? 'P6'
+                  : graphics
+                    ? 'P5'
+                    : directory
+                      ? 'P4'
+                      : delivery
+                        ? 'P3'
+                        : 'P2'
         const path = node(
           'code',
           'mail-file',
-          '%LOCALAPPDATA%\\MiniGamePlatform\\' +
-            (challenge.delivery === 'p9-local'
-              ? lab
-              : career
-                ? 'P8'
-                : hasChallenges
-                  ? 'P7'
-                  : recent
-                    ? 'P6'
-                    : graphics
-                      ? 'P5'
-                      : directory
-                        ? 'P4'
-                        : delivery
-                          ? 'P3'
-                          : 'P2') +
-            '\\mail\\' +
+          (staging ? '/srv/mail/' : '%LOCALAPPDATA%\\MiniGamePlatform\\' + folder + '\\mail\\') +
             challenge.file,
         )
         const confirm = button(
@@ -191,8 +192,10 @@ export class CommunityPanel {
         const copy = button(
           msg('复制文件路径'),
           async () => {
-            await navigator.clipboard.writeText(path.textContent!)
-            notify(msg('已复制，可粘贴到文件资源管理器'))
+            const copied = await copyText(path)
+            if (!copied) notify(say('请长按或选中路径手动复制', 'Select the path and copy it manually'))
+            else if (staging) notify(say('服务器文件路径已复制', 'Server file path copied'))
+            else notify(msg('已复制，可粘贴到文件资源管理器'))
           },
           'social-secondary',
         )
@@ -204,7 +207,16 @@ export class CommunityPanel {
           ...(challenge.delivery === 'email'
             ? [node('p', '', msg('验证码已发送到你的邮箱，请在 5 分钟内输入。'))]
             : [
-                node('p', '', msg('验证码已写入本机开发信箱，5 分钟内有效。打开下面的文件查看验证码。')),
+                node(
+                  'p',
+                  '',
+                  staging
+                    ? say(
+                        '请让管理员在服务器上查看下方文件。验证码 5 分钟内有效。',
+                        'Ask the administrator to check this file on the server. The code expires in 5 minutes.',
+                      )
+                    : msg('验证码已写入本机开发信箱，5 分钟内有效。打开下面的文件查看验证码。'),
+                ),
                 path,
                 copy,
               ]),

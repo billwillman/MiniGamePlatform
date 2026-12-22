@@ -193,6 +193,10 @@
   letter-spacing: 1.3px;
   font-variant-numeric: tabular-nums;
 }
+.orbit-code code {
+  font: inherit;
+  user-select: all;
+}
 .orbit-code span,
 .orbit-me {
   color: #b6bdce;

@@ -2,7 +2,7 @@ import { enginePanel } from './optimization'
 import { labPanel, termsPanel } from './creator-lab'
 import { checks, insights } from './studio'
 import { contentFields, feedback } from './product'
-import { msg, say } from '@mini/web-shared'
+import { copyText, msg, say } from '@mini/web-shared'
 import {
   maxArchive,
   type ChannelAction,
@@ -222,12 +222,7 @@ function share(id: string, community: boolean) {
       msg('复制链接'),
       () =>
         run(async () => {
-          try {
-            await navigator.clipboard.writeText(url)
-            notify(msg('链接已复制'))
-          } catch {
-            notify(msg('请点选链接手动复制'))
-          }
+          notify((await copyText(field)) ? msg('链接已复制') : msg('请点选链接手动复制'))
         }),
       'primary',
     ),

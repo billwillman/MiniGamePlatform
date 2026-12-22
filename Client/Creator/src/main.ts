@@ -1,5 +1,4 @@
-import { initLanguage } from '@mini/web-shared'
-import { msg } from '@mini/web-shared'
+import { initLanguage, msg, say } from '@mini/web-shared'
 import type { Identity, LoginChallenge, UserProfile } from '@mini/contracts'
 import { button, field, get, identity, node, request, run, workspace } from './ui'
 import { dashboard } from './projects'
@@ -45,7 +44,9 @@ function login() {
         code.pattern = '[0-9]{6}'
         verify.hidden = reset.hidden = false
         hint.textContent = challenge.file
-          ? msg('本地验证码文件 · mail/') + challenge.file
+          ? (import.meta.env.VITE_IP_STAGING === '1'
+              ? say('请管理员查看服务器文件 · /srv/mail/', 'Ask the administrator to check /srv/mail/')
+              : msg('本地验证码文件 · mail/')) + challenge.file
           : msg('验证码已发到邮箱，5 分钟内有效')
         send.textContent = msg('登录')
         setTimeout(() => code.focus(), 0)

@@ -73,6 +73,7 @@ ipcompose exec -T origin cat /srv/mail/UUID.txt
 
 ## HTTP 能力边界
 
+- 玩家登录的“复制文件路径”对应内测容器中的 `/srv/mail/` 文件，需由管理员在服务器上查看。分享链接、房间码和文件路径共用复制逻辑。浏览器未提供 `navigator.clipboard` 时尝试复制选中文本，权限被拒绝或复制失败时提示手动复制。
 - 公网 HTTP 下，浏览器可能缺少 [randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)。请求编号改用 [getRandomValues](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues) 生成随机 UUID。测试站联机使用 WS，生产使用 WSS。
 - IP 测试站根据 Accept-Encoding 发送 Brotli、gzip 或未压缩的引擎资源。仅此模式按需转码，解压上限每片 8 MiB，缓存按编码区分。上传的 ZIP 和优化分片保留原始字节。服务端仍按实际传输量和试跑结果决定是否接受优化版。
 - 实测的 Godot 4.6 Web 导出在普通 HTTP 下访问 [audioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/audioWorklet) 会导致启动失败。平台为标准导出生成的启动页在非安全上下文缺少该接口时使用静音驱动。手写启动页或自带 `game.json` 的作品需自行处理兼容性。声音、[WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) 和 [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) 离线能力请在可信 HTTPS 和目标设备上验收。

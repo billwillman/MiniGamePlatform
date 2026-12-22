@@ -1,5 +1,4 @@
-import { requestId as newRequestId } from '@mini/web-shared'
-import { say } from '@mini/web-shared'
+import { copyText, requestId as newRequestId, say } from '@mini/web-shared'
 import { api } from './player-api'
 import { button, node, notify } from './community-ui'
 import './work-actions.css'
@@ -33,13 +32,11 @@ export function shareWork(work: Work, community: boolean) {
     ),
     field,
     button(say('复制链接', 'Copy link'), async () => {
-      try {
-        await navigator.clipboard.writeText(url)
-        notify(say('链接已复制', 'Link copied'))
-      } catch {
-        field.focus()
-        field.select()
-      }
+      notify(
+        (await copyText(field))
+          ? say('链接已复制', 'Link copied')
+          : say('请点选链接手动复制', 'Select and copy the link'),
+      )
     }),
   )
   if (navigator.share)
