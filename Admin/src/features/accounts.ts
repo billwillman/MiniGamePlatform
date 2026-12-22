@@ -11,6 +11,10 @@ const names: Record<CreatorState, string> = {
 }
 let filter: CreatorState = 'pending',
   offset = 0
+export function resetCreatorQueue() {
+  filter = 'pending'
+  offset = 0
+}
 export async function creators(refresh: () => void) {
   const data = await api<{ items: CreatorRequest[]; more: boolean }>(
     '/operations/creators?status=' + filter + '&offset=' + offset,

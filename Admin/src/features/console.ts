@@ -16,6 +16,7 @@ import {
 import { showPreview } from './preview'
 import { review, channelSummary } from './review'
 import { showOperations } from './operations'
+import { resetCreatorQueue } from './accounts'
 import { $, actions, body, button, close, el, feedback, icon, notify, open, size, submit } from './ui'
 
 let projects: Project[] = [],
@@ -24,6 +25,38 @@ let projects: Project[] = [],
   requestId = 0
 const query = $<HTMLInputElement>('#query')
 const filters = document.querySelectorAll<HTMLButtonElement>('[data-kind]')
+const staging = import.meta.env.VITE_IP_STAGING === '1'
+const welcome = staging ? stagingWelcome() : null
+function stagingWelcome() {
+  const banner = el('section', 'admin-access')
+  const intro = el('div')
+  intro.append(
+    el('strong', '', say('管理后台', 'Admin console')),
+    el(
+      'p',
+      '',
+      say(
+        '用部署时生成的管理密钥登录，无需注册管理员账号。',
+        'Use the operator key created during deployment. No signup required.',
+      ),
+    ),
+  )
+  const review = button(say('审核创作者申请', 'Review creators'), () =>
+    login(() => {
+      resetCreatorQueue()
+      showOperations('creators')
+    }),
+  )
+  const controls = el('div')
+  controls.append(
+    review,
+    button(say('管理登录', 'Sign in'), () => login(), 'primary'),
+  )
+  banner.append(intro, controls)
+  $('main').prepend(banner)
+  banner.hidden = unlocked()
+  return banner
+}
 $<HTMLAnchorElement>('#player').href = player
 const current = (p: Project) => p.versions.find((v) => v.snapshot === p.live)
 const pendingCount = (p: Project) =>
@@ -72,6 +105,7 @@ function cover(p: Project) {
 }
 function render() {
   showOperations()
+  if (welcome) welcome.hidden = unlocked()
   const live = projects.filter((p) => p.live).length
   $('#summary').textContent = unlocked()
     ? live +
@@ -261,15 +295,25 @@ function pick(label: string, accept: string, change: (file: File) => void) {
   return area
 }
 function login(after?: () => void) {
-  open(msg('解锁管理'))
+  open(staging ? say('管理登录', 'Admin sign-in') : msg('解锁管理'))
   const field = el('input', 'key')
   field.type = 'password'
   field.placeholder = msg('也可以粘贴管理密钥')
+  field.setAttribute('aria-label', say('管理密钥', 'Operator key'))
   field.autocomplete = 'off'
   const enter = () =>
     submit(async () => {
-      if (!/^[a-f0-9]{64}$/.test(field.value.trim())) throw Error(msg('请选择正确的 operator.key 文件'))
-      setKey(field.value.trim())
+      const value = field.value.trim()
+      if (!/^[a-f0-9]{64}$/.test(value))
+        throw Error(
+          staging
+            ? say(
+                '请只粘贴等号后的 64 位管理密钥。',
+                'Paste only the 64-character key after the equals sign.',
+              )
+            : msg('请选择正确的 operator.key 文件'),
+        )
+      setKey(value)
       field.value = ''
       try {
         projects = await library()
@@ -286,6 +330,54 @@ function login(after?: () => void) {
   field.onkeydown = (e) => {
     if (e.key === 'Enter') void enter()
   }
+  const keyFile = pick(msg('选择 operator.key'), '.key', async (file) => {
+    if (file.size > 128) {
+      feedback.textContent = msg('请选择正确的密钥文件')
+      return
+    }
+    field.value = await file.text()
+    if (field.isConnected) void enter()
+  })
+  actions.append(button(msg('取消'), close), button(msg('解锁'), enter, 'primary'))
+  if (staging) {
+    field.placeholder = say('粘贴 64 位内测管理密钥', 'Paste your 64-character test key')
+    const help = el('details', 'admin-key-help')
+    help.append(
+      el('summary', '', say('首次登录，在哪里找密钥？', 'Where do I find the key?')),
+      el(
+        'p',
+        '',
+        say(
+          '服务器管理员可在部署目录中打开下方文件，复制 STAGING_OPERATOR_KEY 等号后的值。',
+          'Open the file below on the server and copy the value of STAGING_OPERATOR_KEY.',
+        ),
+      ),
+      el('code', '', 'Server/deploy/.env.staging'),
+      el(
+        'p',
+        '',
+        say(
+          '玩家账号和创作者申请不能用于管理登录。请勿发送密钥或配置截图。',
+          'Player and creator accounts cannot sign in here. Do not share keys or screenshots.',
+        ),
+      ),
+      keyFile,
+    )
+    body.append(
+      field,
+      help,
+      el(
+        'small',
+        '',
+        say(
+          '内测使用 HTTP，仅在可信网络使用专用测试密钥。',
+          'HTTP test environment. Use a test key on a trusted network only.',
+        ),
+      ),
+    )
+    field.focus()
+    return
+  }
   body.append(
     ...(import.meta.env.VITE_PLAYER_ORIGIN
       ? [el('p', '', msg('请使用预发布环境的管理密钥。'))]
@@ -299,17 +391,9 @@ function login(after?: () => void) {
               '\\operator.key',
           ),
         ]),
-    pick(msg('选择 operator.key'), '.key', async (file) => {
-      if (file.size > 128) {
-        feedback.textContent = msg('请选择正确的密钥文件')
-        return
-      }
-      field.value = await file.text()
-      if (field.isConnected) void enter()
-    }),
+    keyFile,
     field,
   )
-  actions.append(button(msg('取消'), close), button(msg('解锁'), enter, 'primary'))
   if (matchMedia('(pointer:fine)').matches) field.focus()
 }
 function uploadDialog() {

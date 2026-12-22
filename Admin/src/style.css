@@ -173,6 +173,55 @@ code {
 .primary:hover {
   background: #d2ff7c;
 }
+.admin-access {
+  background: linear-gradient(105deg, #22291d, #191a20 70%);
+  border: 1px solid #394332;
+  border-radius: 16px;
+  margin-top: 24px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.admin-access strong {
+  font-size: 20px;
+}
+.admin-access p {
+  margin-top: 4px;
+  color: #c0c5c0;
+  font-size: 14px;
+}
+.admin-access > div:last-child {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-key-help summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.admin-key-help > * + * {
+  margin-top: 10px;
+}
+.admin-key-help code {
+  display: block;
+  user-select: all;
+}
+@media (max-width: 600px) {
+  .admin-access {
+    padding: 16px;
+  }
+  .admin-access > div:last-child {
+    width: 100%;
+  }
+  .admin-access button {
+    flex: auto;
+    padding: 0 12px;
+    height: 44px;
+  }
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(343px, 32.5%) minmax(0, 1fr);

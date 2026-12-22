@@ -25,9 +25,47 @@ http://{$STAGING_IP}:6500 {
 
 http://{$STAGING_IP}:6501 {
 	@denied not remote_ip {$STAGING_ADMIN_IP}/32
-	respond @denied 403
-	reverse_proxy {$ADMIN_A:origin:5391} {
-		header_up -Cookie
+	handle @denied {
+		header Cache-Control "no-store"
+		header X-Content-Type-Options nosniff
+		@page {
+			method GET HEAD
+			path / /index.html
+		}
+		handle @page {
+			header Content-Type "text/html; charset=utf-8"
+			header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+			respond `<!doctype html>
+			<html lang="zh-CN"><meta charset="utf-8">
+			<meta name="viewport" content="width=device-width,initial-scale=1">
+			<title>当前网络未获准访问 · FlipPlay 管理后台</title>
+			<style>
+			* { box-sizing: border-box;}
+			body { margin: 0; background: #101114; color: #f5f5fa; font: 16px/1.65 system-ui,sans-serif; }
+			main { max-width: 540px; margin: 12vh auto; padding: 0 24px;}
+			b { color: #c2ff45; font: italic 900 25px Arial; }
+			h1 { font-size: clamp(23px,5vw,32px); margin: 32px 0 8px;}
+			p,small { color: #b6b9c5; }
+			section { margin: 24px 0; background: #1b1d23; border: 1px solid #34373e; border-radius: 14px; padding: 16px 20px; }
+			code { display: block; font-size: 21px; user-select: all; overflow-wrap: anywhere;}
+			a { display: inline-block; margin-top: 12px; padding: 10px 22px; background: #c2ff45; color: #141912; border-radius: 10px; font-weight: bold; text-decoration: none; }
+			</style>
+			<main><b>FlipPlay</b> 管理后台
+			<h1>当前网络未获准访问</h1>
+			<p>后台已收到请求，但你的出口 IP 不在管理员白名单中。无需更换浏览器或重新申请创作者权限。</p>
+			<section><small>当前出口 IP</small><code>{http.request.remote.host}</code></section>
+			<p>请切回已获准的网络，或由服务器管理员核对上方地址并更新白名单，然后重试。</p>
+			<a href="/">重新检查</a> <small>HTTP 403</small>
+			</main></html>` 403
+		}
+		handle {
+			respond 403
+		}
+	}
+	handle {
+		reverse_proxy {$ADMIN_A:origin:5391} {
+			header_up -Cookie
+		}
 	}
 }
 

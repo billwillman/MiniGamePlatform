@@ -49,7 +49,7 @@ fi
 if [ "$action" = kit ]; then
   dest=${2:?Specify the output .tar.gz path}
   [ ! -e "$dest" ] || fail 'Runtime kit already exists.'
-  tar -czf "$dest" Server/deploy/platform.sh Server/deploy/images.sh \
+  tar -czf "$dest" Server/deploy/platform.sh Server/deploy/images.sh Server/deploy/admin-ip.sh \
     Server/deploy/compose.yaml Server/deploy/compose.staging.yaml \
     Server/deploy/Caddyfile Server/deploy/Caddyfile.staging \
     Server/deploy/compose.env.example Server/deploy/staging.env.example \
