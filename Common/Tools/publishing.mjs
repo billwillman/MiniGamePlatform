@@ -185,18 +185,21 @@ if (mode !== 'admin') {
       await writeFile(join(samples, id + '-v2.zip'), zipSync(files))
     }
   }
+  const previousGodot = !p50 || process.env.P50_PREVIOUS_GODOT === '1'
+  const local = !publicOrigins[0]
+  let localPulse = false
   if (p27) {
     for (const tool of ['p25-samples', 'p21-sample'])
       execFileSync(process.execPath, ['Common/Tools/' + tool + '.mjs'], { stdio: 'inherit' })
     await copyFile('test-results/p27/samples/skyline.zip', join(samples, 'skyline.zip'))
     if (p39) execFileSync(process.execPath, ['Common/Tools/p37-build.mjs', outDir], { stdio: 'inherit' })
     const prepared = await readdir('test-results/p27/samples')
-    for (const file of ['moonhop.zip', 'pulse.zip']) {
-      if (prepared.includes(file))
-        await copyFile('test-results/p27/samples/' + file, join(samples, file))
-    }
+    if (previousGodot && prepared.includes('moonhop.zip'))
+      await copyFile('test-results/p27/samples/moonhop.zip', join(samples, 'moonhop.zip'))
+    localPulse = (!p50 || local) && prepared.includes('pulse.zip')
+    if (localPulse) await copyFile('test-results/p27/samples/pulse.zip', join(samples, 'pulse.zip'))
   }
-  if (p39 && process.env.P39_STANDARD_GODOT !== '1') {
+  if (p39 && previousGodot && process.env.P39_STANDARD_GODOT !== '1') {
     const proof = await readFile('test-results/p30/checks/verified.json', 'utf8').catch(() => null)
     const packed = proof && (await readFile('test-results/p30/samples/moonhop.zip').catch(() => null))
     if (packed && createHash('sha256').update(packed).digest('hex') === JSON.parse(proof).sha256) {
@@ -205,12 +208,25 @@ if (mode !== 'admin') {
     } else
       console.warn('P39 compact Godot package not verified. Retaining standard sample if available.')
   }
-  if (p50 && process.env.P50_PREVIOUS_GODOT !== '1') {
-    const proof = await readFile('test-results/p40/checks/verified.json', 'utf8').catch(() => null)
-    const bytes = proof && (await readFile('test-results/p40/samples/moonhop.zip').catch(() => null))
-    if (bytes && createHash('sha256').update(bytes).digest('hex') === JSON.parse(proof).sha256) {
-      await writeFile(join(samples, 'moonhop.zip'), bytes)
-      console.log('P50 verified Moonhop selected')
+  if (p50) {
+    const release = 'Client/Samples/releases'
+    const hashes = JSON.parse(await readFile(join(release, 'sha256.json'), 'utf8'))
+    // Clean builds always have both demos. Deployments never consume a developer's test exports.
+    for (const name of previousGodot ? ['pulse.zip'] : ['pulse.zip', 'moonhop.zip']) {
+      const bytes = await readFile(join(release, name))
+      if (createHash('sha256').update(bytes).digest('hex') !== hashes[name])
+        throw Error('Showcase archive checksum mismatch: ' + name)
+      if (localPulse && name === 'pulse.zip') continue
+      await writeFile(join(samples, name), bytes)
+      console.log('P50 verified showcase archive', name)
+    }
+    if (local && !previousGodot) {
+      const proof = await readFile('test-results/p40/checks/verified.json', 'utf8').catch(() => null)
+      const bytes = proof && (await readFile('test-results/p40/samples/moonhop.zip').catch(() => null))
+      if (bytes && createHash('sha256').update(bytes).digest('hex') === JSON.parse(proof).sha256) {
+        await writeFile(join(samples, 'moonhop.zip'), bytes)
+        console.log('P50 verified local Moonhop selected')
+      }
     }
   }
   if (mode === 'run') await import('../../Server/dist/local.mjs')
