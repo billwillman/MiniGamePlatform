@@ -2,7 +2,7 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[内测端口与登录](#内测端口与登录) · [Linux 服务器检查](#linux-服务器检查) · [旧服升级](#从验证码版本升级) · [镜像发布与离线部署](#镜像发布与离线部署) · [三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[内测端口与登录](#内测端口与登录) · [OrcaTerm 预览后台](#在-orcaterm-中预览管理后台) · [Linux 服务器检查](#linux-服务器检查) · [旧服升级](#从验证码版本升级) · [镜像发布与离线部署](#镜像发布与离线部署) · [三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
 
 ## 内测端口与登录
 
@@ -18,6 +18,28 @@
 **管理后台**使用 `Server/deploy/.env.staging` 中的 `STAGING_OPERATOR_KEY`。请仅在受控环境中使用内测密钥，不要把配置文件或密钥发到聊天、日志或仓库。若返回 403，先核对管理员电脑的公网出口 IPv4 与 `STAGING_ADMIN_IP`。若连接超时，检查腾讯云安全组和主机防火墙是否对该出口放行 TCP 6501。请勿向所有来源开放后台。
 
 **电脑和手机共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。切换到移动网络后，若页面打不开，检查 `STAGING_CLIENT_IP` 和安全组。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
+
+### 在 OrcaTerm 中预览管理后台
+
+在腾讯云 OrcaTerm 的 **Shell** 标签页中，可用 [Carbonyl](https://github.com/fathyb/carbonyl) 直接在终端里渲染网页。服务器需要有 Docker，无需安装图形桌面或 Firefox。以下命令使用当前内测地址，其他服务器请将 IP 换成对应的 `STAGING_IP`。
+
+```bash
+sudo docker run --rm -it fathyb/carbonyl http://150.158.36.151:6501
+```
+
+首次运行需要下载第三方镜像。按 `Ctrl+C` 退出，容器停止后会自动删除。画面清晰度和鼠标操作取决于终端支持，尚未在 OrcaTerm 实测。**仅预览登录页，请勿在第三方容器中输入管理密钥。**
+
+若出现 `Cannot autolaunch D-Bus without X11 $DISPLAY`，说明当前 Shell 没有图形显示环境。请在这里使用上面的 Carbonyl 命令。
+
+### 在 Linux 桌面打开管理后台
+
+已登录 Linux 图形桌面（如 XFCE）时，在桌面终端执行以下命令。
+
+```bash
+epiphany http://150.158.36.151:6501
+```
+
+如果 Ubuntu 提示找不到 `epiphany`，先执行 `sudo apt install -y epiphany-browser` 安装 GNOME Web。若页面返回 403，请核对服务器的出口 IP 是否在管理员白名单内。
 
 ### Linux 服务器检查
 
