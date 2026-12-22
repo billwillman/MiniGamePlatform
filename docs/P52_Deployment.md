@@ -6,13 +6,15 @@
 
 本方案在一台 Linux 主机上部署四站、两个 HTTP 副本、联机裁判和独立优化进程。PostgreSQL、R2、Resend 由部署方提供。单宿主机、Caddy 和联机入口都有单点故障风险。正式多机容灾、异地恢复、真机容量和灰度需要在目标环境另验。
 
+部署更新见 [P54 镜像交付](P54_Image_Delivery.md)。四站和联机默认独立启动，优化服务使用单独的 Compose profile。服务器可以使用 TCR 内网或离线包完成部署，不需要拉取 Playwright 基础镜像或安装项目依赖。
+
 ## 腾讯云中国内地部署准备
 
 ### 开通顺序
 
 1. **先核实业务资质。** 向腾讯云备案专员和属地主管部门说明平台提供第三方游戏上传、发布、在线游玩和联机，确认主体、ICP 备案及游戏类前置审批材料。按业务范围逐项核实作品上线要求。参阅[腾讯云前置审批说明](https://cloud.tencent.com/document/faq/243/36185)。
 2. **再选地域与备案资源。** 用目标用户所在地的移动、电信、联通网络比较候选地域的延迟和下载速度。若用腾讯云 CVM 办理备案，按[备案云资源要求](https://cloud.tencent.com/document/product/243/18908)选择有公网 IP 的中国内地包年包月实例，购买时长含续费至少 3 个月，备案期间剩余有效期至少 1 个月。境内 CDN 接入需使用已备案域名，见[域名接入说明](https://cloud.tencent.com/document/faq/228/11202)。
-3. **先在受控环境联调。** 配置四站 DNS、CVM 安全组、同地域 VPC 和数据库内网连接。只将 Caddy 的业务入口对公网开放，限制管理访问。验证服务器能获取构建依赖和基础镜像，必要时提前同步到受控镜像仓库。保留备份并做一次恢复演练。
+3. **先在受控环境联调。** 配置四站 DNS、CVM 安全组、同地域 VPC 和数据库内网连接。只将 Caddy 的业务入口对公网开放，限制管理访问。在构建机验证依赖和基础镜像。使用预构建版本时，在服务器验证内网拉取或离线包导入。保留备份并做一次恢复演练。
 
 ### 首发资源预算
 
@@ -71,8 +73,8 @@
 | 启动阻塞 | `compose ps -a` 后检查 `compose logs --tail=60 migrate`。应正常退出 0。检查数据库证书链、直连地址、扩展权限和迁移摘要。修复后重跑启动命令 |
 | 四站 502 或 503 | 核对 DNS、证书和容器日志，分别检查四站就绪响应与 `X-FlipPlay-Instance`。单节点异常先确认另一台健康，再摘除。构建地址不匹配时重新构建，禁止临时跳过 Origin 校验 |
 | 联机断开 | 确认 WSS、玩家 Origin 和 shard 参数透传，检查 `compose logs realtime` 与子进程健康。双端实际入房、断网重连与结算需要真机复测 |
-| 试跑失败或任务积压 | 查看 `compose logs optimizer` 和容器健康状态。检查 Chromium 沙箱、内存和出站网络。上传真实 Unity、Godot 包验证原包可用、优化版试跑以及失败回退。异常时可单独停止优化进程，保留原包与队列，排障后重启。健康检查失败需要告警和处理，进程仍在运行时 Docker 重启策略不会自动修复 |
-| 版本回退 | 暂停写入并确认旧服务兼容当前 schema。切回已保存的旧配置、代理文件及镜像标签，用 README 的 `--no-build` 命令启动。若迁移不兼容，先在隔离库恢复匹配的备份并核对对象版本，避免覆盖新写入。不要删除 Caddy 卷或在线回改历史 SQL |
+| 试跑失败或任务积压 | 查看 `sh Server/deploy/platform.sh logs optimizer` 和容器健康状态。检查 Chromium 沙箱、内存和出站网络。上传真实 Unity、Godot 包验证原包可用、优化版试跑以及失败回退。异常时可单独停止优化进程，保留原包与队列，排障后重启。健康检查失败需要告警和处理，进程仍在运行时 Docker 重启策略不会自动修复 |
+| 版本回退 | 暂停写入并确认旧服务兼容当前 schema。切回已保存的旧配置、代理文件及镜像标签，确认旧版镜像还在本机后执行 `APP_ENV=production sh Server/deploy/platform.sh start`。按需单独启动同版优化服务。若迁移不兼容，先在隔离库恢复匹配的备份并核对对象版本，避免覆盖新写入。不要删除 Caddy 卷或在线回改历史 SQL |
 
 不使用容器时，按 [Node 配置模板](../Server/deploy/.env.example) 注入变量，先设置两项公开构建地址并运行 `pnpm install --frozen-lockfile`、`pnpm run build:p50`。保留仓库的相对目录和生产依赖。依次运行 `node Server/dist-p50/staging.mjs --migrate`、每个副本的 `node Server/dist-p50/staging.mjs`、单例 `node Server/deploy/room-service.mjs` 和 `pnpm run worker:optimizer`。最后一项需要与锁文件匹配的 Chromium 和可用的沙箱。Caddy 的四个主机名变量和上游地址需另行提供。
 

@@ -2,7 +2,7 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[镜像发布与离线部署](#镜像发布与离线部署) · [三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
 
 ## 三种运行模式
 
@@ -14,9 +14,63 @@
 
 在仓库根目录执行。Linux 可用 [platform.sh](Server/deploy/platform.sh) 按 `APP_ENV` 选择模式。开发模式也可直接使用下方 pnpm 命令。三个模式的构建产物绑定不同地址，切换模式或修改服务器 IP 后需重新构建。
 
+## 镜像发布与离线部署
+
+**四站和联机默认先启动。** `optimizer` 单独构建和启停，只有它需要微软 Playwright 基础镜像。服务停用期间，创作者的试跑、优化任务排队，依赖试跑通过的发布流程需等服务恢复。已发布作品仍能游玩。
+
+`APP_ENV` 选择内测或生产。配置文件的 `IMAGE_SOURCE` 选择服务器如何获取镜像。新部署建议使用同一版本的运行包和镜像，服务器无需检出源码。完整指令见 [P54 镜像交付手册](docs/P54_Image_Delivery.md)。
+
+| IMAGE_SOURCE | `sh Server/deploy/platform.sh up` 的行为 |
+| --- | --- |
+| `build` | 在有源码、Buildx 和外网的机器本地构建，按需准备 Caddy 及内测 PostgreSQL |
+| `tcr` | 先核对私网解析，再从指定仓库拉取本次需要的全部镜像，不在服务器编译 |
+| `offline` | 仅使用已导入的镜像，缺少时直接退出 |
+
+### 构建机
+
+在安装了 Docker Buildx 的机器上，从干净检出的仓库根目录执行。Linux、macOS 或 Windows 的 WSL 可使用以下命令，目标为 Linux x86_64。内测地址和版本请替换成实际值。生产构建改用 `APP_ENV=production`、`IMAGE_TAG`、`PLAYER_HOST` 和 `GAME_HOST`，构建机无需生产凭证。
+
+```sh
+export APP_ENV=staging STAGING_TAG=r001 STAGING_IP=192.0.2.40
+sh Server/deploy/platform.sh build
+sh Server/deploy/platform.sh kit flipplay-runtime.tar.gz
+
+# 选择离线交付，得到镜像包及对应 .manifest
+sh Server/deploy/platform.sh save core core.tar.gz
+
+# 或推送 TCR，先在腾讯云准备同名私有仓库
+export TCR_REGISTRY=demo.tencentcloudcr.com TCR_NAMESPACE=flipplay
+docker login "$TCR_REGISTRY"
+sh Server/deploy/platform.sh push
+```
+
+### 服务器
+
+将 `flipplay-runtime.tar.gz` 上传到服务器的部署目录并解压。已有部署先备份配置，同一台服务器沿用原来的 `.env.staging` 或 `.env`。运行包不含密钥或源码。
+
+```sh
+tar -xzf flipplay-runtime.tar.gz
+export APP_ENV=staging
+# 仅首次使用，替换为服务器公网 IP、测试者出口 IP、管理员出口 IP
+sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41 192.0.2.42
+```
+
+在 `Server/deploy/.env.staging` 里将 `STAGING_TAG` 设为同一个 `r001`。正式生产按[下文](#docker-部署)准备 `Server/deploy/.env` 和匹配的 `IMAGE_TAG`。然后二选一。
+
+- **离线**。设置 `IMAGE_SOURCE=offline`。把 `core.tar.gz` 和 `core.tar.gz.manifest` 一起放入部署目录，执行 `sh Server/deploy/platform.sh load core core.tar.gz`。
+- **腾讯云 TCR**。按[腾讯云内网访问控制](https://cloud.tencent.com/document/product/1141/41838)连接 CVM 所在 VPC 并开启域名内网解析。设置 `IMAGE_SOURCE=tcr`、`TCR_REGISTRY`、`TCR_NAMESPACE`、`TCR_PRIVATE_IP`。最后一项填写 TCR 内网解析 IP。使用拉取账号执行 `docker login 实际仓库域名`。
+
+```sh
+sh Server/deploy/platform.sh check
+sh Server/deploy/platform.sh up
+sh Server/deploy/platform.sh ps
+```
+
+需要优化服务时，在构建机另行 `build optimizer`，再 `push optimizer` 或 `save optimizer optimizer.tar.gz`。离线服务器先 `load optimizer optimizer.tar.gz`。服务器执行 `sh Server/deploy/platform.sh up optimizer`，单独停用执行 `sh Server/deploy/platform.sh stop optimizer`。已备齐镜像时可随时用 `start` 或 `start optimizer`，不编译也不拉取。生产仍然需要外部数据库、存储、邮件及证书服务。
+
 ### 腾讯云公网 IP 内测
 
-在 Linux CVM 安装 Docker Engine、Compose v2、OpenSSL 和脚本所需的 awk。准备服务器公网 IPv4、测试手机或电脑的**出口 IPv4** 和管理员出口 IPv4。腾讯云安全组只向测试者开放 TCP 6500、6502、6503，向管理员开放这三个端口和 6501。来源按单 IP 设置为 `/32`。不要开放数据库、优化服务和内部试跑端口。
+下面的命令适用于有源码并希望在 CVM 构建的环境。使用预构建镜像请按[镜像发布与离线部署](#镜像发布与离线部署)操作。安装 Docker Engine、Buildx、Compose v2、OpenSSL 和 awk。准备服务器公网 IPv4、测试手机或电脑的**出口 IPv4** 和管理员出口 IPv4。腾讯云安全组只向测试者开放 TCP 6500、6502、6503，向管理员开放这三个端口和 6501。来源按单 IP 设置为 `/32`。不要开放数据库、优化服务和内部试跑端口。
 
 ```sh
 # 以下是文档示例地址。运行前依次替换为服务器、测试者、管理员的真实 IPv4。
@@ -83,12 +137,11 @@ chmod 600 Server/deploy/.env
 compose() {
   docker compose --env-file Server/deploy/.env -f Server/deploy/compose.yaml "$@"
 }
-compose config --quiet &&
-compose build origin-a &&
-compose build realtime optimizer &&
-compose up -d --no-build --wait --wait-timeout 240
-compose ps -a
-compose logs --tail=30 migrate origin-a origin-b realtime optimizer
+export APP_ENV=production
+sh Server/deploy/platform.sh check
+sh Server/deploy/platform.sh up
+sh Server/deploy/platform.sh ps
+sh Server/deploy/platform.sh logs migrate origin-a origin-b realtime
 ```
 
 [Compose](Server/deploy/compose.yaml) 从域名生成构建和运行地址。修改玩家或作品域名后重新构建。一次性 `migrate` 返回 0 后两个 HTTP 副本和联机服务才启动。迁移不预置本地演示账号或作品。独立 `optimizer` 负责普通试跑和 Unity、Godot 上传优化，使用带沙箱的 Chromium。`realtime` 统一处理两个 WebSocket 分片。两者均无公网监听端口。
@@ -108,4 +161,4 @@ check_sites() {
 check_sites
 ```
 
-上面的命令从 Caddy 容器读取四个域名。检查四站均返回 `{"ready":true}`，`migrate` 显示 `Exited (0)`，两个副本、联机和优化容器均为 `healthy`。再用正式绑定验证邮件、上传试跑、发布、联机和手机端。回滚前核实当前数据库兼容性，恢复上一版配置和 `IMAGE_TAG`，在旧镜像仍保留的情况下执行 `compose up -d --no-build --wait --wait-timeout 240`。保留 Caddy 数据卷。详细操作与非容器入口见[部署手册](docs/P52_Deployment.md)。
+上面的命令从 Caddy 容器读取四个域名。检查四站均返回 `{"ready":true}`，`migrate` 显示 `Exited (0)`，两个副本和联机容器均为 `healthy`。按需启动优化服务后再检查其健康状态。再用正式绑定验证邮件、上传试跑、发布、联机和手机端。回滚前核实当前数据库兼容性，恢复上一版配置和 `IMAGE_TAG`，在旧镜像仍保留的情况下执行 `sh Server/deploy/platform.sh start`，有独立优化服务时再执行 `sh Server/deploy/platform.sh start optimizer`。保留 Caddy 数据卷。详细操作与非容器入口见[部署手册](docs/P52_Deployment.md)。

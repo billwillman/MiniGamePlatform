@@ -1,6 +1,6 @@
 # P53 · 本地开发、腾讯云公网 IP 内测与正式生产
 
-[回到快速部署](../README.md#三种运行模式) · [生产服务和回滚](P52_Deployment.md) · [并发与恢复](High_Concurrency.md)
+[镜像发布与离线部署](P54_Image_Delivery.md) · [回到快速部署](../README.md#三种运行模式) · [生产服务和回滚](P52_Deployment.md) · [并发与恢复](High_Concurrency.md)
 
 在仓库根目录运行命令。统一入口 [platform.sh](../Server/deploy/platform.sh) 使用环境变量 `APP_ENV`，缺少或拼错模式会退出。Linux 服务器使用 Docker Engine、Compose v2 和 POSIX sh。开发机可以直接用 pnpm。
 
@@ -20,7 +20,7 @@
 
 ### 1. 限制入口
 
-为 Linux CVM 准备公网 IPv4 和出网能力，确保机器能拉取 Dockerfile 中的镜像、安装 pnpm 依赖。安全组和主机防火墙都按下表限制来源。用测试设备实际的公网出口 IPv4，来源填写单地址 `/32`。服务端配置文件只写地址。
+为 Linux CVM 准备公网 IPv4。仅在 CVM 上构建时需要它能下载基础镜像和 pnpm 依赖。使用预构建版本时，按 [P54](P54_Image_Delivery.md) 准备 TCR 内网连接或离线包。安全组和主机防火墙都按下表限制来源。用测试设备实际的公网出口 IPv4，来源填写单地址 `/32`。服务端配置文件只写地址。
 
 | TCP | 用途 | 允许来源 |
 | --- | --- | --- |
@@ -33,7 +33,7 @@
 
 ### 2. 一次性初始化与启动
 
-准备 OpenSSL、awk 和 Docker Compose v2。替换下面三个示例地址，依次填 CVM、测试者出口、管理员出口。同一人单独测试可以让后两个相同。
+以下示例假设在源码目录使用 Buildx 构建。使用预构建镜像时，初始化后先按 [P54](P54_Image_Delivery.md) 配置来源和版本，离线部署还需在启动前导入镜像。准备 OpenSSL、awk 和 Docker Compose v2。替换下面三个示例地址，依次填 CVM、测试者出口、管理员出口。同一人单独测试可以让后两个相同。
 
 ```sh
 export APP_ENV=staging
@@ -45,7 +45,7 @@ sh Server/deploy/platform.sh ps
 
 `init` 仅在配置不存在时创建权限受限的 `Server/deploy/.env.staging`，独立生成 `STAGING_DB_PASSWORD` 和 `STAGING_OPERATOR_KEY`。也可以参考[模板](../Server/deploy/staging.env.example) 手动配置。禁止提交配置文件或分享密钥。已有数据卷会沿用初始化的数据库密码，保留该文件。检查同名 shell 变量，Compose 优先读取 shell 中的值。
 
-`check` 检查 Compose 展开。`up` 会构建镜像、迁移 `flipplay_test`、写入基础样例并等待启动。一次性 `migrate` 正常退出码为 0，其余服务包括 db、origin、realtime、optimizer 和 caddy。独立优化服务使用沙箱 Chromium，通过容器内的 6510 读取试跑页和预览，不要求 CVM 从内部回连自己的公网地址。
+`check` 检查 Compose 配置。`up` 按 `IMAGE_SOURCE` 构建、拉取或使用已导入的核心镜像，迁移 `flipplay_test`、写入基础样例并等待启动。一次性 `migrate` 正常退出码为 0，常驻服务包括 db、origin、realtime 和 caddy。启动试跑和自动拆包请另行执行 `sh Server/deploy/platform.sh up optimizer`。独立优化服务使用沙箱 Chromium，通过容器内的 6510 读取试跑页和预览，不要求 CVM 从内部回连自己的公网地址。
 
 从获准的手机或电脑打开 `http://服务器公网IPv4:6500/`。管理员可在自己的网络上依次检查四个端口的 `/readyz`。6502 用于游戏资源，检查时使用 `/readyz`，根路径没有独立首页。
 
@@ -62,12 +62,12 @@ ipcompose exec -T origin ls -t /srv/mail
 ipcompose exec -T origin cat /srv/mail/UUID.txt
 ```
 
-在 6503 登录并申请创作者，用 6501 和 `STAGING_OPERATOR_KEY` 审核，通过后上传 ZIP。验证原版试跑、优化版和原包下载。端口划分浏览器源，但 Cookie 不按端口隔离。这里采用不同的会话名称，运营和游戏资源入口移除上游 Cookie。不要把同一 IP 的其他端口交给不受信任的服务。
+确认已启动优化服务，再在 6503 登录并申请创作者，用 6501 和 `STAGING_OPERATOR_KEY` 审核，通过后上传 ZIP。验证原版试跑、优化版和原包下载。端口划分浏览器源，但 Cookie 不按端口隔离。这里采用不同的会话名称，运营和游戏资源入口移除上游 Cookie。不要把同一 IP 的其他端口交给不受信任的服务。
 
 ### 4. 换 IP 与停机
 
 - 只换测试者或管理员网络时，更新安全组和 `.env.staging` 中对应的 `STAGING_CLIENT_IP` 或 `STAGING_ADMIN_IP`，执行 `APP_ENV=staging sh Server/deploy/platform.sh start` 让 Compose 更新入口。手机从 Wi-Fi 切到蜂窝网络可能改变出口 IP。
-- 修改服务器公网 IP 时，更新 `STAGING_IP` 后执行 `APP_ENV=staging sh Server/deploy/platform.sh up`。玩家和资源地址编入前端，`start` 仅使用现有镜像。跨地址访问需重新登录。
+- 修改服务器公网 IP 时，更新 `STAGING_IP`。使用 TCR 或离线交付时先在构建机用新地址重新打包并切换版本，再执行 `APP_ENV=staging sh Server/deploy/platform.sh up`。玩家和资源地址编入前端，`start` 仅使用现有镜像。跨地址访问需重新登录。
 - 遇到 403 先核对直接来源和管理员端口。连接超时时核对安全组、主机防火墙和服务状态。启动失败用 `APP_ENV=staging sh Server/deploy/platform.sh logs migrate origin optimizer` 查看最近日志。
 - 测完执行 `APP_ENV=staging sh Server/deploy/platform.sh stop` 并撤销测试入站规则。停止保留数据卷。清理数据前先确认具体项目、卷和备份。
 
@@ -88,7 +88,7 @@ sh Server/deploy/platform.sh up
 sh Server/deploy/platform.sh ps
 ```
 
-两个容器模式都支持 `check`、`build`、`up`、`start`、`ps`、`logs`、`stop`。`build` 只构建，`up` 构建并启动，`start` 要求已有匹配的镜像。选择配置不会自动停掉另一套服务，也不会迁移内测卷。发布后按 [README](../README.md#3-验收与回滚) 检查四站和联机。运营入口需单独配置访问控制。
+两个容器模式都支持 `check`、`build`、`up`、`start`、`ps`、`logs`、`stop`。`build` 只构建，`up` 按镜像来源获取并启动核心服务，`start` 仅使用已有匹配镜像。可选优化服务使用 `up optimizer`、`start optimizer`、`stop optimizer`。`kit`、`push`、`pull`、`save`、`load` 见 [P54](P54_Image_Delivery.md)。选择配置不会自动停掉另一套服务，也不会迁移内测卷。发布后按 [README](../README.md#3-验收与回滚) 检查四站和联机。运营入口需单独配置访问控制。
 
 ## 本机复测与范围
 

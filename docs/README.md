@@ -1,6 +1,6 @@
 # MiniGamePlatform 前后端技术路线
 
-**四站部署** · [三种模式和腾讯云公网 IP 内测](P53_Environments.md) · [README 快速部署](../README.md#docker-部署) · [Docker、Caddy、联机与优化服务](P52_Deployment.md) · [隔离复测](P52_Deployment.md#隔离复测)
+**四站部署** · [本地构建、TCR 内网拉取与离线导入](P54_Image_Delivery.md) · [三种模式和腾讯云公网 IP 内测](P53_Environments.md) · [README 快速部署](../README.md#docker-部署) · [Docker、Caddy、联机与优化服务](P52_Deployment.md) · [隔离复测](P52_Deployment.md#隔离复测)
 
 **当前开发版** · [P40–P50 集成、实测和外部条件](P40_P50_Integration.md) · [连续切换](P40_Switch.md) · [创作与推荐](P41_P46_P47_Creator.md) · [玩家与离线](P42_P45_Player.md) · [计分与联机](P44_P48_Services.md) · [Unity 实包](P50_Unity.md)
 

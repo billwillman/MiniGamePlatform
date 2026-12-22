@@ -2,6 +2,8 @@
 
 部署所需的两份演示站发行包和 SHA-256 清单位于 [Client/Samples/releases/](../Client/Samples/releases/)。入库范围为 Godot 的 `moonhop.zip` 和 Cocos 的 `pulse.zip`。保留包内许可。更新时用已通过试跑的版本替换并同步校验清单。原始引擎导出、编译中间文件和试跑缓存继续放在 `test-results/`。
 
+[镜像交付](P54_Image_Delivery.md) 使用 `Server/deploy/platform.sh` 和 `images.sh`。构建目标集中在 `docker-bake.hcl`，验收脚本为 `Server/tests/deployment/delivery.sh`。本地生成的运行包、镜像和校验清单放在 `test-results/` 或工作区外，不提交。发布包只包含明确列出的配置模板和运行文件。
+
 [三种运行模式](P53_Environments.md) 的入口为 `Server/deploy/platform.sh`。`environment.mjs` 统一校验构建与运行环境。`compose.staging.yaml`、`Caddyfile.staging` 和 `staging.env.example` 仅用于 IP 内测。正式清单使用 `compose.yaml` 和 `Caddyfile`。测试脚本在 `Server/tests/deployment/`。
 
 当前四站的 [Docker、Caddy 与独立服务](P52_Deployment.md) 归 `Server/deploy/`。`compose.env.example` 面向 Compose，`.env.example` 面向直接运行 Node。优化容器的依赖清单、Chromium 沙箱配置及上游声明归 `Server/deploy/worker/`。容器、代理复测和临时数据库覆盖配置归 `Server/tests/deployment/`。密钥、测试证书、部署机配置和数据卷留在仓库外。
