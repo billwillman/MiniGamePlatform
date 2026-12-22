@@ -2,13 +2,40 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+
+## 三种运行模式
+
+| 模式 | 访问入口 | 数据与邮件 |
+| --- | --- | --- |
+| `development` 本地开发 | `http://127.0.0.1:6500` 至 `6503`，只监听回环 | 本机 PostgreSQL、开发数据目录、文件信箱 |
+| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，按来源 IPv4 放行 | 独立的容器 PostgreSQL、游戏数据卷、文件信箱，无需域名、R2 或 Resend |
+| `production` 正式生产 | 四个不同的 HTTPS 域名 | 外部 TLS PostgreSQL、私有 R2、Resend，详见[正式部署](#docker-部署) |
+
+在仓库根目录执行。Linux 可用 [platform.sh](Server/deploy/platform.sh) 按 `APP_ENV` 选择模式。开发模式也可直接使用下方 pnpm 命令。三个模式的构建产物绑定不同地址，切换模式或修改服务器 IP 后需重新构建。
+
+### 腾讯云公网 IP 内测
+
+在 Linux CVM 安装 Docker Engine、Compose v2、OpenSSL 和脚本所需的 awk。准备服务器公网 IPv4、测试手机或电脑的**出口 IPv4** 和管理员出口 IPv4。腾讯云安全组只向测试者开放 TCP 6500、6502、6503，向管理员开放这三个端口和 6501。来源按单 IP 设置为 `/32`。不要开放数据库、优化服务和内部试跑端口。
+
+```sh
+# 以下是文档示例地址。运行前依次替换为服务器、测试者、管理员的真实 IPv4。
+export APP_ENV=staging
+sh Server/deploy/platform.sh init 192.0.2.40 192.0.2.41 192.0.2.42
+sh Server/deploy/platform.sh check
+sh Server/deploy/platform.sh up
+sh Server/deploy/platform.sh ps
+```
+
+`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。打开 `http://服务器公网IP:6500/` 试玩。6501 是运营，6502 是游戏资源，6503 是创作者中心。个人测试可以将测试者和管理员设为同一出口 IP。
+
+**HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** 来源限制不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[测试验证码、切换 IP、停止服务和复测](docs/P53_Environments.md)。
 
 ## 运行本机演示
 
 需要 Node.js 20.18 或更高版本、pnpm 10.32.1、Playwright Chromium 和支持 pg_trgm 的 PostgreSQL 17 工具。设置 `P9_PG_BIN` 指向 PostgreSQL 的 bin 目录。Windows x64 可用 [便携工具脚本](Common/Tools/p9-postgres.ps1) 准备到本地依赖目录。
 
-在仓库根目录运行以下命令。本地构建请留空 `VITE_PLAYER_ORIGIN` 和 `VITE_GAME_ORIGIN`。
+在仓库根目录运行以下命令。`APP_ENV` 设为 `development` 或保持未设置。本地构建请留空 `VITE_PLAYER_ORIGIN` 和 `VITE_GAME_ORIGIN`。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -25,11 +52,11 @@ pnpm run demo:p50
 
 首发面向中国内地用户。先确认备案主体、游戏类业务的前置审批要求和目标地域。小规模试运营建议从一台 **8 核 16 GB、100 GB SSD 的 x86_64 CVM** 和同地域的 **2 核 4 GB、50 GB 云 PostgreSQL 17** 起步。准备一个可管理 DNS 的域名，四站共用入口。公网带宽可先按 100 Mbps 峰值做预算，按实际回源量调整。以上是采购建议，尚未在腾讯云压测。
 
-**当前版本仍使用 Cloudflare R2 和 Resend。** 下方命令适用于现有运行时。在腾讯云 CVM 上部署也需要这两项服务。若计划全栈使用腾讯云，请先完成 COS、邮件推送 SES 和境内 CDN 的适配与验收，勿将腾讯云密钥填入 R2 或 Resend 配置。详见[腾讯云采购和上线清单](docs/P52_Deployment.md#腾讯云中国内地部署准备)。
+**当前版本仍使用 Cloudflare R2 和 Resend。** 下方命令适用于现有运行时。使用正式生产模式部署在腾讯云 CVM 上也需要这两项服务。无域名内测可先用上面的 `staging` 模式。若计划全栈使用腾讯云，请先完成 COS、邮件推送 SES 和境内 CDN 的适配与验收，勿将腾讯云密钥填入 R2 或 Resend 配置。详见[腾讯云采购和上线清单](docs/P52_Deployment.md#腾讯云中国内地部署准备)。
 
 ## Docker 部署
 
-从仓库根目录执行。使用 Linux Docker Engine 和 Compose v2，部署文件位于 [Server/deploy](Server/deploy/)。[完整部署与故障处理](docs/P52_Deployment.md) 包含私有 CA、独立优化服务、联机分片、回滚和隔离测试。
+本节用于 `production`。无域名测试请使用[公网 IP 内测](#腾讯云公网-ip-内测)。从仓库根目录执行。使用 Linux Docker Engine 和 Compose v2，部署文件位于 [Server/deploy](Server/deploy/)。[完整部署与故障处理](docs/P52_Deployment.md) 包含私有 CA、独立优化服务、联机分片、回滚和隔离测试。
 
 | 入口 | 示例域名 | Compose 变量 | 内部端口 |
 | --- | --- | --- | ---: |

@@ -2,6 +2,8 @@
 
 [根目录快速部署](../README.md#docker-部署) · [Compose](../Server/deploy/compose.yaml) · [Dockerfile](../Server/deploy/Dockerfile) · [Caddyfile](../Server/deploy/Caddyfile) · [上传优化](P51_Creator_Optimization.md)
 
+本文介绍 `production` 模式。只用公网 IPv4 内测请转到 [P53 三种运行模式](P53_Environments.md)，测试清单使用独立数据库和数据卷。
+
 本方案在一台 Linux 主机上部署四站、两个 HTTP 副本、联机裁判和独立优化进程。PostgreSQL、R2、Resend 由部署方提供。单宿主机、Caddy 和联机入口都有单点故障风险。正式多机容灾、异地恢复、真机容量和灰度需要在目标环境另验。
 
 ## 腾讯云中国内地部署准备
