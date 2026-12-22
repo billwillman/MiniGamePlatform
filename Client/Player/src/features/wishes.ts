@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import type { Wish, WishPage, WishState, WishView } from '@mini/contracts'
 import { locale, say } from '@mini/web-shared'
 import { button, node, notify, symbol } from './community-ui'
@@ -93,9 +94,9 @@ export function openWishes(section: HTMLElement, actor: string, login: () => voi
     const actions = node('div', 'wish-actions')
     actions.append(cancel, save)
     box.append(actions)
-    let nonce = crypto.randomUUID()
+    let nonce = newRequestId()
     box.oninput = () => {
-      nonce = crypto.randomUUID()
+      nonce = newRequestId()
     }
     box.onsubmit = async (e) => {
       e.preventDefault()
@@ -186,9 +187,9 @@ export function openWishes(section: HTMLElement, actor: string, login: () => voi
           const input = node('textarea')
           input.maxLength = 320
           input.placeholder = say('回复这个愿望', 'Reply to this wish')
-          let nonce = crypto.randomUUID()
+          let nonce = newRequestId()
           input.oninput = () => {
-            nonce = crypto.randomUUID()
+            nonce = newRequestId()
           }
           const send = button(
             say('发表回复', 'Send'),

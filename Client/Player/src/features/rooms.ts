@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import {
   orbitRules,
   type RoomLobby,
@@ -154,7 +155,7 @@ export function openRooms(section: HTMLElement, actor: string, login: () => void
       try {
         if (mode === 'watch') return await enter(code)
         if (!pending || pending.mode !== mode || (pending.mode === 'join' && pending.code !== code)) {
-          const params = { nonce: crypto.randomUUID(), game: orbitRules.id }
+          const params = { nonce: newRequestId(), game: orbitRules.id }
           pending = mode === 'join' ? { ...params, mode, code } : { ...params, mode }
         }
         const state = await api<RoomState>('/rooms', pending, actor)

@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { gameRoot } from '@mini/web-shared'
 import type { Identity, RallyClientAction, RallyFrame, RallyScope, RallyStatus } from '@mini/contracts'
 import { api, ApiError } from './player-api'
@@ -234,7 +235,7 @@ function connect(frame: HTMLIFrameElement, scope: RallyScope, port: MessagePort)
     ) {
       const body = {
         action: input.action,
-        nonce: crypto.randomUUID(),
+        nonce: newRequestId(),
         code: input.action === 'join' ? input.code : undefined,
       }
       accept(await request<RallyFrame>('', body))

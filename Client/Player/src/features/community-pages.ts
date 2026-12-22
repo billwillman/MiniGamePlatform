@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { reportWork, shareWork, updates } from './work-actions'
 import { audienceRatings, contentLabels } from '@mini/contracts'
 import { ratingName, labelNames, contentSummary } from '@mini/web-shared'
@@ -317,8 +318,8 @@ export class CommunityPages {
             params.set('lang', locale)
           }
           if (before) params.set('before', before)
-          if (import.meta.env.VITE_P50 === '1' && channel === 'recommended' && !before && term && this.actor && crypto.randomUUID) {
-            const id = crypto.randomUUID()
+          if (import.meta.env.VITE_P50 === '1' && channel === 'recommended' && !before && term && this.actor) {
+            const id = newRequestId()
             params.set('searchId', id)
             let clicked = false
             grid.addEventListener('click', (event) => {
@@ -796,7 +797,7 @@ export class CommunityPages {
         const body = text.value.trim()
         if (!body) throw Error(msg('请先填写评论'))
         if (!draft || draft.body !== body || draft.parent !== parent)
-          draft = { body, parent, request: crypto.randomUUID() }
+          draft = { body, parent, request: newRequestId() }
         await api(url, draft, this.actor)
         if (!mounted(section)) return
         reload()

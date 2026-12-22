@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { msg } from '@mini/web-shared'
 import type { Save, Activity } from '@mini/contracts'
 import type { Game } from '../feed/catalog'
@@ -35,7 +36,7 @@ export class LiveCard {
         .catch(() => {})
     })
   }
-  private card = crypto.randomUUID()
+  private card = newRequestId()
   private path: string
   private key: string
   private state: State = 'loading'

@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from './request-id'
 /** Host-only contract. Transport and consent belong to the host, never to game iframes. */
 export type Transport = 'ble' | 'lan'
 export type Topic = 'release' | 'friend' | 'match'
@@ -66,7 +67,7 @@ export class LocalDevice implements DeviceBridge {
       return
     }
     try {
-      this.me = crypto.randomUUID()
+      this.me = newRequestId()
       const channel = (this.channel = new BroadcastChannel(
         ['flipplay.sim.v1', this.scope, kind, code].join('/'),
       ))

@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import type { CreatorProject, CreatorVersion } from '@mini/contracts'
 import { button, field, node, notify, open, panel, request, run, workspace } from './ui'
 import { preview } from './preview'
@@ -253,7 +254,7 @@ export async function invitePage(token: string) {
   const note = node('textarea')
   note.rows = 4
   note.maxLength = 300
-  const ticket = crypto.randomUUID()
+  const ticket = newRequestId()
   const send = button(
     '提交试玩反馈',
     () =>

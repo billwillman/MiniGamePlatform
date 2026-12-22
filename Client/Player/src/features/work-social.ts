@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { isId, type Identity, type GameManifest } from '@mini/contracts'
 import { say } from '@mini/web-shared'
 import { api } from './player-api'
@@ -102,7 +103,7 @@ export function workSocial(work: Work, root: string) {
             async () => {
               if (!draft.trim()) return editor.focus()
               if (draft !== lastBody) {
-                token = crypto.randomUUID()
+                token = newRequestId()
                 lastBody = draft
               }
               editor.disabled = true
@@ -144,7 +145,7 @@ export function workSocial(work: Work, root: string) {
   }
   void refresh()
   return () => {
-    const nonce = crypto.randomUUID?.()
+    const nonce = newRequestId()
     if (nonce) void api(url, { kind: 'open', nonce }, undefined, true).catch(() => {})
     void account
       .then(() => {

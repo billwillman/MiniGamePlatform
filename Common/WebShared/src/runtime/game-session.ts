@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from './request-id'
 import { locale } from '../i18n/locale'
 import type {
   GameManifest,
@@ -265,7 +266,7 @@ export class GameSession {
     this.state = 'play'
     this.timed = challengeMs !== undefined
     const fresh = this.timed || this.game.takeover === 'fresh'
-    this.attempt = crypto.randomUUID()
+    this.attempt = newRequestId()
     this.channel?.send({
       type: 'run',
       context: import.meta.env.VITE_NEXT === '1' ? this.context() : undefined,

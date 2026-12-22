@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { say } from '@mini/web-shared'
 import { api } from './player-api'
 import { button, node, notify } from './community-ui'
@@ -96,10 +97,9 @@ export function measure(kind: 'first' | 'switch' | 'community') {
   return (state: string) => {
     if (sent || !['error', 'demo'].includes(state)) return
     sent = true
-    if (!crypto.randomUUID) return
     const payload = {
       kind,
-      nonce: crypto.randomUUID(),
+      nonce: newRequestId(),
       returning,
       ready: state === 'demo',
       elapsed: Math.min(120000, Math.round(performance.now() - start)),

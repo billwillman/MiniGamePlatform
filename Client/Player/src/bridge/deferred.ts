@@ -1,3 +1,4 @@
+import { requestId as newRequestId } from '@mini/web-shared'
 import { api, ApiError } from '../features/player-api'
 import { isId, type PlatformRequest, type Save } from '@mini/contracts'
 const ownerKey = 'flipplay.owner.v2'
@@ -68,7 +69,7 @@ export function mergeGuest(actor: string) {
 }
 export function postpone(data: Omit<Deferred, 'created'>) {
   if (!data.actor || !isId(data.game) || !data.run || !data.snapshot) return false
-  const key = queueKey + data.actor + '.' + data.run + '.' + (data.save ? 'save' : crypto.randomUUID())
+  const key = queueKey + data.actor + '.' + data.run + '.' + (data.save ? 'save' : newRequestId())
   try {
     const old = localStorage.getItem(key)
     if (!old && list(queueKey).length >= maxPending) return false
