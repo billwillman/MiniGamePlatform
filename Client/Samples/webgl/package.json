@@ -1,0 +1,12 @@
+{
+  "name": "@mini/webgl",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@mini/game-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.60"
+  }
+}

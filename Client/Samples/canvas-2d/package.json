@@ -1,0 +1,9 @@
+{
+  "name": "@mini/canvas-2d",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@mini/game-sdk": "workspace:*"
+  }
+}

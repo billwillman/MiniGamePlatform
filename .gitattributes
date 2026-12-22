@@ -1,0 +1,7 @@
+# Keep migration checksums and build inputs identical across Windows and Linux.
+* text=auto eol=lf
+*.sql text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+*.wasm binary

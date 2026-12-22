@@ -1,0 +1,14 @@
+{
+  "name": "@mini/creator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@mini/contracts": "workspace:*",
+    "@mini/web-shared": "workspace:*",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.6"
+  }
+}

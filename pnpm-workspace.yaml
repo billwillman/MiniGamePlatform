@@ -1,0 +1,12 @@
+packages:
+  - Admin
+  - Server
+  - Client/Player
+  - Client/Creator
+  - Common/WebShared
+  - Client/Samples/*
+  - Common/Contracts
+  - Common/GameSdk
+
+allowBuilds:
+  esbuild: true
