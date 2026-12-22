@@ -6,6 +6,28 @@ import { createHash, randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { firstScreenQuality } from '../src/modules/publishing/trial-quality.mjs'
 
+// Do not inherit database, mail or object-store credentials in the browser process.
+export function launchTrialBrowser(production) {
+  if (!production) return chromium.launch({ timeout: 10000 })
+  const env = Object.fromEntries(
+    [
+      'HOME',
+      'LANG',
+      'PATH',
+      'TMPDIR',
+      'XDG_RUNTIME_DIR',
+      'SystemRoot',
+      'TEMP',
+      'TMP',
+      'USERPROFILE',
+      'LOCALAPPDATA',
+    ]
+      .filter((k) => process.env[k])
+      .map((k) => [k, process.env[k]]),
+  )
+  return chromium.launch({ env, chromiumSandbox: true, timeout: 45000 })
+}
+
 export const constrainedProfile = Object.freeze({
   downloadKbps: 5000,
   uploadKbps: 1000,
@@ -190,7 +212,13 @@ if (process.argv[2] === '--studio-worker' && process.send) {
   else await finish()
 }
 
-export async function serveTrials(connectionString, origins, constrained, tls = false) {
+export async function serveTrials(
+  connectionString,
+  origins,
+  constrained,
+  tls = false,
+  heartbeat = () => {},
+) {
   const pool = new pg.Pool({
     connectionString,
     ...(tls ? { ssl: { rejectUnauthorized: true } } : {}),
@@ -225,7 +253,7 @@ export async function serveTrials(connectionString, origins, constrained, tls = 
           job.game,
           job.snapshot,
         ])
-        if (!browser?.isConnected()) browser = await chromium.launch({ timeout: 10000 })
+        if (!browser?.isConnected()) browser = await launchTrialBrowser(tls)
         if (active)
           output = await runTrial(
             browser,
@@ -260,7 +288,9 @@ export async function serveTrials(connectionString, origins, constrained, tls = 
   const loop = (async () => {
     while (active) {
       try {
-        if (!(await run())) await wait(550)
+        const busy = await run()
+        heartbeat()
+        if (!busy) await wait(550)
       } catch {
         if (active) {
           console.warn('Studio queue retry')

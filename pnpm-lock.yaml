@@ -123,6 +123,9 @@ importers:
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(pg@8.23.1)
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       hono:
         specifier: 4.13.9
         version: 4.13.9
@@ -143,6 +146,24 @@ importers:
         specifier: 8.18.2
         version: 8.18.2
       '@types/yauzl':
+        specifier: 3.4.0
+        version: 3.4.0
+
+  Server/deploy/worker:
+    dependencies:
+      '@playwright/test':
+        specifier: 1.58.2
+        version: 1.58.2
+      aws4fetch:
+        specifier: 1.0.20
+        version: 1.0.20
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      yauzl:
         specifier: 3.4.0
         version: 3.4.0
 

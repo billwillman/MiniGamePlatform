@@ -23,6 +23,11 @@
 **/*.local
 **/.local
 **/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.crt
+**/*.env
 **/*.dump
 **/*.log
 **/test-results

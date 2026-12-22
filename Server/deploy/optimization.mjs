@@ -1,9 +1,9 @@
 import pg from 'pg'
-import { chromium } from '@playwright/test'
+import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
-import { startWorker, runTrial, serveTrials } from './trials.mjs'
+import { startWorker, runTrial, serveTrials, launchTrialBrowser } from './trials.mjs'
 import { optimizePackage, sha, Unsupported } from './engine-package.mjs'
 import { LocalStore, R2Store } from '../dist-p50/optimizer.mjs'
 
@@ -90,7 +90,7 @@ async function complete(pool, job, pack, { report, screenshot }) {
   }
 }
 
-async function serve({ connectionString, origins, root, constrained }) {
+async function serve({ connectionString, origins, root, constrained, heartbeat = () => {} }) {
   const store = root
     ? new LocalStore(root)
     : new R2Store(
@@ -120,7 +120,7 @@ async function serve({ connectionString, origins, root, constrained }) {
         [job.source, job.lease, sha(token), pack.files],
       )
       if (!testing.rowCount) return
-      if (!browser?.isConnected()) browser = await chromium.launch({ timeout: 10000 })
+      if (!browser?.isConnected()) browser = await launchTrialBrowser(!root)
       const result = await runTrial(
         browser,
         origins,
@@ -168,6 +168,7 @@ async function serve({ connectionString, origins, root, constrained }) {
     while (active) {
       try {
         const job = await claim(pool)
+        heartbeat()
         if (job) {
           idle = 200
           await processJob(job)
@@ -213,12 +214,37 @@ if (process.argv[2] === '--service') {
     throw Error('Four distinct HTTPS origins required')
   for (const key of ['ACCOUNT', 'BUCKET', 'ACCESS_KEY', 'SECRET_KEY']) env('R2_' + key)
   const connectionString = database.toString()
-  const stop = await serve({ connectionString, origins, constrained: true })
-  const stopTrials = await serveTrials(connectionString, origins, true, true)
-  let closing = false
+  // Fail before leasing a creator job if the runtime cannot start a sandboxed browser.
+  const probe = await launchTrialBrowser(true)
+  await probe.close()
+  let lastTrial = Date.now(),
+    lastOptimizer = Date.now(),
+    closing = false
+  const stop = await serve({
+    connectionString,
+    origins,
+    constrained: true,
+    heartbeat: () => {
+      lastOptimizer = Date.now()
+    },
+  })
+  const stopTrials = await serveTrials(connectionString, origins, true, true, () => {
+    lastTrial = Date.now()
+  })
+  const health = createServer((req, res) => {
+    if (req.method !== 'GET' || req.url !== '/readyz') return res.writeHead(404).end()
+    const ready = !closing && Date.now() - lastTrial < 90000 && Date.now() - lastOptimizer < 250000
+    res
+      .writeHead(ready ? 200 : 503, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ ready }))
+  })
+  health.listen(5395, '127.0.0.1')
+  await once(health, 'listening')
+  console.log('Trial and optimization queues ready')
   const close = async () => {
     if (closing) return
     closing = true
+    health.close()
     await Promise.all([stop(), stopTrials()])
   }
   process.once('SIGINT', close)

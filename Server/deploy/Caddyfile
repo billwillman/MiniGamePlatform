@@ -1,42 +1,66 @@
-# Private ingress example for two replicas named origin-a and origin-b.
-# The load balancer probes each public Host on its corresponding internal port.
+{
+	admin off
+	skip_install_trust
+	http_port {$CADDY_HTTP_PORT:80}
+	default_bind {$CADDY_BIND:0.0.0.0}
+}
+
+# Check the same virtual host as the client. No cache, response rewriting or
+# automatic compression here: the game service already emits Brotli chunks.
 (backend) {
- reverse_proxy origin-a:{args[0]} origin-b:{args[0]} {
-  lb_policy round_robin
-  health_uri /readyz
-  health_headers {
-   Host {args[1]}
-  }
-  health_interval 10s
-  health_timeout 4s
-  health_fails 2
-  health_passes 2
- }
+	reverse_proxy {args[1]} {args[2]} {
+		header_up -X-FlipPlay-Route
+		lb_policy round_robin
+		lb_try_duration 2s
+		lb_retry_match {
+			method GET HEAD
+		}
+		health_uri /readyz
+		health_headers {
+			Host {args[0]}
+		}
+		health_interval 5s
+		health_timeout 3s
+		health_fails 2
+		health_passes 1
+		transport http {
+			compression off
+			dial_timeout 2s
+			response_header_timeout 100s
+		}
+	}
 }
-play.staging.example {
- @preview {
-  method GET
-  path /api/v1/player/*
-  header X-FlipPlay-Route canary
- }
- handle @preview {
-  reverse_proxy origin-c:5390 origin-a:5390 origin-b:5390 {
-   lb_policy first
-   health_uri /readyz
-   health_headers {
-    Host play.staging.example
-   }
-   health_interval 5s
-   health_timeout 3s
-  }
- }
- handle {
-  import backend 5390 play.staging.example
- }
+
+https://{$PLAYER_HOST} {
+	@room {
+		path /api/v1/player/rooms/realtime
+		header Upgrade websocket
+	}
+	handle @room {
+		reverse_proxy {$ROOM_SERVICE:realtime:5394} {
+			header_up -X-FlipPlay-Route
+			health_uri /readyz
+			health_interval 5s
+			health_timeout 3s
+			stream_close_delay 30s
+		}
+	}
+	handle {
+		import backend {$PLAYER_HOST} {$PLAYER_A:origin-a:5390} {$PLAYER_B:origin-b:5390}
+	}
 }
-admin.staging.example {
- import backend 5391 admin.staging.example
+
+https://{$ADMIN_HOST} {
+	import backend {$ADMIN_HOST} {$ADMIN_A:origin-a:5391} {$ADMIN_B:origin-b:5391}
 }
-games.staging.example {
- import backend 5392 games.staging.example
+
+https://{$GAME_HOST} {
+	import backend {$GAME_HOST} {$GAME_A:origin-a:5392} {$GAME_B:origin-b:5392}
+}
+
+https://{$CREATOR_HOST} {
+	request_body {
+		max_size 64MiB
+	}
+	import backend {$CREATOR_HOST} {$CREATOR_A:origin-a:5393} {$CREATOR_B:origin-b:5393}
 }

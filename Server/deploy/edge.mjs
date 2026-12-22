@@ -1,5 +1,5 @@
 import { assignment } from './rollout.mjs'
-// Bind this Worker to the three proxied public hostnames, with upstream cache bypass.
+// Bind this Worker to the four proxied public hostnames, with upstream cache bypass.
 // A cached release is useful only after a successful, current ETag check at the origin.
 export async function distribute(request, cache, upstream, defer) {
   const { pathname, search } = new URL(request.url)

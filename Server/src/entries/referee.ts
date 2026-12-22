@@ -9,11 +9,13 @@ const origin = process.env.P9_PLAYER_ORIGIN
 if (!origin || !process.env.P9_DATABASE_URL) throw Error('Missing referee configuration')
 const pool = new pg.Pool({
   connectionString: process.env.P9_DATABASE_URL,
+  ...(process.env.P9_REFEREE_TLS === '1' ? { ssl: { rejectUnauthorized: true } } : {}),
   max: 6,
   connectionTimeoutMillis: 2500,
   statement_timeout: 2500,
 })
 pool.on('error', () => console.error('Referee database disconnected'))
+if (process.env.P9_REFEREE_TLS === '1') await pool.query('SELECT 1')
 const distributed = import.meta.env.VITE_P50 === '1' && process.env.P50_SHARD !== undefined
 const shard = Number(process.env.P50_SHARD)
 const arena = new Comet(

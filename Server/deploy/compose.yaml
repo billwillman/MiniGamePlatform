@@ -1,0 +1,122 @@
+name: flipplay
+
+x-build: &build
+  context: ../..
+  dockerfile: Server/deploy/Dockerfile
+  args:
+    VITE_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
+    VITE_GAME_ORIGIN: https://${GAME_HOST:?set GAME_HOST}
+
+x-storage: &storage
+  P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
+  P9_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
+  P9_ADMIN_ORIGIN: https://${ADMIN_HOST:?set ADMIN_HOST}
+  P9_GAME_ORIGIN: https://${GAME_HOST:?set GAME_HOST}
+  P9_CREATOR_ORIGIN: https://${CREATOR_HOST:?set CREATOR_HOST}
+  P9_R2_ACCOUNT: ${P9_R2_ACCOUNT:?set P9_R2_ACCOUNT}
+  P9_R2_BUCKET: ${P9_R2_BUCKET:?set P9_R2_BUCKET}
+  P9_R2_ACCESS_KEY: ${P9_R2_ACCESS_KEY:?set P9_R2_ACCESS_KEY}
+  P9_R2_SECRET_KEY: ${P9_R2_SECRET_KEY:?set P9_R2_SECRET_KEY}
+
+x-api: &api
+  <<: *storage
+  P9_OPERATOR_KEY: ${P9_OPERATOR_KEY:?set P9_OPERATOR_KEY}
+  P27_STAFF: ${P27_STAFF:-}
+  P9_RESEND_KEY: ${P9_RESEND_KEY:?set P9_RESEND_KEY}
+  P9_MAIL_FROM: ${P9_MAIL_FROM:?set P9_MAIL_FROM}
+  P9_POOL: ${P9_POOL:-8}
+  P9_MAX_ACTIVE: ${P9_MAX_ACTIVE:-128}
+  P9_MAIL_PER_MINUTE: ${P9_MAIL_PER_MINUTE:-20}
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 35s
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  migrate:
+    image: &api-image flipplay-api:${IMAGE_TAG:-local}
+    pull_policy: never
+    restart: 'no'
+    command: ['node', 'Server/dist-p50/staging.mjs', '--migrate']
+    environment:
+      P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
+    healthcheck:
+      disable: true
+
+  origin-a:
+    <<: *service
+    image: *api-image
+    build:
+      <<: *build
+      target: api
+    environment:
+      <<: *api
+      P9_INSTANCE: origin-a
+
+  origin-b:
+    <<: *service
+    image: *api-image
+    pull_policy: never
+    environment:
+      <<: *api
+      P9_INSTANCE: origin-b
+
+  realtime:
+    <<: *service
+    image: flipplay-realtime:${IMAGE_TAG:-local}
+    build:
+      <<: *build
+      target: realtime
+    environment:
+      P9_DATABASE_URL: ${P9_DATABASE_URL:?set P9_DATABASE_URL}
+      P9_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
+
+  optimizer:
+    <<: *service
+    image: flipplay-optimizer:${IMAGE_TAG:-local}
+    build:
+      <<: *build
+      target: optimizer
+    environment: *storage
+    shm_size: 1gb
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 384
+    stop_grace_period: 4m
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./worker/seccomp.json
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      caddy:
+        condition: service_started
+      origin-a:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      PLAYER_HOST: ${PLAYER_HOST:?set PLAYER_HOST}
+      ADMIN_HOST: ${ADMIN_HOST:?set ADMIN_HOST}
+      GAME_HOST: ${GAME_HOST:?set GAME_HOST}
+      CREATOR_HOST: ${CREATOR_HOST:?set CREATOR_HOST}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

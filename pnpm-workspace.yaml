@@ -1,6 +1,7 @@
 packages:
   - Admin
   - Server
+  - Server/deploy/worker
   - Client/Player
   - Client/Creator
   - Common/WebShared

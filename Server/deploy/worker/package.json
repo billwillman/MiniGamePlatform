@@ -1,0 +1,13 @@
+{
+  "name": "@mini/optimizer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@playwright/test": "1.58.2",
+    "aws4fetch": "1.0.20",
+    "fflate": "0.8.4",
+    "pg": "8.23.1",
+    "yauzl": "3.4.0"
+  }
+}

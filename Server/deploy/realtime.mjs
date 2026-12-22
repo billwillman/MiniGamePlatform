@@ -4,7 +4,7 @@ import { request } from 'node:http'
 import { dirname, join } from 'node:path'
 
 // A slot owns a distinct child. Retain only the latest serializable checkpoint per room.
-export async function startReferee(entry, database, origin) {
+export async function startReferee(entry, database, origin, tls = false) {
   const distributed = dirname(entry).endsWith('dist-p50')
   const slots = Array.from({ length: distributed ? 2 : 1 }, () => ({
     port: 0,
@@ -25,6 +25,7 @@ export async function startReferee(entry, database, origin) {
         SystemRoot: process.env.SystemRoot,
         P9_DATABASE_URL: database,
         P9_PLAYER_ORIGIN: origin,
+        ...(tls ? { P9_REFEREE_TLS: '1', NODE_EXTRA_CA_CERTS: process.env.NODE_EXTRA_CA_CERTS } : {}),
         ...(distributed ? { P50_SHARD: String(i) } : {}),
       },
     })
