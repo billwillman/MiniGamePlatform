@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#101113" />
+    <title>FlipPlay · 好友联测</title>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="/">
+          <svg width="36" height="30" aria-hidden="true" viewBox="0 0 48 40" fill="#c2ff45">
+            <path d="M8 4q1-3 5-2l5 3-7 30-7 3q-4 1-3-3z" />
+            <path
+              fill-rule="evenodd"
+              d="M23 3Q24 0 28 2L46 16Q50 20 44 23L19 38Q13 41 15 34ZM29 13L26 26L36 20Z"
+            />
+          </svg>
+          FlipPlay
+        </a>
+        <b>好友联测</b>
+        <span class="grow" id="account"></span>
+        <a href="/">返回玩家站</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="notice" role="status" hidden></p>
+      <div id="workspace">正在检查试玩邀请…</div>
+    </main>
+    <dialog aria-labelledby="heading">
+      <div class="bar">
+        <h2 class="grow" id="heading"></h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="panel"></div>
+      <p id="feedback" role="alert" hidden></p>
+      <div id="actions" class="bar"></div>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

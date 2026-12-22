@@ -55,6 +55,14 @@ for (const root of next ? ['Admin', 'Client/Creator'] : ['Admin'])
   })
 if (mode !== 'admin') {
   execFileSync(process.execPath, ['Common/Tools/workspace.mjs', 'build'], { stdio: 'inherit' })
+  // Publish just the invitation viewer on the player origin, without the studio dashboard.
+  if (p50)
+    await build({
+      ...options,
+      root: 'Client/Creator/invite',
+      base: './',
+      build: { target: 'es2022', outDir: '../../Player/' + outDir + '/playtest', emptyOutDir: true },
+    })
   await build({
     ...options,
     root: 'Server',

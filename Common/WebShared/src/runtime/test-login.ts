@@ -15,7 +15,7 @@ export function testLogin(
   const title = document.createElement('h2')
   title.textContent = existingEmail
     ? say('设置内测密码', 'Set test password')
-    : say('内测账号', 'Test account')
+    : say('创作者登录', 'Creator sign-in')
   if (!player) form.append(title)
   const hint = document.createElement('small')
   hint.textContent = say(
@@ -53,7 +53,7 @@ export function testLogin(
   toggle.className = player ? 'social-secondary' : ''
   toggle.type = 'button'
   form.append(error, submit)
-  if (!existingEmail) form.append(toggle)
+  if (player && !existingEmail) form.append(toggle)
   let mode: Action = existingEmail ? 'setup' : 'login'
   function refresh() {
     const login = mode === 'login'

@@ -81,18 +81,19 @@ async function connect(connectionString) {
 }
 
 async function queue(app, root, db, count) {
-  const [, admin, , studio] = app.origins
-  const author = await login(root, studio, 'artist')
+  const [player, admin, , studio] = app.origins
+  const applicant = await login(root, player, 'artist')
   const staff = {
     authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim(),
   }
   const path = '/api/v1/admin/operations/creators'
-  await request(studio, api + '/creator/apply', author, { reason: '本地恢复验收样例' })
+  await request(player, api + '/creator/apply', applicant, { reason: '本地恢复验收样例' })
   const {
     data: { items },
   } = await request(admin, path, staff)
-  const row = items.find((p) => p.id === author['x-player'])
+  const row = items.find((p) => p.id === applicant['x-player'])
   await request(admin, path + '/' + row.id, staff, { revision: row.revision, status: 'active' })
+  const author = await login(root, studio, 'artist')
   const files = unzipSync(await readFile('Server/dist-p27/samples/skyline.zip'))
   const original = JSON.parse(Buffer.from(files['game.json']))
   for (let n = 0; n < count; n++) {

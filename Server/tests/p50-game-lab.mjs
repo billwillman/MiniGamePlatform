@@ -50,11 +50,12 @@ export async function gameLab(root, { constrained = false } = {}) {
     const ops = {
       authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim(),
     }
-    const owner = await login(creator, 'games-lab')
-    await call(creator, account + '/creator/apply', owner, { reason: '独立引擎与游戏服务本地自测' })
+    const applicant = await login(player, 'games-lab')
+    await call(player, account + '/creator/apply', applicant, { reason: '独立引擎与游戏服务本地自测' })
     const authors = '/api/v1/admin/operations/creators'
-    const author = (await call(admin, authors, ops)).items.find((a) => a.id === owner['x-player'])
+    const author = (await call(admin, authors, ops)).items.find((a) => a.id === applicant['x-player'])
     await call(admin, authors + '/' + author.id, ops, { revision: author.revision, status: 'active' })
+    const owner = await login(creator, 'games-lab')
     await call(creator, '/api/v1/creator/terms', owner, { version: 'lab-v1', accepted: true })
     return { app, account, rooms, player, admin, creator, login, owner, ops, call }
   } catch (error) {

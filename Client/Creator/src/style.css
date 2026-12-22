@@ -189,9 +189,11 @@ button.primary:hover {
   font-size: 17px;
   max-width: 24em;
 }
-.application {
-  max-width: 520px;
-  margin: 7vh auto;
+.lead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 .layout {
   display: grid;

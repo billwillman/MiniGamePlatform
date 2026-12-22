@@ -107,7 +107,10 @@ export async function verifyPlatformBrowser({ browser, origin, cookie }) {
     await page.locator('#board .platform-entry').tap()
     const sheet = page.locator('#platform-details')
     await sheet.getByText('海岸试飞', { exact: false }).waitFor()
-    await sheet.locator('select').selectOption('rings')
+    await sheet
+      .locator('select')
+      .filter({ has: page.locator('option[value="rings"]') })
+      .selectOption('rings')
     await sheet.getByText('个人最佳', { exact: false }).waitFor()
     await page.setViewportSize({ width: 568, height: 320 })
     assert.ok(

@@ -69,9 +69,10 @@
 | 许愿与审核 | `Client/Player/src/features/wishes.ts`、`Admin/src/features/wishes.ts` | 玩家提交与投票、运营队列与审核反馈，样式各自放在同目录 |
 | 许愿服务 | `Server/src/entries/wishes.ts`、`Server/src/modules/wishes/` | HTTP 路由与业务事务分开，契约归 `Common/Contracts/src/api/v1/wishes.ts` |
 | 平台语言 | `Common/WebShared/src/i18n/` | 语言设置、共用文案和语言切换样式，用户内容保留原文 |
-| 创作者中心 | `Client/Creator/src/` | 独立登录、申请、上传、版本对比、预览和分享 |
+| 创作者中心 | `Client/Creator/src/` | 审核通过后的独立登录、上传、版本对比、预览和分享 |
+| 好友试玩 | `Client/Creator/invite/` | 复用预览组件，独立构建到玩家站 `/playtest/`，仅使用邀请授权的接口 |
 | 作者审批、作品推荐、举报与分析 | `Admin/src/features/` | 仅运营站使用，创作者不持有运营凭据 |
-| 玩家资料、发现、社区与推荐偏好 | `Client/Player/src/features/` | 个人页、社交和偏好交互，社交与游戏榜单各自管理 |
+| 玩家资料、发现、社区与推荐偏好 | `Client/Player/src/features/` | 个人页、创作者申请、社交和偏好交互，社交与游戏榜单各自管理 |
 | 离线页和缓存 | `Client/Player/playback.html`、`Client/Player/src/cache/`、`Common/Tools/offline.mjs` | 仅打包许可的内置游戏并生成离线页面清单 |
 | 平台能力与服务端接口 | `Common/Contracts/src/api/v1/`、`Server/src/entries/`、`Server/src/modules/` | 契约、路由、账号、发布、社交、SDK 和推荐逻辑 |
 | 选中、滑动、回看游戏卡片 | `Client/Player/src/feed/` | 手势、卡片窗口、封面和焦点 |

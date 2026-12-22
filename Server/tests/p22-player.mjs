@@ -45,15 +45,16 @@ try {
   const staff = {
     authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim(),
   }
-  const [owner, reader, b] = await Promise.all([
-    login(creator, 'studio'),
+  const [applicant, reader, b] = await Promise.all([
+    login(player, 'player'),
     login(player, 'reader'),
     login(player, 'visitor'),
   ])
   const creators = '/api/v1/admin/operations/creators'
-  await send(creator, '/api/v1/player/creator/apply', owner, { reason: '测试玩家体验' })
-  const row = (await send(admin, creators, staff)).items.find((v) => v.id === owner['x-player'])
+  await send(player, '/api/v1/player/creator/apply', applicant, { reason: '测试玩家体验' })
+  const row = (await send(admin, creators, staff)).items.find((v) => v.id === applicant['x-player'])
   await send(admin, creators + '/' + row.id, staff, { revision: row.revision, status: 'active' })
+  const owner = await login(creator, 'studio')
   const id = 'trial-' + randomUUID()
   const source = unzipSync(await readFile('Server/dist-p27/samples/canvas-2d.zip'))
   const game = '/api/v1/creator/games/' + id

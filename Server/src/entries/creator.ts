@@ -34,6 +34,8 @@ export function createCreatorRoutes(
   creator.use('*', async (c, next) => {
     const origin = c.req.header('origin')
     if (origin && origin !== origins[3]) throw new Problem('来源不可用', 403)
+    // Authorize before buffering ZIPs or videos. Handlers still verify game ownership.
+    await access.requireCreator(c)
     const clip =
       import.meta.env.VITE_P50 === '1' &&
       c.req.path.endsWith('/video') &&

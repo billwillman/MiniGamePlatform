@@ -27,7 +27,7 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
     )
     assert.equal(status, expected, action + ' expected ' + expected + ', got ' + status)
   }
-  async function form(tab, action, address, secret) {
+  async function form(tab, action, address, secret, expected = 200) {
     const card = tab.locator('form').filter({ has: tab.locator('input[type=password]') })
     if (action === 'register') await card.getByText('注册内测账号').click()
     if (action !== 'setup') await card.locator('input[type=email]').fill(address)
@@ -44,7 +44,12 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
     const response = tab.waitForResponse((r) => r.url().endsWith(base + action))
     await card.locator('button[type=submit]').click()
     const res = await response
-    assert.equal(res.status(), 200, action)
+    assert.equal(res.status(), expected, action)
+    if (expected !== 200) {
+      assert.equal(await res.headerValue('set-cookie'), null)
+      await card.getByRole('alert').waitFor()
+      return
+    }
     await card.waitFor({ state: 'detached' })
   }
   try {
@@ -78,16 +83,22 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
 
     await page.goto(creator)
     assert.equal((await me(page)).player, null)
-    await form(page, 'login', email, password)
-    assert.equal((await me(page)).player.id, id)
-    await post(page, 'setup', fields, 409)
+    await page.getByRole('heading', { name: '创作者登录' }).waitFor()
+    await page.screenshot({ path: 'test-results/access/creator-signin.png' })
+    assert.equal(await page.getByText('注册内测账号').count(), 0)
+    await post(page, 'register', fields, 404)
+    await post(page, 'setup', fields, 404)
+    await post(page, 'creator/apply', { reason: '错误站点' }, 404)
+    await form(page, 'login', email, password, 403)
+    await page.getByText('请先在玩家站申请成为创作者', { exact: true }).waitFor()
+    assert.equal((await me(page)).player, null)
     await page.goto(player)
     assert.equal((await me(page)).player.id, id)
     const rows = await database.query('SELECT salt,derived FROM staging_passwords WHERE owner=$1', [id])
     assert.equal(rows.rows.length, 1)
     assert.equal(rows.rows[0].salt.length, 32)
     assert.equal(rows.rows[0].derived.length, 64)
-    console.log('PASS creator and player use the same account with separate cookies')
+    console.log('PASS creator site has no registration, setup, application or unapproved login')
 
     // Simulate a previously signed-in staging account with no password yet.
     const legacy = { email: 'legacy@example.test', password: randomBytes(16).toString('hex') }
@@ -112,7 +123,17 @@ export async function verifyPasswords({ browser, page, player, creator, env, ent
     await post(desktop, 'login', { email: legacy.email, password: updated }, 200)
     assert.equal((await me(desktop)).player.id, previous)
     console.log('PASS old account preserved through setup and console reset, old session revoked')
-    return id
+    return {
+      id,
+      async signIn(expected = 200) {
+        await form(page, 'login', email, password, expected)
+        const identity = await me(page)
+        if (expected === 200) {
+          assert.equal(identity.player.id, id)
+          await page.getByText('我的作品', { exact: true }).waitFor()
+        } else assert.equal(identity.player, null)
+      },
+    }
   } finally {
     await database.end()
     await desktop.close()

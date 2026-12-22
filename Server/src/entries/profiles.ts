@@ -69,14 +69,19 @@ export function profileRoutes(db: Database, access: Access) {
       rev = body?.revision
     if (!['active', 'suspended', 'rejected'].includes(status) || !Number.isSafeInteger(rev))
       throw new Problem('无效审批', 400)
-    const { rows } = await db.execute(sql`WITH changed AS (
+    return db.transaction(async (tx) => {
+      const { rows } = await tx.execute(sql`WITH changed AS (
     UPDATE creator_profiles SET status=${status},updated=now(),revision=revision+1
       WHERE owner=${id} AND revision=${rev} AND ((status='pending' AND ${status} IN ('active','rejected'))
       OR (status='active' AND ${status}='suspended') OR (status='suspended' AND ${status}='active'))
       RETURNING owner,status,revision)
       INSERT INTO creator_audit(owner,status,revision,actor) SELECT owner,status,revision,${operator} FROM changed RETURNING status,revision`)
-    if (!rows.length) throw new Problem('申请已处理或审批无效，请刷新', 409)
-    return c.json(rows[0])
+      if (!rows.length) throw new Problem('申请已处理或审批无效，请刷新', 409)
+      // A separate statement sees grants committed while the status update waited for a login.
+      if (status === 'suspended')
+        await tx.execute(sql`DELETE FROM player_sessions WHERE owner=${id} AND digest LIKE 'creator:%'`)
+      return c.json(rows[0])
+    })
   })
   return { api, ops }
 }

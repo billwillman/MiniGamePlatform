@@ -47,21 +47,25 @@ try {
   }
   const auth = { authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim() }
   const account = '/api/v1/player'
-  const { result: code } = await send(creator, account + '/code', {}, { email: 'moon@example.test' })
-  const { result: user, cookie } = await send(
-    creator,
-    account + '/login',
-    {},
-    {
-      id: code.id,
-      code: await readFile(join(root, 'mail', code.file), 'utf8'),
-    },
-  )
-  const owner = { cookie, 'x-player': user.player.id }
-  await send(creator, account + '/creator/apply', owner, { reason: '引擎首屏试跑' })
+  async function login(site) {
+    const { result: code } = await send(site, account + '/code', {}, { email: 'moon@example.test' })
+    const { result: user, cookie } = await send(
+      site,
+      account + '/login',
+      {},
+      {
+        id: code.id,
+        code: await readFile(join(root, 'mail', code.file), 'utf8'),
+      },
+    )
+    return { cookie, 'x-player': user.player.id }
+  }
+  const applicant = await login(player)
+  await send(player, account + '/creator/apply', applicant, { reason: '引擎首屏试跑' })
   const ops = '/api/v1/admin/operations/creators'
-  const row = (await send(admin, ops, auth)).result.items.find((x) => x.id === user.player.id)
+  const row = (await send(admin, ops, auth)).result.items.find((x) => x.id === applicant['x-player'])
   await send(admin, ops + '/' + row.id, auth, { status: 'active', revision: row.revision })
+  const owner = await login(creator)
 
   async function check(name, path) {
     const archive = await readFile(path)

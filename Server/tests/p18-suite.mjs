@@ -43,7 +43,7 @@ async function login(site, who) {
   assert.equal(r.status, 200)
   const user = await r.json(),
     cookie = r.headers.get('set-cookie').split(';')[0]
-  const profile = await send(site, account + '/profile', { cookie })
+  const profile = await send(site, account + '/me', { cookie }).then((r) => r.player)
   assert.equal(profile.id, user.player.id)
   return { cookie, id: profile.id }
 }
@@ -64,10 +64,13 @@ try {
   await send(admin, pending, {}, undefined, 401)
   await send(creator, '/api/v1/creator/games', {}, undefined, 401)
   const author = async (name) => {
-    const user = await login(creator, name),
-      auth = { cookie: user.cookie }
-    await send(creator, '/api/v1/creator/games', auth, undefined, 403)
-    const submitted = await send(creator, account + '/creator/apply', auth, { reason: '测试作品申请' })
+    const user = await login(player, name)
+    const submitted = await send(
+      player,
+      account + '/creator/apply',
+      { cookie: user.cookie },
+      { reason: '测试作品申请' },
+    )
     assert.equal(submitted.creator, 'pending')
     const row = (await send(admin, pending, headers)).items.find((v) => v.id === user.id)
     const path = pending + '/' + row.id
@@ -78,11 +81,12 @@ try {
     )
     assert.equal(results.filter((r) => r === 200).length, 1)
     assert.equal(results.filter((r) => r === 409).length, 7)
+    const auth = { cookie: (await login(creator, name)).cookie }
     await send(creator, '/api/v1/creator/games', auth)
     const rev = await send(admin, path, headers, { status: 'suspended', revision: row.revision + 1 })
-    await send(creator, '/api/v1/creator/games', auth, undefined, 403)
+    await send(creator, '/api/v1/creator/games', auth, undefined, 401)
     await send(admin, path, headers, { status: 'active', revision: rev.revision })
-    return user
+    return login(creator, name)
   }
   const owner = await author('alice'),
     other = await author('bob')

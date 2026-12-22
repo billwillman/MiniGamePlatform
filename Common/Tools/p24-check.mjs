@@ -49,12 +49,13 @@ let browser
 try {
   await mkdir(dir, { recursive: true })
   const auth = { authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim() }
-  const owner = await login(creator, 'creator')
-  await send(creator, account + '/creator/apply', owner, { reason: '接入测试申请' })
+  const applicant = await login(player, 'creator')
+  await send(player, account + '/creator/apply', applicant, { reason: '接入测试申请' })
   const ops = '/api/v1/admin/operations/creators'
   const { items } = await send(admin, ops, auth)
-  const row = items.find((x) => x.id === owner['x-player'])
+  const row = items.find((x) => x.id === applicant['x-player'])
   await send(admin, ops + '/' + row.id, auth, { status: 'active', revision: row.revision })
+  const owner = await login(creator, 'creator')
   browser = await chromium.launch()
   const ctx = await browser.newContext({
     isMobile: true,

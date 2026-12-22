@@ -7,6 +7,7 @@ import type { Accounts } from './accounts'
 import { Problem } from '../publishing/problem'
 
 export class Access {
+  private readonly creators = new WeakMap<Context, string>()
   constructor(
     private db: Database,
     private accounts: Accounts,
@@ -26,13 +27,15 @@ export class Access {
     return id
   }
   async requireCreator(c: Context) {
-    const id = await this.requirePlayer(c)
-    if (
-      !(await this.db.execute(sql`select 1 from creator_profiles where owner=${id} and status='active'`))
-        .rows.length
-    )
-      throw new Problem('请先开通创作者权限', 403)
-    return id
+    const cached = this.creators.get(c)
+    if (cached) return cached
+    const token = getCookie(c, 'flipplay_' + new URL(c.req.url).port)
+    const current = token && (await this.accounts.user(token, true))
+    const expected = c.req.header('x-player')
+    if (!current || (expected !== undefined && expected !== current.id))
+      throw new Problem('请使用已通过审核的创作者账号登录', 401)
+    this.creators.set(c, current.id)
+    return current.id
   }
   async requireOwner(c: Context, gameId: string) {
     const id = await this.requireCreator(c)

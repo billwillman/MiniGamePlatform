@@ -60,7 +60,14 @@ export async function api<T>(
   challengeAvailable = response.headers.get('x-flipplay-challenge') === '1'
   operationsAvailable = response.headers.get('x-flipplay-api') === '2'
   if (!response.ok) {
-    if (staging && response.status === 401 && sentKey && key === sentKey && admin && path !== '/login') {
+    if (
+      import.meta.env.VITE_P50 === '1' &&
+      response.status === 401 &&
+      sentKey &&
+      key === sentKey &&
+      admin &&
+      path !== '/login'
+    ) {
       setKey('')
       window.dispatchEvent(new Event('admin-expired'))
     }
@@ -76,7 +83,7 @@ export async function signOut() {
 }
 export async function library(): Promise<Project[]> {
   if (key) return api('/games')
-  if (staging) return []
+  if (import.meta.env.VITE_P50 === '1') return []
   const catalog = await api('/catalog')
   if (!isCatalog(catalog)) throw Error(msg('无法读取游戏库'))
   return catalog.games.map((g) => ({

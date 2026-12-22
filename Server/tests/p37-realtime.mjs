@@ -58,11 +58,12 @@ try {
   sql = new pg.Client({ connectionString: app.pg.url })
   await sql.connect()
   const ops = { authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim() }
-  const owner = await login(creator, 'comet-author')
-  await call(creator, account + '/creator/apply', owner, { reason: '实时联机压力测试' })
+  const applicant = await login(player, 'comet-author')
+  await call(player, account + '/creator/apply', applicant, { reason: '实时联机压力测试' })
   const authors = '/api/v1/admin/operations/creators'
-  const author = (await call(admin, authors, ops)).items.find((a) => a.id === owner['x-player'])
+  const author = (await call(admin, authors, ops)).items.find((a) => a.id === applicant['x-player'])
   await call(admin, authors + '/' + author.id, ops, { revision: author.revision, status: 'active' })
+  const owner = await login(creator, 'comet-author')
   async function publish(id, slow = false) {
     const bytes = await readFile('Server/dist-p39/samples/comet-dash.zip')
     const files = unzipSync(bytes)

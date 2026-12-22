@@ -103,6 +103,7 @@ export async function request<T>(path: string, data?: object): Promise<T> {
     }
   }
   if (!response.ok) {
+    if (response.status === 401 && actor) window.dispatchEvent(new Event('creator-session-ended'))
     const result = await response.json().catch(() => ({}))
     throw Error(msg(result.error || '请求失败，请刷新后重试'))
   }
@@ -117,6 +118,7 @@ export async function downloadZip(path: string, name: string) {
     credentials: 'same-origin',
     signal: AbortSignal.timeout(90000),
   })
+  if (resp.status === 401 && actor) window.dispatchEvent(new Event('creator-session-ended'))
   if (!resp.ok || !resp.headers.get('content-type')?.startsWith('application/zip'))
     throw Error('原包下载失败，请稍后重试')
   const url = URL.createObjectURL(await resp.blob())

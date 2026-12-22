@@ -144,6 +144,8 @@ try {
       if (port !== 6502) assert.equal(await readyStatus(port, source, '/'), 200)
     }
     assert.equal(await readyStatus(6500, source, '/api/v1/catalog'), 200)
+    assert.equal(await readyStatus(6503, source, '/api/v1/creator/games'), 401)
+    assert.equal(await readyStatus(6503, source, '/api/v1/creator/terms'), 401)
     assert.equal(await readyStatus(6501, source, '/api/v1/admin/games'), 401)
     assert.equal(await readyStatus(6501, source, '/api/v1/admin/operations/creators'), 401)
     assert.equal(await readyStatus(6501, source, '/api/v1/catalog'), 404)
@@ -231,19 +233,76 @@ try {
     return result.body
   }
   const root = '/api/v1/player'
-  const user = await verifyPasswords({ browser, page, player, creator, env, entry })
-  await page.goto(creator)
-  const author = (await call(root + '/me')).player.id
-  assert.equal(author, user)
+  const { id: author, signIn } = await verifyPasswords({ browser, page, player, creator, env, entry })
   const owner = { 'x-player': author }
-  await call(root + '/creator/apply', { reason: 'IP staging verification' }, owner)
-  await page.goto(admin)
   const ops = { authorization: 'Bearer ' + key }
   const creators = '/api/v1/admin/operations/creators'
-  const row = (await call(creators, undefined, ops)).items.find((r) => r.id === author)
-  await call(creators + '/' + author, { revision: row.revision, status: 'active' }, ops)
+  const decide = async (from, status) => {
+    await page.goto(admin)
+    const result = await page.evaluate(async (path) => (await fetch(path)).status, creators)
+    assert.equal(result, 401)
+    const row = (await call(creators + '?status=' + from, undefined, ops)).items.find(
+      (r) => r.id === author,
+    )
+    await call(creators + '/' + author, { revision: row.revision, status }, ops)
+  }
+  await page.locator('#account').click()
+  await page.getByRole('button', { name: '申请成为创作者' }).click()
+  await page.getByLabel(/申请理由/).fill('IP staging verification')
+  await page.getByRole('button', { name: '提交申请' }).click()
+  await page.getByText('创作者申请审核中').waitFor()
+  await page.goto(creator)
+  await signIn(403)
+  assert.equal(
+    await page.evaluate(
+      async () =>
+        (
+          await fetch('/api/v1/creator/uploads', {
+            method: 'POST',
+            headers: { 'content-type': 'application/zip' },
+            body: new Uint8Array(1),
+          })
+        ).status,
+    ),
+    401,
+  )
+  await decide('pending', 'rejected')
+  await page.goto(creator)
+  await signIn(403)
   await page.goto(player)
-  assert.equal((await call(root + '/me')).player.id, user)
+  await call(root + '/creator/apply', { reason: '再次申请测试' }, owner)
+  await decide('pending', 'active')
+  await page.goto(creator)
+  await signIn()
+  const studio = await context.newPage()
+  await studio.goto(creator)
+  await studio.getByText('我的作品', { exact: true }).waitFor()
+  await decide('active', 'suspended')
+  await studio.getByRole('button', { name: '刷新', exact: true }).click()
+  await studio.getByRole('heading', { name: '创作者登录' }).waitFor()
+  assert.equal(await studio.getByText('上传 ZIP').count(), 0)
+  await studio.close()
+  await page.goto(creator)
+  await signIn(403)
+  await decide('suspended', 'active')
+  const adminUpload = await page.evaluate(
+    async (headers) =>
+      (
+        await fetch('/api/v1/admin/uploads', {
+          method: 'POST',
+          headers: { ...headers, 'content-type': 'application/zip' },
+          body: new Uint8Array(1),
+        })
+      ).status,
+    ops,
+  )
+  assert.equal(adminUpload, 403)
+  await page.goto(creator)
+  assert.equal((await call(root + '/me')).player, null)
+  await signIn()
+  console.log('PASS mobile application, pending, rejected, approved, suspended and restored creator')
+  await page.goto(player)
+  assert.equal((await call(root + '/me')).player.id, author)
   const cookies = (await context.cookies()).filter((c) => c.name.startsWith('flipplay_'))
   assert.deepEqual(cookies.map((c) => c.name).sort(), ['flipplay_6500', 'flipplay_6503'])
   assert.ok(cookies.every((c) => c.httpOnly && !c.secure && c.sameSite === 'Strict'))

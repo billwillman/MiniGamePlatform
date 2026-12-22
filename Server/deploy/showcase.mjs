@@ -56,29 +56,34 @@ try {
     const account = '/api/v1/player',
       studio = '/api/v1/creator',
       creators = '/api/v1/admin/operations/creators'
-    const { data: challenge } = await request(
-      creator,
-      account + '/code',
-      {},
-      { email: 'studio@example.test' },
-    )
-    const code = await readFile(join(root, 'mail', challenge.file), 'utf8')
-    const { data: identity, cookie } = await request(
-      creator,
-      account + '/login',
-      {},
-      { id: challenge.id, code },
-    )
-    const owner = { cookie, 'x-player': identity.player.id }
-    const { data: profile } = await request(creator, account + '/profile', owner)
+    async function signIn(site) {
+      const { data: challenge } = await request(
+        site,
+        account + '/code',
+        {},
+        { email: 'studio@example.test' },
+      )
+      const code = await readFile(join(root, 'mail', challenge.file), 'utf8')
+      const { data: identity, cookie } = await request(
+        site,
+        account + '/login',
+        {},
+        { id: challenge.id, code },
+      )
+      return { cookie, 'x-player': identity.player.id }
+    }
+    const applicant = await signIn(player)
+    const { data: profile } = await request(player, account + '/profile', applicant)
     if (!['active', 'pending'].includes(profile.creator))
-      await request(creator, account + '/creator/apply', owner, { reason: '本机引擎体验样例' })
+      await request(player, account + '/creator/apply', applicant, { reason: '本机引擎体验样例' })
     if (profile.creator !== 'active') {
       const { data } = await request(admin, creators, op)
-      const row = data.items.find((r) => r.id === identity.player.id)
+      const row = data.items.find((r) => r.id === applicant['x-player'])
       if (!row) throw Error('Local author unavailable')
       await request(admin, creators + '/' + row.id, op, { revision: row.revision, status: 'active' })
     }
+    await request(player, account + '/logout', applicant, {})
+    const owner = await signIn(creator)
     const samples = p50
       ? 'Server/dist-p50/samples'
       : p39

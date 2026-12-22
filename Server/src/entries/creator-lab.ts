@@ -73,21 +73,25 @@ export function mountLab(
     const result = await changeTest(db, id, snapshot, owner, await c.req.json())
     return c.json({
       ...result,
-      url: 'token' in result && result.token ? origins[3] + '/?playtest=' + result.token : undefined,
+      url:
+        'token' in result && result.token
+          ? origins[0] + '/playtest/?playtest=' + result.token
+          : undefined,
     })
   })
-  for (const api of [creator, publicApi])
-    api.get('/playtest/info/:token', async (c) => {
-      const token = c.req.param('token')
-      const { expires, ...version } = await testInfo(db, token)
-      return c.json({
-        version,
-        expires,
-        url: origins[2] + '/preview/test-' + token + '/',
-        playerOrigin: origins[0],
-      })
+  publicApi.get('/playtest/info/:token', async (c) => {
+    const token = c.req.param('token')
+    const { expires, ...version } = await testInfo(db, token)
+    return c.json({
+      version,
+      expires,
+      url: origins[2] + '/preview/test-' + token + '/',
+      playerOrigin: origins[0],
     })
-  creator.post('/playtest/feedback/:token', writing, small, async (c) => {
+  })
+  publicApi.post('/playtest/feedback/:token', writing, small, async (c) => {
+    if (c.req.header('origin') !== origins[0] || c.req.header('content-type') !== 'application/json')
+      throw new Problem('来源不可用', 403)
     await feedback(db, c.req.param('token'), await c.req.json())
     return c.json({ ok: true })
   })

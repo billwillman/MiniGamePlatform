@@ -7,13 +7,31 @@ import type { MailDelivery } from '../../infrastructure/local-mail'
 import { Problem } from '../publishing/problem'
 const hash = (input: string) => createHash('sha256').update(input).digest('hex')
 export const ttl = 7 * 86400
+// Creator grants never match player sessions, including cookies from pre-isolation builds.
+const sessionDigest = (token: string, creator: boolean) => (creator ? 'creator:' : '') + hash(token)
 
 // Rotate only this browser's session. Other devices stay signed in.
-export async function issueSession(tx: Pick<Database, 'delete' | 'insert'>, owner: string, old: string) {
+export async function issueSession(
+  tx: Pick<Database, 'delete' | 'insert' | 'execute'>,
+  owner: string,
+  old: string,
+  creator = false,
+) {
+  if (creator) {
+    // Serialize with approval/suspension so a late login cannot restore a revoked session.
+    const { rows } = await tx.execute<{ status: string }>(
+      sql`SELECT status FROM creator_profiles WHERE owner=${owner} FOR SHARE`,
+    )
+    const status = rows[0]?.status
+    if (status === 'pending') throw new Problem('创作者申请审核中', 403)
+    if (status === 'suspended') throw new Problem('创作者权限已暂停', 403)
+    if (status === 'rejected') throw new Problem('上次申请未通过，可补充说明后重新提交。', 403)
+    if (status !== 'active') throw new Problem('请先在玩家站申请成为创作者', 403)
+  }
   const token = randomBytes(32).toString('hex')
-  await tx.delete(sessions).where(eq(sessions.digest, hash(old)))
+  await tx.delete(sessions).where(eq(sessions.digest, sessionDigest(old, creator)))
   await tx.insert(sessions).values({
-    digest: hash(token),
+    digest: sessionDigest(token, creator),
     owner,
     expires: new Date(Date.now() + ttl * 1000),
   })
@@ -66,7 +84,7 @@ export class Accounts {
       delivery: this.mail.delivery,
     }
   }
-  async login(id: unknown, code: unknown, old: string) {
+  async login(id: unknown, code: unknown, old: string, creator = false) {
     if (!this.mail) throw new Problem('邮箱验证码未启用', 404)
     if (
       typeof id !== 'string' ||
@@ -86,33 +104,44 @@ export class Accounts {
         return false
       }
       await tx.execute(sql`DELETE FROM login_challenges WHERE id=${id}`)
-      const uid = randomUUID()
-      await tx
-        .insert(players)
-        .values({ id: uid, email: item.email, name: '玩家 ' + uid.slice(0, 6).toUpperCase() })
-        .onConflictDoNothing()
+      if (!creator) {
+        const uid = randomUUID()
+        await tx
+          .insert(players)
+          .values({ id: uid, email: item.email, name: '玩家 ' + uid.slice(0, 6).toUpperCase() })
+          .onConflictDoNothing()
+      }
       const [player] = await tx.select().from(players).where(eq(players.email, item.email))
-
-      return issueSession(tx, player.id, old)
+      if (!player) throw new Problem('请先在玩家站申请成为创作者', 403)
+      return issueSession(tx, player.id, old, creator)
     })
     if (!token) throw new Problem('验证码不正确或已过期', 401)
     await this.mail.remove(id)
     return token
   }
-  logout(token: string) {
-    return this.db.delete(sessions).where(eq(sessions.digest, hash(token)))
+  logout(token: string, creator = false) {
+    return this.db.delete(sessions).where(eq(sessions.digest, sessionDigest(token, creator)))
   }
-  async user(token: string): Promise<Player | null> {
+  async user(token: string, creator = false): Promise<Player | null> {
     if (!token) return null
     const [p] = await this.db
       .select({ player: players })
       .from(sessions)
       .innerJoin(players, eq(sessions.owner, players.id))
-      .where(and(eq(sessions.digest, hash(token)), gt(sessions.expires, new Date())))
+      .where(
+        and(
+          eq(sessions.digest, sessionDigest(token, creator)),
+          gt(sessions.expires, new Date()),
+          creator
+            ? sql`EXISTS (SELECT 1 FROM creator_profiles cp WHERE cp.owner=${players.id} AND cp.status='active')`
+            : undefined,
+        ),
+      )
     return p?.player ?? null
   }
-  async identity(token: string): Promise<Identity> {
-    const player = await this.user(token)
+  async identity(token: string, creator = false): Promise<Identity> {
+    const player = await this.user(token, creator)
+    if (creator) return { player, favorites: [] }
     const favorites = player
       ? await this.db
           .select({ id: reactions.game })

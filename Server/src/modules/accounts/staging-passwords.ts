@@ -45,7 +45,9 @@ export class StagingPasswords {
     password: unknown,
     old: string,
     current?: string,
+    creator = false,
   ) {
+    if (creator && action !== 'login') throw new Problem('请在玩家站管理账号', 403)
     if (action === 'register' && typeof name === 'string') checkPlayerName(name)
     const email = address(name)
     const now = Date.now()
@@ -61,7 +63,7 @@ export class StagingPasswords {
     this.total++
     this.active++
     try {
-      if (action === 'login') return await this.login(email, password, old)
+      if (action === 'login') return await this.login(email, password, old, creator)
       const salt = randomBytes(16).toString('hex')
       const derived = (await derive(password, salt)).toString('hex')
       return await this.db.transaction(async (tx) => {
@@ -89,7 +91,7 @@ export class StagingPasswords {
     }
   }
 
-  private async login(email: string, password: unknown, old: string) {
+  private async login(email: string, password: unknown, old: string, creator: boolean) {
     const {
       rows: [stored],
     } = await this.db.execute<{ owner: string; salt: string; derived: string }>(sql`
@@ -102,7 +104,7 @@ export class StagingPasswords {
       const valid = await tx.execute(sql`
         SELECT 1 FROM staging_passwords WHERE owner=${stored.owner} AND salt=${stored.salt} FOR SHARE`)
       if (!valid.rows.length) throw new Problem('密码已更新，请重新登录', 401)
-      return issueSession(tx, stored.owner, old)
+      return issueSession(tx, stored.owner, old, creator)
     })
   }
 

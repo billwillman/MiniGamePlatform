@@ -62,20 +62,26 @@ try {
   })
   const [player, admin, , creator] = app.origins
   const [operator, reviewer, analyst] = await Promise.all(['operator', 'reviewer', 'analyst'].map(role))
-  const [owner, a, b] = await Promise.all([
-    login(creator, 'artist'),
+  const [applicant, a, b] = await Promise.all([
+    login(player, 'artist'),
     login(player, 'friend'),
     login(player, 'visitor'),
   ])
-  const other = await login(creator, 'visitor')
   const ops = 'admin/operations/'
+  async function approve(user, name) {
+    await request(player, 'player/creator/apply', user, { reason: '产品体验测试' })
+    const row = (await request(admin, ops + 'creators', operator)).items.find(
+      (v) => v.id === user['x-player'],
+    )
+    await request(admin, ops + 'creators/' + row.id, operator, {
+      status: 'active',
+      revision: row.revision,
+    })
+    return login(creator, name)
+  }
+  const owner = await approve(applicant, 'artist')
+  const other = await approve(b, 'visitor')
   const creatorId = owner['x-player']
-  await request(creator, 'player/creator/apply', owner, { reason: '产品体验测试' })
-  const row = (await request(admin, ops + 'creators', operator)).items.find((v) => v.id === creatorId)
-  await request(admin, ops + 'creators/' + row.id, operator, {
-    status: 'active',
-    revision: row.revision,
-  })
   const source = unzipSync(await readFile('Server/dist-p50/samples/canvas-2d.zip'))
   const id = 'orbit-lab',
     game = 'creator/games/' + id,
@@ -150,15 +156,18 @@ try {
   assert.equal(first.length, 1)
   await invite({ action: 'revoke', hash: first[0].hash })
   const { url, token, hash } = await invite(create)
-  const info = await request(creator, 'creator/playtest/info/' + token)
+  assert.equal(new URL(url).origin, player)
+  const legacy = await fetch(creator + '/?playtest=' + token, { redirect: 'manual' })
+  assert.equal(legacy.headers.get('location'), url)
+  await request(creator, 'creator/playtest/info/' + token, {}, undefined, 401)
+  const info = await request(player, 'channels/playtest/info/' + token)
   assert.equal(info.version.snapshot, snapshot)
-  assert.equal((await request(player, 'channels/playtest/info/' + token)).url, info.url)
   assert.equal((await fetch(info.url + 'index.html')).status, 200)
-  const feedback = 'creator/playtest/feedback/' + token
+  const feedback = 'channels/playtest/feedback/' + token
   const entry = { ticket: randomUUID(), note: '可以增加提示' }
   const t0 = performance.now()
   const retry = await Promise.all(
-    Array.from({ length: 8 }, () => request(creator, feedback, {}, entry, 0)),
+    Array.from({ length: 8 }, () => request(player, feedback, {}, entry, 0)),
   )
   assert.ok(retry.includes(200) && retry.every((x) => [200, 503].includes(x)))
   assert.equal((await lab()).notes.length, 1)
@@ -247,14 +256,14 @@ try {
   assert.deepEqual(await footprint(), initialCounts)
   assert.equal((await db.query('SELECT count(*)::int n FROM runs WHERE game=$1', [id])).rows[0].n, 0)
   await invite({ action: 'revoke', hash })
-  await request(creator, 'creator/playtest/info/' + token, {}, undefined, 404)
-  await request(creator, feedback, {}, entry, 404)
+  await request(player, 'channels/playtest/info/' + token, {}, undefined, 404)
+  await request(player, feedback, {}, entry, 404)
   assert.equal((await fetch(info.url + 'index.html')).status, 404)
   const temporary = await invite(create)
   await db.query("UPDATE creator_playtests SET expires=now()-interval '1 minute' WHERE code_hash=$1", [
     temporary.hash,
   ])
-  await request(creator, 'creator/playtest/info/' + temporary.token, {}, undefined, 404)
+  await request(player, 'channels/playtest/info/' + temporary.token, {}, undefined, 404)
   await page.goto(creator)
   await page.locator('.lab-open').first().tap()
   await page.getByText('开场感觉非常流畅').first().waitFor()

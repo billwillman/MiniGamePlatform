@@ -28,8 +28,8 @@ let projects: Project[] = [],
 const query = $<HTMLInputElement>('#query')
 const filters = document.querySelectorAll<HTMLButtonElement>('[data-kind]')
 const staging = import.meta.env.VITE_IP_STAGING === '1'
-const welcome = staging ? stagingWelcome() : null
-function stagingWelcome() {
+const welcome = import.meta.env.VITE_P50 === '1' ? loginWelcome() : null
+function loginWelcome() {
   const banner = el('section', 'admin-access')
   const intro = el('div')
   intro.append(
@@ -37,10 +37,12 @@ function stagingWelcome() {
     el(
       'p',
       '',
-      say(
-        '使用管理员账号 admin 登录，无需注册或申请权限。',
-        'Sign in as admin. No registration or application required.',
-      ),
+      staging
+        ? say(
+            '使用管理员账号 admin 登录，无需注册或申请权限。',
+            'Sign in as admin. No registration or application required.',
+          )
+        : say('请使用授权的管理密钥登录。', 'Sign in with an authorized operator key.'),
     ),
   )
   const review = button(say('审核创作者申请', 'Review creators'), () =>
@@ -144,7 +146,7 @@ function render() {
     details = $('#details')
   list.replaceChildren()
   details.replaceChildren()
-  if (staging && !unlocked()) return
+  if (welcome && !unlocked()) return
   const project = items.find((p) => p.id === selected) || items[0]
   if (!project) {
     list.append(el('p', 'empty', msg('没有匹配的游戏')))
@@ -152,7 +154,14 @@ function render() {
       el(
         'div',
         'panel empty',
-        projects.length ? msg('试试其他关键词或筛选条件') : msg('暂无游戏，上传 ZIP 开始发布'),
+        projects.length
+          ? msg('试试其他关键词或筛选条件')
+          : import.meta.env.VITE_P50 === '1'
+            ? say(
+                '暂无游戏，创作者提交作品后会显示在这里',
+                'Games submitted by creators will appear here.',
+              )
+            : msg('暂无游戏，上传 ZIP 开始发布'),
       ),
     )
     return
@@ -524,7 +533,7 @@ function signedOut() {
   render()
   void refresh()
 }
-if (staging)
+if (welcome)
   window.addEventListener('admin-expired', () => {
     signedOut()
     notify(say('登录已过期，请重新登录', 'Session expired. Please sign in again.'))
@@ -536,5 +545,6 @@ $('#lock').onclick = () => {
   )
   signedOut()
 }
-$('#upload').onclick = () => (unlocked() ? uploadDialog() : login(uploadDialog))
+if (import.meta.env.VITE_P50 === '1') $('#upload').remove()
+else $('#upload').onclick = () => (unlocked() ? uploadDialog() : login(uploadDialog))
 void refresh()

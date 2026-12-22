@@ -83,8 +83,8 @@ export function applications(
     c.header('Content-Type', 'application/json; charset=utf-8')
     return c.body(page.text)
   }
-  // The staging admin entry is public. Keep the tester catalogue on the player port.
-  for (const app of ipTesting ? [player] : [player, admin]) {
+  // The public catalogue belongs to the player site in the four-site release.
+  for (const app of import.meta.env.VITE_P50 === '1' ? [player] : [player, admin]) {
     for (const path of ['/catalog.json', '/api/v1/catalog'])
       app.use(path, (c, next) => {
         const gate =
@@ -113,6 +113,14 @@ export function applications(
   if (extensions) {
     player.route('/api/v1/channels', extensions.publicApi)
     player.get('/creator', (c) => c.redirect(origins[3] + '/'))
+    creator.get('/player', (c) => c.redirect(origins[0] + '/'))
+    if (import.meta.env.VITE_P50 === '1')
+      creator.use('/', async (c, next) => {
+        const invite = c.req.query('playtest')
+        if (invite && /^[a-f0-9-]{36}$/.test(invite))
+          return c.redirect(origins[0] + '/playtest/?playtest=' + invite)
+        await next()
+      })
     for (const kind of ['g', 'p'])
       player.get(
         '/' + kind + '/:id',
@@ -165,15 +173,20 @@ export function applications(
   if (monitor) admin.get(root + '/status', (c) => c.json(monitor.snapshot()))
   if (features) admin.route(root + '/operations', features.ops)
   admin.get(root + '/games', async (c) => c.json(await service.projects()))
-  admin.use(root + '/uploads', admission(2))
-  admin.post(
-    root + '/uploads',
-    bodyLimit({ maxSize: maxArchive, onError: (c) => c.json({ error: 'ZIP 超过 32 MiB' }, 413) }),
-    async (c) => {
-      if (c.req.header('content-type') !== 'application/zip') throw new Problem('请提交 ZIP 文件', 400)
-      return c.json(await service.upload(Buffer.from(await c.req.arrayBuffer())))
-    },
-  )
+  if (import.meta.env.VITE_P50 === '1') {
+    admin.post(root + '/uploads', () => {
+      throw new Problem('请通过创作者中心上传游戏包', 403)
+    })
+  } else
+    admin.post(
+      root + '/uploads',
+      admission(2),
+      bodyLimit({ maxSize: maxArchive, onError: (c) => c.json({ error: 'ZIP 超过 32 MiB' }, 413) }),
+      async (c) => {
+        if (c.req.header('content-type') !== 'application/zip') throw new Problem('请提交 ZIP 文件', 400)
+        return c.json(await service.upload(Buffer.from(await c.req.arrayBuffer())))
+      },
+    )
   if (monitor) admin.use('/api/v1/admin/games/:id/decision', admission(2))
   admin.post('/api/v1/admin/games/:id/decision', bodyLimit({ maxSize: 4096 }), async (c) => {
     const result = await service.decide(c.req.param('id'), await c.req.json())

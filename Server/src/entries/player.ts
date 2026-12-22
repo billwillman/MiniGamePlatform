@@ -1,5 +1,5 @@
 import { wishRoutes } from './wishes'
-import {identityRoutes} from './identity'
+import { identityRoutes } from './identity'
 import type { Access } from '../modules/accounts/access'
 import { profileRoutes } from './profiles'
 import { communityRoutes } from './community'
@@ -46,7 +46,7 @@ export function playerRoutes(
   const cookie = 'flipplay_' + new URL(origin).port
   const token = (c: Context) => getCookie(c, cookie) ?? ''
   const user = async (c: Context, required = false) => {
-    const player = await accounts.user(token(c))
+    const player = await accounts.user(token(c), creator)
     if (!player && required) throw new Problem('请先登录后重试', 401)
     const expected = c.req.header('x-player')
     if (expected !== undefined && expected !== (player?.id ?? 'guest'))
@@ -92,6 +92,8 @@ export function playerRoutes(
     await next()
   })
   async function signedIn(c: Context, key: string) {
+    const identity = await accounts.identity(key, creator)
+    if (creator && !identity.player) throw new Problem('创作者权限已暂停', 403)
     setCookie(c, cookie, key, {
       httpOnly: true,
       secure: origin.startsWith('https:'),
@@ -99,14 +101,15 @@ export function playerRoutes(
       path: cookiePath,
       maxAge: ttl,
     })
-    return c.json(await accounts.identity(key))
+    return c.json(identity)
   }
   if (import.meta.env.VITE_IP_STAGING === '1' && passwords) {
     for (const action of ['login', 'register', 'setup'] as const) {
+      if (creator && action !== 'login') continue
       api.post('/' + action, async (c) => {
         const { email, password } = await body(c)
         const current = action === 'setup' ? await user(c, true) : undefined
-        const key = await passwords.authenticate(action, email, password, token(c), current)
+        const key = await passwords.authenticate(action, email, password, token(c), current, creator)
         return signedIn(c, key)
       })
     }
@@ -114,25 +117,29 @@ export function playerRoutes(
     api.post('/code', async (c) => c.json(await accounts.request((await body(c)).email)))
     api.post('/login', async (c) => {
       const { id, code } = await body(c)
-      return signedIn(c, await accounts.login(id, code, token(c)))
+      return signedIn(c, await accounts.login(id, code, token(c), creator))
     })
   }
   api.post('/logout', async (c) => {
     await user(c)
-    await accounts.logout(token(c))
+    await accounts.logout(token(c), creator)
     deleteCookie(c, cookie, { path: cookiePath })
     return c.json({ ok: true })
   })
   api.get('/me', async (c) => {
-    const identity = await accounts.identity(token(c))
+    const identity = await accounts.identity(token(c), creator)
+    if (creator) {
+      if (!identity.player && token(c)) deleteCookie(c, cookie, { path: cookiePath })
+      return c.json(identity)
+    }
     if (import.meta.env.VITE_IP_STAGING === '1' && passwords && identity.player)
       identity.needsTestPassword = await passwords.needsPassword(identity.player.id)
     return c.json(identity)
   })
+  if (creator) return { api, ops, withChallenge }
   const profiles = access ? profileRoutes(db, access) : undefined
   if (profiles) {
     api.route('/', profiles.api)
-    if (creator) return { api, ops, withChallenge }
   }
   if (withChallenge) {
     const careers = withCareer ? new Careers(db) : undefined
@@ -239,7 +246,11 @@ export function playerRoutes(
     const social = communityRoutes(db, access),
       prefs = preferencesRoutes(db, access)
     api.route('/social', social.api)
-    if(import.meta.env.VITE_P50==='1')api.route('/identity',identityRoutes(db,access,token,['localhost','127.0.0.1'].includes(new URL(origin).hostname)))
+    if (import.meta.env.VITE_P50 === '1')
+      api.route(
+        '/identity',
+        identityRoutes(db, access, token, ['localhost', '127.0.0.1'].includes(new URL(origin).hostname)),
+      )
     api.route('/platform', platformRoutes(db, access))
     api.route('/', prefs.api)
     ops.route('/', profiles!.ops)

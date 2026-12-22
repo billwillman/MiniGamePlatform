@@ -54,20 +54,26 @@ try {
   app = await cluster({ root, p27: true, p39: true, port: 5980, pgPort: 15980, constrained: false })
   const [player, admin, , creator] = app.origins
   const [operator, reviewer, analyst] = await Promise.all(['operator', 'reviewer', 'analyst'].map(role))
-  const [owner, a, b] = await Promise.all([
-    login(creator, 'artist'),
+  const [applicant, a, b] = await Promise.all([
+    login(player, 'artist'),
     login(player, 'friend'),
     login(player, 'visitor'),
   ])
-  const other = await login(creator, 'visitor')
   const ops = 'admin/operations/'
+  async function approve(user, name) {
+    await request(player, 'player/creator/apply', user, { reason: '产品体验测试' })
+    const row = (await request(admin, ops + 'creators', operator)).items.find(
+      (v) => v.id === user['x-player'],
+    )
+    await request(admin, ops + 'creators/' + row.id, operator, {
+      status: 'active',
+      revision: row.revision,
+    })
+    return login(creator, name)
+  }
+  const owner = await approve(applicant, 'artist')
+  const other = await approve(b, 'visitor')
   const creatorId = owner['x-player']
-  await request(creator, 'player/creator/apply', owner, { reason: '产品体验测试' })
-  const row = (await request(admin, ops + 'creators', operator)).items.find((v) => v.id === creatorId)
-  await request(admin, ops + 'creators/' + row.id, operator, {
-    status: 'active',
-    revision: row.revision,
-  })
   const source = unzipSync(await readFile('Server/dist-p39/samples/canvas-2d.zip'))
   const id = 'orbit-product',
     game = 'creator/games/' + id,

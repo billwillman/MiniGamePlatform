@@ -52,11 +52,12 @@ try {
   sql = new pg.Client({ connectionString: app.pg.url })
   await sql.connect()
   const ops = { authorization: 'Bearer ' + (await readFile(join(root, 'operator.key'), 'utf8')).trim() }
-  const owner = await login(creator, 'rally-author')
-  await call(creator, account + '/creator/apply', owner, { reason: '验证双人和四人联机样例' })
+  const applicant = await login(player, 'rally-author')
+  await call(player, account + '/creator/apply', applicant, { reason: '验证双人和四人联机样例' })
   const authors = '/api/v1/admin/operations/creators'
-  const author = (await call(admin, authors, ops)).items.find((a) => a.id === owner['x-player'])
+  const author = (await call(admin, authors, ops)).items.find((a) => a.id === applicant['x-player'])
   await call(admin, authors + '/' + author.id, ops, { revision: author.revision, status: 'active' })
+  const owner = await login(creator, 'rally-author')
   async function publish(id, update = false) {
     const bytes = await readFile('Server/dist-p27/samples/' + id + '.zip')
     const files = unzipSync(bytes)
