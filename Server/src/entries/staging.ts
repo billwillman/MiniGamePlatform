@@ -40,6 +40,8 @@ const dist = fileURLToPath(new URL('.', import.meta.url))
 const local = process.argv.includes('--local')
 const mode = runtimeMode(local)
 const testing = mode === 'staging'
+const testBuild = import.meta.env.VITE_IP_STAGING === '1'
+if (testing !== testBuild) throw Error('Invalid staging build for this environment')
 const disk = local || testing
 if (testing) {
   if (import.meta.env.VITE_P50 !== '1') throw Error('Invalid staging build')
@@ -65,6 +67,8 @@ const phase = p50
             ? 'P18'
             : 'P9'
 const offline = process.argv.includes('--migrate')
+const resetPassword = process.argv.includes('--reset-test-password')
+if (resetPassword && (!testing || offline)) throw Error('Invalid mode for test password reset')
 function connection() {
   const value = env('DATABASE_URL')
   try {
@@ -98,7 +102,11 @@ const config: pg.ClientConfig = {
 }
 const pool = new pg.Pool({ ...config, max, idleTimeoutMillis: 30000 })
 const db = drizzle(pool)
-const instance = offline ? 'migration' : env('INSTANCE')
+const passwords =
+  import.meta.env.VITE_IP_STAGING === '1' && testing
+    ? new (await import('../modules/accounts/staging-passwords')).StagingPasswords(db)
+    : undefined
+const instance = offline || resetPassword ? 'migration' : env('INSTANCE')
 if (!/^[a-zA-Z0-9_-]{1,40}$/.test(instance)) throw Error('Invalid instance name')
 const monitor = new Monitor(pool, instance, number('MAX_ACTIVE', 128, 4, 512), max)
 async function serveApp() {
@@ -124,11 +132,23 @@ async function serveApp() {
   const store = disk
     ? new LocalStore(env('DATA'))
     : new R2Store(env('R2_ACCOUNT'), env('R2_BUCKET'), env('R2_ACCESS_KEY'), env('R2_SECRET_KEY'))
-  const target = disk
-    ? new LocalMail(testing ? env('MAIL_DIR') : join(env('DATA'), 'mail'))
-    : { key: env('RESEND_KEY'), from: env('MAIL_FROM') }
-  const mail = new StagingMail(pool, target, number('MAIL_PER_MINUTE', 20, 1, 10000))
+  const mail = testing
+    ? null
+    : new StagingMail(
+        pool,
+        local
+          ? new LocalMail(join(env('DATA'), 'mail'))
+          : { key: env('RESEND_KEY'), from: env('MAIL_FROM') },
+        number('MAIL_PER_MINUTE', 20, 1, 10000),
+      )
   await checkSchema(pool)
+  if (
+    testBuild &&
+    testing &&
+    !(await pool.query("SELECT 1 FROM platform_migrations WHERE name='0027-test-passwords.sql'"))
+      .rowCount
+  )
+    throw Error('Apply migrations before starting the IP test site')
   if (
     next &&
     !(
@@ -166,7 +186,7 @@ async function serveApp() {
   const operator = new OperatorAccess(key, db, advanced ? process.env.P27_STAFF : undefined)
   const access = next ? new Access(db, new Accounts(db, mail), operator) : undefined
   const directory = new Directory(db, true, true, true, true, p39)
-  const player = playerRoutes(db, mail, origins[0], true, true, true, true, access)
+  const player = playerRoutes(db, mail, origins[0], true, true, true, true, access, false, passwords)
   const online =
     multiplayer && access
       ? roomRoutes(pool, config, access, (reason) => monitor.alert(reason))
@@ -188,7 +208,8 @@ async function serveApp() {
           ...createCreatorRoutes(db, publishing, access, operator, origins, () =>
             directory.invalidate(),
           ),
-          login: playerRoutes(db, mail, origins[3], false, false, false, true, access, true).api,
+          login: playerRoutes(db, mail, origins[3], false, false, false, true, access, true, passwords)
+            .api,
         }
       : undefined,
     testing,
@@ -250,6 +271,10 @@ try {
     )
     await pool.end()
     console.log(phase + ' schema ready')
+  } else if (passwords && resetPassword) {
+    await passwords.resetFromStdin()
+    await pool.end()
+    console.log('Test password updated. Sign in again on all devices.')
   } else await serveApp()
 } catch (e) {
   // Print only an error class/code. Driver exceptions can include SQL parameters.

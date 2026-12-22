@@ -13,6 +13,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
 import type { Database } from '../infrastructure/database'
 import { Accounts, ttl } from '../modules/accounts/accounts'
+import type { StagingPasswords } from '../modules/accounts/staging-passwords'
 import { Progress } from '../modules/saves/progress'
 import { Social } from '../modules/social/community'
 import { ActivityLog } from '../modules/feed/activity'
@@ -24,7 +25,7 @@ import type { MailDelivery } from '../infrastructure/local-mail'
 export const playerPath = '/api/v1/player'
 export function playerRoutes(
   db: Database,
-  mail: MailDelivery,
+  mail: MailDelivery | null,
   origin: string,
   withRecent = false,
   withChallenge = false,
@@ -32,6 +33,7 @@ export function playerRoutes(
   shared = false,
   access?: Access,
   creator = false,
+  passwords?: StagingPasswords,
 ) {
   const accounts = new Accounts(db, mail),
     saves = new Progress(db),
@@ -89,10 +91,7 @@ export function playerRoutes(
       throw new Problem('请求来源无效', 403)
     await next()
   })
-  api.post('/code', async (c) => c.json(await accounts.request((await body(c)).email)))
-  api.post('/login', async (c) => {
-    const { id, code } = await body(c)
-    const key = await accounts.login(id, code, token(c))
+  async function signedIn(c: Context, key: string) {
     setCookie(c, cookie, key, {
       httpOnly: true,
       secure: origin.startsWith('https:'),
@@ -101,14 +100,35 @@ export function playerRoutes(
       maxAge: ttl,
     })
     return c.json(await accounts.identity(key))
-  })
+  }
+  if (import.meta.env.VITE_IP_STAGING === '1' && passwords) {
+    for (const action of ['login', 'register', 'setup'] as const) {
+      api.post('/' + action, async (c) => {
+        const { email, password } = await body(c)
+        const current = action === 'setup' ? await user(c, true) : undefined
+        const key = await passwords.authenticate(action, email, password, token(c), current)
+        return signedIn(c, key)
+      })
+    }
+  } else {
+    api.post('/code', async (c) => c.json(await accounts.request((await body(c)).email)))
+    api.post('/login', async (c) => {
+      const { id, code } = await body(c)
+      return signedIn(c, await accounts.login(id, code, token(c)))
+    })
+  }
   api.post('/logout', async (c) => {
     await user(c)
     await accounts.logout(token(c))
     deleteCookie(c, cookie, { path: cookiePath })
     return c.json({ ok: true })
   })
-  api.get('/me', async (c) => c.json(await accounts.identity(token(c))))
+  api.get('/me', async (c) => {
+    const identity = await accounts.identity(token(c))
+    if (import.meta.env.VITE_IP_STAGING === '1' && passwords && identity.player)
+      identity.needsTestPassword = await passwords.needsPassword(identity.player.id)
+    return c.json(identity)
+  })
   const profiles = access ? profileRoutes(db, access) : undefined
   if (profiles) {
     api.route('/', profiles.api)

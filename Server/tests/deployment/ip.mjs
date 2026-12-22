@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { get } from 'node:http'
 import { join, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
+import { verifyPasswords } from './passwords.mjs'
 import { chromium } from '@playwright/test'
 import pg from 'pg'
 import { postgres } from '../../deploy/postgres.mjs'
@@ -81,10 +82,11 @@ try {
     P9_DATABASE_URL: new URL('/flipplay_test', database.url).href,
     P9_OPERATOR_KEY: key,
     P9_DATA: join(dir, 'state'),
-    P9_MAIL_DIR: join(dir, 'mail'),
     STAGING_TRIAL_PROXY: 'http://' + loop + ':6510',
   }
   const entry = 'Server/dist-p50/staging.mjs'
+  execFileSync(process.execPath, [entry, '--migrate'], { env, windowsHide: true, stdio: 'inherit' })
+  // The same release must also be safe to deploy again.
   execFileSync(process.execPath, [entry, '--migrate'], { env, windowsHide: true, stdio: 'inherit' })
   start(process.execPath, [entry], env)
   start(process.execPath, ['Server/deploy/room-service.mjs'], env)
@@ -148,29 +150,32 @@ try {
     Array.from(document.querySelectorAll('iframe')).some((f) => f.src.includes(':6502/games/')),
   )
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
-  await page.locator('#account').click()
-  await page.locator('dialog input[type=email]').fill('copy-test@example.test')
-  await page.getByRole('button', { name: '获取验证码' }).click()
-  const mailbox = page.locator('.mail-file')
-  const path = await mailbox.textContent()
-  assert.match(path, /^\/srv\/mail\/[a-f0-9-]+\.txt$/)
-  const copy = page.getByRole('button', { name: '复制文件路径' })
-  const toast = page.locator('.social-toast')
+  // The IP login no longer displays a mailbox file. Exercise HTTP copying on a real share link.
+  await page.locator('#discover').click()
+  await page.getByRole('button', { name: '分享 · 二维码' }).first().click()
+  const sheet = page.locator('.work-sheet')
+  const link = sheet.getByLabel('分享链接')
+  const url = await link.inputValue()
+  assert.ok(url.startsWith(player + '/'))
+  const copy = sheet.getByRole('button', { name: '复制链接' })
+  const toast = sheet.locator('.social-toast')
   assert.equal(await page.evaluate(() => typeof navigator.clipboard), 'undefined')
   await copy.click()
-  assert.equal(await toast.textContent(), '服务器文件路径已复制')
-  await page.locator('dialog input[autocomplete=one-time-code]').evaluate((input) => {
-    input.removeAttribute('maxlength')
-    input.focus()
+  assert.equal(await toast.textContent(), '链接已复制')
+  await sheet.evaluate((el) => {
+    const target = document.createElement('input')
+    target.id = 'paste-test'
+    el.append(target)
+    target.focus()
   })
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+v' : 'Control+v')
-  assert.equal(await page.locator('dialog input[autocomplete=one-time-code]').inputValue(), path)
+  assert.equal(await page.locator('#paste-test').inputValue(), url)
   await page.evaluate(() => {
     document.execCommand = () => false
   })
   await copy.click()
-  assert.equal(await toast.textContent(), '请长按或选中路径手动复制')
-  assert.equal(await page.evaluate(() => getSelection().toString()), path)
+  assert.equal(await toast.textContent(), '请点选链接手动复制')
+  assert.equal(await link.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)), url)
   await page.evaluate(() => {
     delete document.execCommand
     Object.defineProperty(navigator, 'clipboard', {
@@ -183,12 +188,13 @@ try {
     })
   })
   await copy.click()
-  assert.equal(await toast.textContent(), '请长按或选中路径手动复制')
+  assert.equal(await toast.textContent(), '请点选链接手动复制')
   await page.evaluate(() => {
     delete navigator.clipboard
   })
+  await sheet.getByRole('button', { name: '关闭', exact: true }).click()
   await page.getByLabel('关闭面板').click()
-  console.log('PASS HTTP clipboard paste and manual selection on failure or permission denial')
+  console.log('PASS HTTP share link copy, paste and manual selection')
   for (const n of [0, 1]) {
     await page.evaluate(
       (n) =>
@@ -222,16 +228,10 @@ try {
     return result.body
   }
   const root = '/api/v1/player'
-  async function login(name) {
-    const pending = await call(root + '/code', { email: name + '@example.test' })
-    assert.match(pending.file, /^[a-f0-9-]+\.txt$/)
-    const code = await readFile(join(dir, 'mail', pending.file), 'utf8')
-    return (await call(root + '/login', { id: pending.id, code })).player.id
-  }
-  const user = await login('player')
+  const user = await verifyPasswords({ browser, page, player, creator, env, entry })
   await page.goto(creator)
-  assert.ok(!(await call(root + '/me')).player)
-  const author = await login('creator')
+  const author = (await call(root + '/me')).player.id
+  assert.equal(author, user)
   const owner = { 'x-player': author }
   await call(root + '/creator/apply', { reason: 'IP staging verification' }, owner)
   await page.goto(admin)

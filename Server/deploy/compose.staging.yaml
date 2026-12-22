@@ -59,12 +59,10 @@ services:
     environment:
       <<: *test
       P9_DATA: /srv/state
-      P9_MAIL_DIR: /srv/mail
       P9_INSTANCE: ip-test
       P9_OPERATOR_KEY: ${STAGING_OPERATOR_KEY:?generate a separate test key}
     volumes:
       - test-assets:/srv/state
-      - test-mail:/srv/mail
 
   realtime:
     <<: *service
@@ -119,4 +117,3 @@ services:
 volumes:
   test-db:
   test-assets:
-  test-mail:

@@ -1,4 +1,4 @@
-import { initLanguage, msg, say } from '@mini/web-shared'
+import { initLanguage, msg, testLogin } from '@mini/web-shared'
 import type { Identity, LoginChallenge, UserProfile } from '@mini/contracts'
 import { button, field, get, identity, node, request, run, workspace } from './ui'
 import { dashboard } from './projects'
@@ -7,7 +7,7 @@ import './style.css'
 initLanguage('#logout')
 const logout = get('#logout'),
   account = get('#account')
-function login() {
+function login(existingEmail?: string) {
   const layout = node('section', '', 'onboarding')
   const lead = node('div', '', 'lead')
   lead.append(
@@ -15,6 +15,21 @@ function login() {
     node('h1', msg('发布你的小游戏')),
     node('p', msg('在隔离环境中试玩新版本。准备好后，发布到社区，或申请进入推荐。')),
   )
+  if (import.meta.env.VITE_IP_STAGING === '1') {
+    layout.append(
+      lead,
+      testLogin(
+        'creator',
+        async (action, data) => {
+          const result = await request<Identity>('player/' + action, data)
+          await run(() => render(result))
+        },
+        existingEmail,
+      ),
+    )
+    workspace.replaceChildren(layout)
+    return
+  }
   const card = node('form', '', 'card')
   const email = node('input')
   email.type = 'email'
@@ -44,9 +59,7 @@ function login() {
         code.pattern = '[0-9]{6}'
         verify.hidden = reset.hidden = false
         hint.textContent = challenge.file
-          ? (import.meta.env.VITE_IP_STAGING === '1'
-              ? say('请管理员查看服务器文件 · /srv/mail/', 'Ask the administrator to check /srv/mail/')
-              : msg('本地验证码文件 · mail/')) + challenge.file
+          ? msg('本地验证码文件 · mail/') + challenge.file
           : msg('验证码已发到邮箱，5 分钟内有效')
         send.textContent = msg('登录')
         setTimeout(() => code.focus(), 0)
@@ -109,6 +122,7 @@ async function render(data: Identity) {
   logout.hidden = !data.player
   account.textContent = data.player?.name ?? ''
   if (!data.player) return login()
+  if (import.meta.env.VITE_IP_STAGING === '1' && data.needsTestPassword) return login(data.player.email)
   workspace.replaceChildren(
     node('p', msg('正在读取创作者资料…')),
     button(msg('重新加载'), () => run(profile)),

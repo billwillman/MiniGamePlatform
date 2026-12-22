@@ -7,7 +7,7 @@
 | APP_ENV | 配置和启动方式 | 数据流向 |
 | --- | --- | --- |
 | `development` | `APP_ENV=development sh Server/deploy/platform.sh up` | 只绑定 127.0.0.1，本机 PostgreSQL、游戏目录和文件信箱 |
-| `staging` | [IP 内测清单](../Server/deploy/compose.staging.yaml) 和 `Server/deploy/.env.staging` | `flipplay-ip` 项目，一个 HTTP 副本、独立数据库、游戏卷和验证码卷 |
+| `staging` | [IP 内测清单](../Server/deploy/compose.staging.yaml) 和 `Server/deploy/.env.staging` | `flipplay-ip` 项目，一个 HTTP 副本、独立数据库、游戏卷和邮箱密码登录 |
 | `production` | [正式清单](../Server/deploy/compose.yaml) 和 `Server/deploy/.env` | `flipplay` 项目，两个 HTTP 副本、外部 TLS PostgreSQL、私有 R2 和 Resend |
 
 ## 本地开发
@@ -49,18 +49,40 @@ sh Server/deploy/platform.sh ps
 
 从获准的手机或电脑打开 `http://服务器公网IPv4:6500/`。管理员可在自己的网络上依次检查四个端口的 `/readyz`。6502 用于游戏资源，检查时使用 `/readyz`，根路径没有独立首页。
 
-### 3. 测试登录与上传
+### 3. 内测账号与上传
 
-玩家和创作者分别用虚构邮箱申请验证码。测试环境不发外部邮件。管理员在 CVM 终端按本次请求返回的文件名查看验证码，5 分钟内使用。文件名和验证码请勿放进公共日志。
+**仅 `APP_ENV=staging` 的 IP 版开放邮箱密码登录**。本地开发继续使用本机信箱，正式环境继续使用邮件验证码。运营后台仍使用运营密钥。内测邮箱仅用作账号名，不验证邮箱归属。HTTP 不加密密码或会话，请在受控网络中只使用虚构邮箱、专用测试密码和无敏感内容的样例。请勿复用邮箱或其他网站密码。参见 [OWASP 登录传输建议](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport)。
 
-```sh
-ipcompose() {
-  docker compose --env-file Server/deploy/.env.staging -f Server/deploy/compose.staging.yaml "$@"
-}
-ipcompose exec -T origin ls -t /srv/mail
-# 将下方的 UUID.txt 替换为本次登录对应的文件名
-ipcompose exec -T origin cat /srv/mail/UUID.txt
+1. 新账号在玩家站或创作者中心点「注册内测账号」。填写虚构邮箱和 12 至 128 个字符的内测密码，确认后注册并登录。邮箱去除首尾空白并统一小写，密码保持原样。
+2. 手机和电脑各自在登录页填同一邮箱、密码即可。设备间无需配对或收验证码。两个站点共用账号，登录状态分别保存，有效期 7 天。单端退出保留其他会话。创作者权限仍需审核。
+3. 手机换到蜂窝网络后打不开页面时，先确认实际出口在安全组和网关白名单内。无需为手机开放管理端口。
+
+#### 从验证码版本升级
+
+先备份内测数据库和 `.env.staging`，保留原项目名与数据卷。按 [P54](P54_Image_Delivery.md) 使用新版本标签重新构建或导入内测核心镜像并更新运行包，执行 `APP_ENV=staging sh Server/deploy/platform.sh up`。使用 TCR 或离线方式时先确认 `IMAGE_SOURCE` 设置正确。不要重新初始化，也不要只替换 `origin`。新迁移任务会先执行 [0027-test-passwords.sql](../Server/db/staging/0027-test-passwords.sql)。应用启动时检查迁移记录，正式版和本地版不包含此文件。旧信箱卷无需挂载或删除。
+
+- **原设备仍在线**　刷新后点玩家站「我的」，或打开已登录的创作者中心，设置一次内测密码。沿用原玩家 ID、存档和创作者资料。其他设备用这个密码登录。
+- **已退出所有设备或忘记密码**　由管理员确认测试账号归属后，在可信服务器终端重置。重复注册不会覆盖已有账号。以下命令只允许在内测容器执行，输入的密码不会进入命令行参数。重置后所有设备都要重新登录。
+
+在实际内测部署目录用 Bash 执行，关闭终端录制和命令跟踪。不要在聊天或工单中传递密码。
+
+```bash
+(
+  set +x
+  set -e
+  read -r -p '内测邮箱 ' email
+  IFS= read -rs -p '新内测密码 ' password
+  printf '\n'
+  IFS= read -rs -p '再次输入 ' confirm
+  printf '\n'
+  [[ -n "$password" && "$password" = "$confirm" ]] || exit 1
+  printf '%s\n%s\n' "$email" "$password" |
+    docker compose --env-file Server/deploy/.env.staging -f Server/deploy/compose.staging.yaml \
+      exec -T origin node Server/dist-p50/staging.mjs --reset-test-password
+)
 ```
+
+内测密码用 [Node.js 异步 scrypt](https://nodejs.org/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback) 处理。每个账号使用随机 16 字节盐，保存 32 字节派生值，参数为 [OWASP 列出的 32 MiB 配置](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt)（N=32768，r=8，p=3）。玩家站和创作者中心在同一内测进程共用 2 个并发名额。每分钟同一邮箱最多 10 次请求，进程合计最多 60 次。收到 429 时稍后再试，收到 503 时等待并发请求完成。该限制只适用于单实例内测。
 
 确认已启动优化服务，再在 6503 登录并申请创作者，用 6501 和 `STAGING_OPERATOR_KEY` 审核，通过后上传 ZIP。验证原版试跑、优化版和原包下载。端口划分浏览器源，但 Cookie 不按端口隔离。这里采用不同的会话名称，运营和游戏资源入口移除上游 Cookie。不要把同一 IP 的其他端口交给不受信任的服务。
 
@@ -73,7 +95,7 @@ ipcompose exec -T origin cat /srv/mail/UUID.txt
 
 ## HTTP 能力边界
 
-- 玩家登录的“复制文件路径”对应内测容器中的 `/srv/mail/` 文件，需由管理员在服务器上查看。分享链接、房间码和文件路径共用复制逻辑。浏览器未提供 `navigator.clipboard` 时尝试复制选中文本，权限被拒绝或复制失败时提示手动复制。
+- 分享链接和房间码共用复制逻辑。浏览器未提供 `navigator.clipboard` 时尝试复制选中文本，权限被拒绝或复制失败时提示手动复制。
 - 公网 HTTP 下，浏览器可能缺少 [randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)。请求编号改用 [getRandomValues](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues) 生成随机 UUID。测试站联机使用 WS，生产使用 WSS。
 - IP 测试站根据 Accept-Encoding 发送 Brotli、gzip 或未压缩的引擎资源。仅此模式按需转码，解压上限每片 8 MiB，缓存按编码区分。上传的 ZIP 和优化分片保留原始字节。服务端仍按实际传输量和试跑结果决定是否接受优化版。
 - 实测的 Godot 4.6 Web 导出在普通 HTTP 下访问 [audioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/audioWorklet) 会导致启动失败。平台为标准导出生成的启动页在非安全上下文缺少该接口时使用静音驱动。手写启动页或自带 `game.json` 的作品需自行处理兼容性。声音、[WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) 和 [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) 离线能力请在可信 HTTPS 和目标设备上验收。
@@ -105,7 +127,7 @@ export IP_TEST_PACKS=/path/to/test-results/p51
 node Server/tests/deployment/ip.mjs
 ```
 
-该测试使用回环地址、临时库和浏览器主机映射，实际页面保持 HTTP IPv4 来源，断言 `isSecureContext` 为 false。请确保本机 5394、5395、6500 至 6503、6510、26391 至 26394 和 26401 可用。完成后如复用该工作目录，重新执行 `APP_ENV=development pnpm run build:p50`。
+[登录回归](../Server/tests/deployment/passwords.mjs) 验证桌面注册、手机视口登录、单设备退出、玩家和创作者会话隔离、旧账号首次设置、重置后退出及重复迁移。该测试使用回环地址、临时库和浏览器主机映射，实际页面保持 HTTP IPv4 来源，断言 `isSecureContext` 为 false。请确保本机 5394、5395、6500 至 6503、6510、26391 至 26394 和 26401 可用。完成后如复用该工作目录，重新执行 `APP_ENV=development pnpm run build:p50`。
 
 4. Linux Docker 环境运行 `sh Server/tests/deployment/smoke.sh` 复测生产清单。只使用脚本生成的临时项目。外部存储和邮件供应商需另行验收。
 

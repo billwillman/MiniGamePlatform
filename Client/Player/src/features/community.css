@@ -74,6 +74,21 @@
 .social-body > * {
   flex: none;
 }
+.social-test-login {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.social-test-login label {
+  font-size: 14px;
+  min-width: 0;
+}
+.social-test-login input {
+  margin-top: 5px;
+}
+.social-test-login small[role='alert'] {
+  color: #ffb6ab;
+}
 .social-body input,
 .social-body textarea {
   width: 100%;

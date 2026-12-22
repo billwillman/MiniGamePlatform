@@ -7,13 +7,27 @@ import type { MailDelivery } from '../../infrastructure/local-mail'
 import { Problem } from '../publishing/problem'
 const hash = (input: string) => createHash('sha256').update(input).digest('hex')
 export const ttl = 7 * 86400
+
+// Rotate only this browser's session. Other devices stay signed in.
+export async function issueSession(tx: Pick<Database, 'delete' | 'insert'>, owner: string, old: string) {
+  const token = randomBytes(32).toString('hex')
+  await tx.delete(sessions).where(eq(sessions.digest, hash(old)))
+  await tx.insert(sessions).values({
+    digest: hash(token),
+    owner,
+    expires: new Date(Date.now() + ttl * 1000),
+  })
+  return token
+}
+
 export class Accounts {
   private deliveries: number[] = []
   constructor(
     private db: Database,
-    private mail: MailDelivery,
+    private mail: MailDelivery | null,
   ) {}
   async request(value: unknown): Promise<LoginChallenge> {
+    if (!this.mail) throw new Problem('邮箱验证码未启用', 404)
     const email = typeof value === 'string' ? value.trim().toLowerCase() : ''
     if (
       email.length > 254 ||
@@ -43,7 +57,8 @@ export class Accounts {
       await this.db.execute(sql`DELETE FROM login_challenges WHERE id=${id}`)
       throw e
     }
-    if (this.mail.delivery !== 'email') setTimeout(() => void this.mail.remove(id), 300000).unref()
+    const mail = this.mail
+    if (mail.delivery !== 'email') setTimeout(() => void mail.remove(id), 300000).unref()
     return {
       id,
       file: this.mail.delivery === 'email' ? '' : id + '.txt',
@@ -52,6 +67,7 @@ export class Accounts {
     }
   }
   async login(id: unknown, code: unknown, old: string) {
+    if (!this.mail) throw new Problem('邮箱验证码未启用', 404)
     if (
       typeof id !== 'string' ||
       !/^[a-f0-9-]{36}$/.test(id) ||
@@ -59,8 +75,7 @@ export class Accounts {
       !/^\d{6}$/.test(code)
     )
       throw new Problem('请输入正确的验证码', 401)
-    const token = randomBytes(32).toString('hex')
-    const ok = await this.db.transaction(async (tx) => {
+    const token = await this.db.transaction(async (tx) => {
       const {
         rows: [item],
       } = await tx.execute<{ email: string; digest: string }>(sql`
@@ -78,13 +93,9 @@ export class Accounts {
         .onConflictDoNothing()
       const [player] = await tx.select().from(players).where(eq(players.email, item.email))
 
-      await tx.delete(sessions).where(eq(sessions.digest, hash(old)))
-      await tx
-        .insert(sessions)
-        .values({ digest: hash(token), owner: player.id, expires: new Date(Date.now() + ttl * 1000) })
-      return true
+      return issueSession(tx, player.id, old)
     })
-    if (!ok) throw new Problem('验证码不正确或已过期', 401)
+    if (!token) throw new Problem('验证码不正确或已过期', 401)
     await this.mail.remove(id)
     return token
   }

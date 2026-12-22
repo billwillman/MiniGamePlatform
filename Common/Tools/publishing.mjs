@@ -100,6 +100,8 @@ if (mode !== 'admin') {
         ssr: { noExternal: ['@mini/contracts'], external: ['aws4fetch', 'yauzl'] },
       })
     await copyFile('Server/db/migrations/0008-staging.sql', output + '0008-staging.sql')
+    if (process.env.VITE_IP_STAGING === '1')
+      await copyFile('Server/db/staging/0027-test-passwords.sql', output + '0027-test-passwords.sql')
   }
   if (next) {
     for (const file of [

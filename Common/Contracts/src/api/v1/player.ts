@@ -1,5 +1,5 @@
 export type Player = { id: string; name: string; email: string }
-export type Identity = { player: Player | null; favorites: string[] }
+export type Identity = { player: Player | null; favorites: string[]; needsTestPassword?: boolean }
 export type LoginChallenge = {
   id: string
   file: string

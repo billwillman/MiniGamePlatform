@@ -9,7 +9,7 @@
 | 模式 | 访问入口 | 数据与邮件 |
 | --- | --- | --- |
 | `development` 本地开发 | `http://127.0.0.1:6500` 至 `6503`，只监听回环 | 本机 PostgreSQL、开发数据目录、文件信箱 |
-| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，按来源 IPv4 放行 | 独立的容器 PostgreSQL、游戏数据卷、文件信箱，无需域名、R2 或 Resend |
+| `staging` 腾讯云 IP 内测 | `http://公网IPv4:6500` 至 `6503`，按来源 IPv4 放行 | 独立的容器 PostgreSQL、游戏数据卷、内测邮箱和密码，无需域名、R2 或 Resend |
 | `production` 正式生产 | 四个不同的 HTTPS 域名 | 外部 TLS PostgreSQL、私有 R2、Resend，详见[正式部署](#docker-部署) |
 
 在仓库根目录执行。Linux 可用 [platform.sh](Server/deploy/platform.sh) 按 `APP_ENV` 选择模式。开发模式也可直接使用下方 pnpm 命令。三个模式的构建产物绑定不同地址，切换模式或修改服务器 IP 后需重新构建。
@@ -83,7 +83,9 @@ sh Server/deploy/platform.sh ps
 
 `init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。打开 `http://服务器公网IP:6500/` 试玩。6501 是运营，6502 是游戏资源，6503 是创作者中心。个人测试可以将测试者和管理员设为同一出口 IP。
 
-**HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** 来源限制不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[测试验证码、切换 IP、停止服务和复测](docs/P53_Environments.md)。
+**内测登录**　新用户点「注册内测账号」，用虚构邮箱和 12 至 128 个字符的测试密码注册一次。电脑、手机和创作者中心使用同一账号，各端分别登录。旧账号在已登录的电脑点「我的」设置密码，无需去服务器取验证码。升级必须运行新版 `migrate`，见[内测账号升级和恢复](docs/P53_Environments.md#3-内测账号与上传)。
+
+**HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** 来源限制不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[内测登录、切换 IP、停止服务和复测](docs/P53_Environments.md)。
 
 ## 运行本机演示
 
