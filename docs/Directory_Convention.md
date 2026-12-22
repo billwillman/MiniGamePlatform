@@ -1,5 +1,7 @@
 # MiniGamePlatform 目录规范
 
+部署所需的两份演示站发行包和 SHA-256 清单位于 [Client/Samples/releases/](../Client/Samples/releases/)。入库范围为 Godot 的 `moonhop.zip` 和 Cocos 的 `pulse.zip`。保留包内许可。更新时用已通过试跑的版本替换并同步校验清单。原始引擎导出、编译中间文件和试跑缓存继续放在 `test-results/`。
+
 [创作者自动优化](P51_Creator_Optimization.md) 沿用现有分层。上传、状态与下载在 `Client/Creator/src/`，版本状态契约在 `Common/Contracts/src/api/v1/`。通用拆包器在 `Common/Tools/`。入口识别和版本事务在 `Server/src/modules/publishing/`，存储在 `Server/src/infrastructure/`，路由和打包入口在 `Server/src/entries/`，迁移使用 `Server/db/migrations/0026-optimization.sql`。独立服务在 `Server/deploy/`，实包验收在 `Server/tests/p51-optimizer.mjs`。本地 ZIP 和完整报告放 `test-results/p51/`，核对过的截图和数据放 `docs/assets/p51/`。
 
 [技术路线](README.md) · 适用于玩家端、创作者中心、运营后台、游戏 SDK 和服务端
