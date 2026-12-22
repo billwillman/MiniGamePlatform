@@ -2,7 +2,41 @@
 
 小游戏平台工作区，包含玩家端、创作者中心、运营后台、共享 SDK、服务端和数据库迁移。当前完整构建使用 `build:p50`，其中包含 [P51 创作者上传自动优化](docs/P51_Creator_Optimization.md)。
 
-[镜像发布与离线部署](#镜像发布与离线部署) · [三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+[内测端口与登录](#内测端口与登录) · [Linux 服务器检查](#linux-服务器检查) · [旧服升级](#从验证码版本升级) · [镜像发布与离线部署](#镜像发布与离线部署) · [三种运行模式](#三种运行模式) · [公网 IP 内测](#腾讯云公网-ip-内测) · [腾讯云中国内地部署准备](#腾讯云中国内地部署准备) · [Docker 部署](#docker-部署) · [文档索引](docs/README.md) · [目录规范](docs/Directory_Convention.md) · [本机验收](docs/P40_P50_Integration.md) · [并发与恢复](docs/High_Concurrency.md)
+
+## 内测端口与登录
+
+腾讯云公网 IP 内测使用 `APP_ENV=staging`。即使服务器只有 SSH 终端，也可以直接用已放行的电脑或手机浏览器访问。将下表中的 `服务器公网IP` 换成 `Server/deploy/.env.staging` 里的 `STAGING_IP`。正式生产使用[四个 HTTPS 域名](#docker-部署)。
+
+| 站点 | 浏览器地址 | 登录方式 |
+| --- | --- | --- |
+| 玩家站 | `http://服务器公网IP:6500/` | 点「登录」，首次使用点「注册内测账号」 |
+| **运营管理后台** | **`http://服务器公网IP:6501/`** | 仅管理员出口 IP 可访问。在「解锁管理」窗口输入内测管理密钥，点「解锁」 |
+| 作品资源 | `http://服务器公网IP:6502/readyz` | 仅检查就绪状态。根路径没有独立首页 |
+| 创作者中心 | `http://服务器公网IP:6503/` | 使用玩家站的邮箱和内测密码独立登录，创作者权限另行申请 |
+
+**管理后台**使用 `Server/deploy/.env.staging` 中的 `STAGING_OPERATOR_KEY`。请仅在受控环境中使用内测密钥，不要把配置文件或密钥发到聊天、日志或仓库。若返回 403，先核对管理员电脑的公网出口 IPv4 与 `STAGING_ADMIN_IP`。若连接超时，检查腾讯云安全组和主机防火墙是否对该出口放行 TCP 6501。请勿向所有来源开放后台。
+
+**电脑和手机共用账号**。用虚构邮箱和 12 至 128 个字符的专用测试密码注册一次，其他设备直接登录，无需配对或查看服务器文件。切换到移动网络后，若页面打不开，检查 `STAGING_CLIENT_IP` 和安全组。详见[内测访问范围](docs/P53_Environments.md#腾讯云-cvm-无域名内测)。
+
+### Linux 服务器检查
+
+在 SSH 终端进入部署根目录。下面的命令检查容器状态，并从 `origin` 容器内部检查四个站点的 `/readyz`，不需要安装桌面或浏览器。
+
+```sh
+export APP_ENV=staging
+sh Server/deploy/platform.sh ps
+docker compose --env-file Server/deploy/.env.staging -f Server/deploy/compose.staging.yaml \
+  exec -T origin node Server/deploy/health.mjs api && echo '四站内部检查通过'
+```
+
+内部检查不经过公网入口。要验证管理员访问路径，请在已放行的管理员电脑上打开后台，或在该电脑的 Linux 终端执行以下命令。示例 IP 需替换为实际公网地址。
+
+```sh
+curl -fsS --max-time 8 http://192.0.2.40:6501/readyz
+```
+
+容器正常但在服务器上直接请求公网地址仍可能返回 403。网关按请求来源检查白名单，服务器自身的出口地址可能与管理员电脑不同。
 
 ## 三种运行模式
 
@@ -81,9 +115,22 @@ sh Server/deploy/platform.sh up
 sh Server/deploy/platform.sh ps
 ```
 
-`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。打开 `http://服务器公网IP:6500/` 试玩。6501 是运营，6502 是游戏资源，6503 是创作者中心。个人测试可以将测试者和管理员设为同一出口 IP。
+`init` 只需执行一次，生成私有文件 `Server/deploy/.env.staging` 和独立随机测试密钥。`up` 会构建镜像、初始化数据库、放入基础样例并等待服务就绪。启动后按[内测端口与登录](#内测端口与登录)访问四站。个人测试可以将测试者和管理员设为同一出口 IP。
 
-**内测登录**　新用户点「注册内测账号」，用虚构邮箱和 12 至 128 个字符的测试密码注册一次。电脑、手机和创作者中心使用同一账号，各端分别登录。旧账号在已登录的电脑点「我的」设置密码，无需去服务器取验证码。升级必须运行新版 `migrate`，见[内测账号升级和恢复](docs/P53_Environments.md#3-内测账号与上传)。
+### 从验证码版本升级
+
+1. 备份内测数据库和 `Server/deploy/.env.staging`，保留原项目名和数据卷。已有服务器跳过 `init`。
+2. 按[原镜像来源](#镜像发布与离线部署)准备新版核心镜像和匹配的运行文件，更新 `STAGING_TAG`。源码构建先更新源码，TCR 确认新标签已推送，离线部署先导入新版核心包。
+3. 在部署根目录执行下列命令。新版 `migrate` 会应用 [0027-test-passwords.sql](Server/db/staging/0027-test-passwords.sql)。确认 `migrate` 显示 `Exited (0)`、`origin` 为 `healthy`。只重启旧容器或只替换 `origin` 会漏掉迁移。
+
+```sh
+export APP_ENV=staging
+sh Server/deploy/platform.sh check &&
+sh Server/deploy/platform.sh up &&
+sh Server/deploy/platform.sh ps
+```
+
+旧账号在仍登录的电脑刷新玩家站，点「我的」设置一次密码。原设备已退出时，由管理员按[内测账号恢复步骤](docs/P53_Environments.md#从验证码版本升级)处理。正式环境继续使用邮箱验证码。
 
 **HTTP 内测只使用虚构账号、测试密钥和可公开的样例。** 来源限制不提供传输加密。请在受控网络中测试，勿输入真实账号密码或生产凭证。WebGPU、Service Worker 和离线缓存等能力请转到可信 HTTPS 环境验收。详见[内测登录、切换 IP、停止服务和复测](docs/P53_Environments.md)。
 

@@ -1,5 +1,7 @@
 # MiniGamePlatform 前后端技术路线
 
+**内测访问** · [四站端口与管理后台解锁](../README.md#内测端口与登录) · [Linux 服务器检查](../README.md#linux-服务器检查) · [旧服迁移](../README.md#从验证码版本升级) · [PC 和手机登录、密码恢复](P53_Environments.md#3-内测账号与上传)
+
 **四站部署** · [本地构建、TCR 内网拉取与离线导入](P54_Image_Delivery.md) · [三种模式和腾讯云公网 IP 内测](P53_Environments.md) · [README 快速部署](../README.md#docker-部署) · [Docker、Caddy、联机与优化服务](P52_Deployment.md) · [隔离复测](P52_Deployment.md#隔离复测)
 
 **当前开发版** · [P40–P50 集成、实测和外部条件](P40_P50_Integration.md) · [连续切换](P40_Switch.md) · [创作与推荐](P41_P46_P47_Creator.md) · [玩家与离线](P42_P45_Player.md) · [计分与联机](P44_P48_Services.md) · [Unity 实包](P50_Unity.md)
