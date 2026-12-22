@@ -1,0 +1,33 @@
+# Test-only override. Bind just loopback. Never reuse a production database or CA.
+x-test-ca: &test-ca
+  environment:
+    NODE_EXTRA_CA_CERTS: /ssl/db.crt
+  volumes:
+    - ${DEPLOY_TEST_DIR:?}/db.crt:/ssl/db.crt:ro
+
+services:
+  db:
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/ssl/db.crt", "-c", "ssl_key_file=/ssl/db.key"]
+    environment:
+      POSTGRES_PASSWORD: ${TEST_PASSWORD:?}
+    volumes:
+      - ${DEPLOY_TEST_DIR:?}/db.crt:/ssl/db.crt:ro
+      - ${DEPLOY_TEST_DIR:?}/db.key:/ssl/db.key:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  migrate:
+    <<: *test-ca
+    depends_on:
+      db:
+        condition: service_healthy
+  origin-a: *test-ca
+  origin-b: *test-ca
+  realtime: *test-ca
+  optimizer: *test-ca
+  caddy:
+    ports: !override
+      - "127.0.0.1::443"
