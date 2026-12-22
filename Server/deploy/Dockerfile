@@ -38,6 +38,11 @@ RUN (test "$APP_ENV" = production || test "$APP_ENV" = staging) && pnpm run buil
 FROM mcr.microsoft.com/playwright:v1.58.2-noble AS optimizer
 WORKDIR /srv
 ENV NODE_ENV=production
+ARG APP_ENV
+ARG STAGING_IP
+ARG VITE_PLAYER_ORIGIN
+ARG VITE_GAME_ORIGIN
+LABEL io.flipplay.target="${APP_ENV}|${STAGING_IP}|${VITE_PLAYER_ORIGIN}|${VITE_GAME_ORIGIN}"
 COPY --from=production-deps /out/worker/node_modules ./node_modules
 COPY --from=build /srv/Server/dist-p50/optimizer.mjs Server/dist-p50/
 COPY --from=build /srv/Server/deploy/environment.mjs /srv/Server/deploy/optimization.mjs /srv/Server/deploy/engine-package.mjs /srv/Server/deploy/trials.mjs /srv/Server/deploy/health.mjs Server/deploy/
@@ -51,6 +56,11 @@ CMD ["node","Server/deploy/optimization.mjs","--service"]
 FROM node:22-bookworm-slim AS app
 WORKDIR /srv
 ENV NODE_ENV=production
+ARG APP_ENV
+ARG STAGING_IP
+ARG VITE_PLAYER_ORIGIN
+ARG VITE_GAME_ORIGIN
+LABEL io.flipplay.target="${APP_ENV}|${STAGING_IP}|${VITE_PLAYER_ORIGIN}|${VITE_GAME_ORIGIN}"
 COPY --from=production-deps /out/api/node_modules Server/node_modules/
 COPY --from=build /srv/Server/dist-p50 Server/dist-p50/
 COPY --from=build /srv/Server/deploy/environment.mjs /srv/Server/deploy/health.mjs /srv/Server/deploy/realtime.mjs /srv/Server/deploy/room-service.mjs Server/deploy/

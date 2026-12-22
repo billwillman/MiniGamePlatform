@@ -21,7 +21,7 @@ x-service: &service
 
 services:
   db:
-    image: postgres:17-alpine
+    image: ${PLATFORM_DB_IMAGE:-postgres:17-alpine}
     restart: unless-stopped
     environment:
       POSTGRES_USER: flipplay
@@ -75,6 +75,7 @@ services:
     environment: *test
 
   optimizer:
+    profiles: [optimizer]
     <<: *service
     image: flipplay-ip-optimizer:${STAGING_TAG:-local}
     build:
@@ -101,7 +102,7 @@ services:
         condition: service_started
 
   caddy:
-    image: caddy:2.10.2-alpine
+    image: ${PLATFORM_CADDY_IMAGE:-caddy:2.10.2-alpine}
     restart: unless-stopped
     environment:
       STAGING_IP: ${STAGING_IP:?set STAGING_IP}

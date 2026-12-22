@@ -33,34 +33,90 @@ if [ "$action" = init ]; then
       { for (i=1; i<=4; i++) if ($i !~ /^(0|[1-9][0-9]?[0-9]?)$/ || $i>255) exit 1 }
     ' || fail 'Use individual IPv4 addresses, without ports or CIDR.'
   done
+  default_source=build
+  if [ ! -f Server/deploy/Dockerfile ]; then default_source=offline; fi
   umask 077
   db_password=$(openssl rand -hex 32)
   operator_key=$(openssl rand -hex 32)
   set -C
   printf '%s\n' 'APP_ENV=staging' "STAGING_IP=$2" "STAGING_CLIENT_IP=$3" "STAGING_ADMIN_IP=$4" \
-    "STAGING_DB_PASSWORD=$db_password" "STAGING_OPERATOR_KEY=$operator_key" 'STAGING_TAG=local' > "$config"
+    "STAGING_DB_PASSWORD=$db_password" "STAGING_OPERATOR_KEY=$operator_key" 'STAGING_TAG=local' \
+    "IMAGE_SOURCE=$default_source" 'TCR_REGISTRY=' 'TCR_NAMESPACE=' 'TCR_PRIVATE_IP=' > "$config"
   echo "Created $config"
   exit 0
 fi
-[ -f "$config" ] || fail "Missing $config"
-if grep -q '^APP_ENV=' "$config"; then
-  grep -qx "APP_ENV=$APP_ENV" "$config" || fail 'APP_ENV conflicts with the selected environment file.'
+
+if [ "$action" = kit ]; then
+  dest=${2:?Specify the output .tar.gz path}
+  [ ! -e "$dest" ] || fail 'Runtime kit already exists.'
+  tar -czf "$dest" Server/deploy/platform.sh Server/deploy/images.sh \
+    Server/deploy/compose.yaml Server/deploy/compose.staging.yaml \
+    Server/deploy/Caddyfile Server/deploy/Caddyfile.staging \
+    Server/deploy/compose.env.example Server/deploy/staging.env.example \
+    Server/deploy/worker/seccomp.json Server/deploy/worker/LICENSE Server/deploy/worker/NOTICE.md
+  exit 0
+fi
+if [ -f "$config" ]; then
+  if grep -q '^APP_ENV=' "$config"; then
+    grep -qx "APP_ENV=$APP_ENV" "$config" || fail 'APP_ENV conflicts with the selected environment file.'
+  fi
+else
+  case "$action" in
+    build|push|save) ;; # CI supplies just public build coordinates.
+    *) fail "Missing $config" ;;
+  esac
 fi
 compose() {
   docker compose --env-file "$config" -f "$manifest" "$@"
 }
+scope=${2:-core}
 case "$action" in
-  check) compose config --quiet ;;
-  build|up)
-    compose config --quiet
-    compose build "$api"
-    compose build realtime optimizer
+  ps) compose --profile optimizer ps -a; exit ;;
+  logs) shift; compose --profile optimizer logs --tail=80 "$@"; exit ;;
+  stop)
+    case "${2:-all}" in
+      all) compose --profile optimizer stop ;;
+      optimizer) compose --profile optimizer stop optimizer ;;
+      *) fail 'Use stop for the entire deployment or stop optimizer.' ;;
+    esac
+    exit ;;
+esac
+. ./Server/deploy/images.sh
+release_settings
+case "$action" in
+  check)
+    if [ "$source_mode" = tcr ]; then registry_check pull; fi
+    if [ "$source_mode" = build ] && [ ! -f Server/deploy/Dockerfile ]; then fail 'Set IMAGE_SOURCE=tcr or offline in the runtime kit.'; fi
+    echo "Validated $APP_ENV / $tag / $source_mode" ;;
+  build) build_images ;;
+  push|pull) registry_images "$action" ;;
+  save|load)
+    file=${3:?Specify core or optimizer followed by the archive path}
+    case "$file" in
+      -*) fail 'Specify a filesystem path.' ;;
+      *.tar|*.tar.gz) ;;
+      *) fail 'Use .tar or .tar.gz.' ;;
+    esac
+    if [ "$action" = save ]; then save_images "$file"; else load_images "$file"; fi ;;
+  up|start)
     if [ "$action" = up ]; then
-      compose up -d --no-build --wait --wait-timeout 240
+      case "$source_mode" in
+        build) build_images ;;
+        tcr) registry_images pull ;;
+        offline) verify_images ;;
+      esac
+    else
+      verify_images
+    fi
+    if [ "$scope" = optimizer ]; then
+      running=$(compose ps --status running --services)
+      for required in caddy "$api"; do
+        printf '%s\n' "$running" | grep -qx "$required" || fail 'Start the core services first.'
+      done
+      compose --profile optimizer up -d --no-deps --no-build --pull never --wait --wait-timeout 240 optimizer
+    else
+      # An explicit list also keeps COMPOSE_PROFILES from enabling the worker.
+      compose up -d --no-build --pull never --wait --wait-timeout 240 $services
     fi ;;
-  start) compose up -d --no-build --wait --wait-timeout 240 ;;
-  ps) compose ps -a ;;
-  logs) shift; compose logs --tail=80 "$@" ;;
-  stop) compose stop ;;
-  *) fail 'Use init, check, build, start, up, ps, logs or stop.' ;;
+  *) fail 'Use init, check, kit, build, push, pull, save, load, up, start, ps, logs or stop.' ;;
 esac

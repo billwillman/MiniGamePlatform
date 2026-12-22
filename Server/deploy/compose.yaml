@@ -82,6 +82,7 @@ services:
       P9_PLAYER_ORIGIN: https://${PLAYER_HOST:?set PLAYER_HOST}
 
   optimizer:
+    profiles: [optimizer]
     <<: *service
     image: flipplay-optimizer:${IMAGE_TAG:-local}
     build:
@@ -105,7 +106,7 @@ services:
         condition: service_healthy
 
   caddy:
-    image: caddy:2.10.2-alpine
+    image: ${PLATFORM_CADDY_IMAGE:-caddy:2.10.2-alpine}
     restart: unless-stopped
     environment:
       PLAYER_HOST: ${PLAYER_HOST:?set PLAYER_HOST}

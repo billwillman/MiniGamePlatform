@@ -12,7 +12,7 @@ export P9_R2_ACCESS_KEY=unused P9_R2_SECRET_KEY=unused P9_RESEND_KEY=unused P9_M
 export P9_POOL=8 P9_MAX_ACTIVE=128 P9_MAIL_PER_MINUTE=20
 export IMAGE_TAG="test-$(openssl rand -hex 6)"
 dc() {
-  docker compose --env-file /dev/null -p "flipplay-$IMAGE_TAG" \
+  docker compose --profile optimizer --env-file /dev/null -p "flipplay-$IMAGE_TAG" \
     -f Server/deploy/compose.yaml -f Server/tests/deployment/compose.test.yaml "$@"
 }
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$DEPLOY_TEST_DIR/db.key" -out "$DEPLOY_TEST_DIR/db.crt" \

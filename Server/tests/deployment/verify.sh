@@ -1,7 +1,12 @@
 #!/bin/sh
 # Invoked only from smoke.sh, against its random test project.
 case "$IMAGE_TAG" in test-????????????) ;; *) exit 2 ;; esac
-dc up -d --no-build --wait --wait-timeout 240
+dc up -d --no-build --pull never --wait --wait-timeout 240 db migrate origin-a origin-b realtime caddy
+[ -z "$(dc ps -q optimizer)" ]
+before=$(dc ps -q origin-a origin-b realtime caddy | sort)
+dc up -d --no-deps --no-build --pull never --wait --wait-timeout 240 optimizer
+[ "$before" = "$(dc ps -q origin-a origin-b realtime caddy | sort)" ]
+echo 'Core started before optimizer and retained its containers'
 dc ps -a
 [ "$(dc exec -T db psql -U postgres -Atc 'SELECT count(*) FROM platform_migrations')" = 26 ]
 dc run --rm -T --no-deps migrate </dev/null
@@ -30,10 +35,15 @@ check_pair() {
 for site in "$PLAYER_HOST" "$ADMIN_HOST" "$GAME_HOST" "$CREATOR_HOST"; do
   check_pair "$site"
 done
-get "https://$PLAYER_HOST/" | grep -q '即刻开玩'
-get "https://$ADMIN_HOST/" | grep -q '发行工作台'
-get "https://$CREATOR_HOST/" | grep -q '创作者中心'
-get "https://$GAME_HOST/healthz" | grep -q '"alive":true'
+# Read each response fully so an early grep match cannot hide a failed transfer.
+check_page() {
+  get -o "$DEPLOY_TEST_DIR/body" "$1"
+  grep -Fq "$2" "$DEPLOY_TEST_DIR/body"
+}
+check_page "https://$PLAYER_HOST/" '即刻开玩'
+check_page "https://$ADMIN_HOST/" '发行工作台'
+check_page "https://$CREATOR_HOST/" '创作者中心'
+check_page "https://$GAME_HOST/healthz" '"alive":true'
 for shard in 0 1; do
   # Only exercise the upgrade. No ticket is redeemed, so the server closes the idle socket.
   curl --noproxy '*' --http1.1 --silent --connect-to "::$address" --cacert "$DEPLOY_TEST_DIR/root.crt" \
@@ -47,7 +57,8 @@ done
 dc stop origin-a
 sleep 12
 for site in "$PLAYER_HOST" "$ADMIN_HOST" "$GAME_HOST" "$CREATOR_HOST"; do
-  get -D - "https://$site/readyz" | grep -qi 'x-flipplay-instance: origin-b'
+  get -D "$DEPLOY_TEST_DIR/headers" -o /dev/null "https://$site/readyz"
+  grep -qi 'x-flipplay-instance: origin-b' "$DEPLOY_TEST_DIR/headers"
 done
 echo 'Four sites served by origin-b during origin-a outage'
 dc up -d --no-build --wait --wait-timeout 180 --no-deps origin-a
