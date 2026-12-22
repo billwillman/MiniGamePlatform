@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>引擎拆包 · FlipPlay</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #101115;
+        color: #f6f7fa;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 730px;
+        margin: 0 auto;
+        padding: clamp(16px, 5vw, 45px) 18px;
+      }
+      header,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      header {
+        border-bottom: 1px solid #303138;
+        padding-bottom: 18px;
+      }
+      header b {
+        font-size: 21px;
+        font-style: italic;
+      }
+      header i {
+        margin-right: 7px;
+        font-size: 18px;
+      }
+      header i,
+      small,
+      a {
+        color: #c1ff4a;
+      }
+      header small {
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(25px, 6vw, 36px);
+        line-height: 1.2;
+        letter-spacing: -1px;
+        margin: 34px 0 8px;
+      }
+      p {
+        color: #adb1be;
+        margin: 0 0 18px;
+      }
+      form {
+        background: #1c1e25;
+        border: 1px solid #303239;
+        border-radius: 22px;
+        padding: clamp(12px, 4vw, 24px);
+      }
+      button,
+      a,
+      label {
+        min-height: 46px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button,
+      a {
+        border: 0;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #30323b;
+        color: #fff;
+        text-decoration: none;
+        padding: 8px;
+      }
+      nav button {
+        flex: 1;
+        font-weight: 600;
+      }
+      nav button[aria-pressed='true'] {
+        background: #c1ff4a;
+        color: #14160f;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      label {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        padding: 26px 9px;
+        background: #15161c;
+        border: 1.5px dashed #5a606d;
+        border-radius: 16px;
+        margin: 18px 0 12px;
+        overflow-wrap: anywhere;
+      }
+      label:focus-within,
+      button:focus-visible {
+        outline: 2px solid #c1ff4a;
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        opacity: 0;
+      }
+      strong {
+        color: #c1ff4a;
+        font-size: 31px;
+        line-height: 1.2;
+      }
+      #type {
+        color: #9fa4b2;
+        margin-top: 6px;
+      }
+      #info {
+        font-size: 14px;
+      }
+      footer button,
+      a {
+        font-weight: 700;
+        flex: 1;
+        background: #c1ff4a;
+        color: #101115;
+      }
+      a {
+        background: white;
+      }
+      output {
+        display: block;
+        overflow-wrap: anywhere;
+        margin-top: 12px;
+        color: #dadde6;
+        font-variant-numeric: tabular-nums;
+      }
+      aside {
+        margin: 18px 4px;
+        color: #a4a9b7;
+        font-size: 13px;
+      }
+      aside b {
+        color: #e6e8ef;
+      }
+      code {
+        color: #ceeaa7;
+      }
+      [hidden] {
+        display: none;
+      }
+      @media (max-width: 420px) {
+        nav {
+          gap: 4px;
+        }
+        nav button {
+          font-size: 14px;
+          padding: 5px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        footer > * {
+          min-width: 100px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b><i>▶</i>FlipPlay</b><small>● 本机工具</small>
+      </header>
+      <h1>引擎拆包</h1>
+      <p>为 Web 游戏生成压缩分片，或将已有分片合回引擎文件。</p>
+      <form>
+        <nav aria-label="处理方式">
+          <button type="button" data-mode="unity" aria-pressed="true">Unity</button
+          ><button type="button" data-mode="godot" aria-pressed="false">Godot</button
+          ><button type="button" data-mode="restore" aria-pressed="false">还原</button>
+        </nav>
+        <label
+          ><input type="file" accept=".wasm,.zip" aria-label="选择文件" /><strong>＋</strong
+          ><b id="name">点击选文件或拖到这里</b
+          ><small id="type">.wasm 或含单个 .wasm 的 ZIP · 最多 64 MiB</small></label
+        >
+        <p id="info"></p>
+        <footer><button type="submit" disabled>生成分片</button><a hidden>下载 ZIP</a></footer>
+        <output aria-live="polite"></output>
+      </form>
+      <aside>
+        <b>文件仅在本机处理</b
+        ><br />工具通过本机回环地址处理文件，不写入游戏库。输出只含引擎文件或分片和清单，发布前还要接入加载脚本和游戏资源。请保留原包。
+      </aside>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

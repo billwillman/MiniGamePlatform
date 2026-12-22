@@ -1,0 +1,51 @@
+.language-options {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+.language-options button,
+.language-options button.language-choice {
+  font: 600 13px system-ui;
+  min-height: 42px;
+  min-width: 36px;
+  color: inherit;
+  background: #ffffff10;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  padding: 0 5px;
+  cursor: pointer;
+}
+button.language-choice {
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  height: 40px;
+  background: #ffffff10;
+  border-radius: 24px;
+  padding: 0 10px;
+  color: inherit;
+  border: 1px solid #ffffff1a;
+  font: 600 13px system-ui;
+  cursor: pointer;
+  flex: none;
+}
+button.language-choice:hover {
+  color: #c1ff4a;
+  border-color: currentColor;
+}
+@media (max-width: 540px) {
+  header:has(.language-choice) .brand-note,
+  header:has(.language-choice) .bar b {
+    display: none;
+  }
+  header:has(.language-choice) .top,
+  header:has(.language-choice) .bar {
+    gap: 6px;
+  }
+}
+@media (max-width: 375px) {
+  header:has(.language-choice) #player {
+    display: none;
+  }
+}
